@@ -1,6 +1,8 @@
 // Compte les requêtes en cours, pour la fine barre de progression en haut de page.
 // Petit magasin observable, lu par React avec useSyncExternalStore.
 
+import { creerSuiviLenteur, DELAI_AVANT_AVIS } from './suiviLenteur'
+
 let enCours = 0
 const abonnes = new Set()
 
@@ -21,3 +23,6 @@ export const suiviChargement = {
     return () => abonnes.delete(f)
   },
 }
+
+/** Vrai quand le chargement dure : l'API se réveille (message « le service démarre »). */
+export const suiviLenteur = creerSuiviLenteur(suiviChargement, DELAI_AVANT_AVIS)

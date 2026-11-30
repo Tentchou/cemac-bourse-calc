@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react'
 import { usePreferences } from '../../contexte/Preferences'
+import AvisDemarrage from '../ui/AvisDemarrage'
 import BarreChargement from '../ui/BarreChargement'
 import EnTete from './EnTete'
 import PiedDePage from './PiedDePage'
@@ -31,6 +32,7 @@ export default function Disposition({ children }) {
       </main>
 
       <PiedDePage />
+      <AvisDemarrage />
     </div>
   )
 }
