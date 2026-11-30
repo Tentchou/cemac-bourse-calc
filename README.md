@@ -72,6 +72,10 @@ les retire de la liste.
 - **Utilisable par tous :** français et anglais, thème clair et sombre, parfait dès 360 px de large, accessible au clavier et aux lecteurs d'écran.
 
 ### Administration (`/admin`)
+- **Un site à part.** En ligne, l'administration n'est pas sur le site public. Elle a son propre projet Cloudflare Pages, construit avec `VITE_ESPACE=admin` et protégé en entier par Cloudflare Access (code envoyé par e-mail).
+  - Le relais de ce projet porte `RELAIS_ESPACE=admin` et un secret à lui ; l'API l'attend dans `Relais:SecretAdmin`.
+  - Le site public ne contient pas le code de l'administration. Son relais et l'API refusent `/api/admin` (404).
+  - En développement, l'administration reste sous `/admin`.
 - **Six rubriques :** obligations, actions, cours, dividendes, émetteurs, jours non ouvrés. Chacune a une liste paginée par le serveur, une saisie à l'unité et un import de fichier (Excel ou CSV), avec des modèles à télécharger.
 - **Import du bulletin de la cote (PDF) en un geste :**
   1. l'API lit le PDF ;

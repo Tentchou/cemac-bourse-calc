@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { EN_TETE_IP, EN_TETE_SECRET, relayer, requeteVersApi } from './relais.js'
+import { EN_TETE_IP, EN_TETE_SECRET, relayer, requeteVersApi, viseAdmin } from './relais.js'
 
 const ENV = { API_ORIGINE: 'https://api.exemple.test', RELAIS_SECRET: 'secret-de-test' }
+const ENV_ADMIN = { ...ENV, RELAIS_ESPACE: 'admin' }
 
 test("la requête part vers l'API, même chemin et mêmes paramètres", () => {
   const r = requeteVersApi(new Request('https://site.pages.dev/api/titres/abc/cours?periode=1a'), ENV)
@@ -68,7 +69,7 @@ test('sans configuration : 503, rien ne part', async () => {
 test("la réponse de l'API revient telle quelle, cookie compris ; une API injoignable donne 502", async () => {
   const apiRepond = async () =>
     new Response('{}', { status: 200, headers: { 'Set-Cookie': 'cbc_session=x; Path=/api/admin; Secure; HttpOnly; SameSite=Strict' } })
-  const ok = await relayer(new Request('https://site.pages.dev/api/admin/session'), ENV, apiRepond)
+  const ok = await relayer(new Request('https://site.pages.dev/api/admin/session'), ENV_ADMIN, apiRepond)
   assert.equal(ok.status, 200)
   assert.match(ok.headers.get('Set-Cookie'), /SameSite=Strict/)
 
@@ -76,4 +77,36 @@ test("la réponse de l'API revient telle quelle, cookie compris ; une API injoig
     throw new Error('réseau')
   })
   assert.equal(panne.status, 502)
+})
+
+test("le chemin de l'administration est reconnu, même déguisé", () => {
+  for (const chemin of ['/api/admin', '/api/admin/', '/api/admin/session', '/API/Admin/titres', '/api/%61dmin/session', '/api//admin/session', '/api/admin%2Fsession', '/api/%E0%A4%A']) {
+    assert.equal(viseAdmin(chemin), true, chemin)
+  }
+  for (const chemin of ['/api/titres', '/api/administrateurs', '/api/obligations/x/rendement', '/admin']) {
+    assert.equal(viseAdmin(chemin), false, chemin)
+  }
+})
+
+test("le site public ne relaie jamais l'administration : 404, rien ne part", async () => {
+  for (const env of [ENV, { ...ENV, RELAIS_ESPACE: 'public' }, { ...ENV, RELAIS_ESPACE: 'Admin' }]) {
+    let appele = false
+    const reponse = await relayer(new Request('https://site.pages.dev/api/%61dmin/session', { method: 'POST', body: '{}' }), env, async () => {
+      appele = true
+      return new Response('{}')
+    })
+    assert.equal(reponse.status, 404)
+    assert.equal(appele, false)
+  }
+})
+
+test("le site de l'administration relaie l'administration et les lectures publiques", async () => {
+  const vus = []
+  const api = async (r) => {
+    vus.push(new URL(r.url).pathname)
+    return new Response('{}')
+  }
+  assert.equal((await relayer(new Request('https://admin.pages.dev/api/admin/session'), ENV_ADMIN, api)).status, 200)
+  assert.equal((await relayer(new Request('https://admin.pages.dev/api/titres'), ENV_ADMIN, api)).status, 200)
+  assert.deepEqual(vus, ['/api/admin/session', '/api/titres'])
 })

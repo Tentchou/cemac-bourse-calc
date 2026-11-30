@@ -7,8 +7,11 @@ import Introuvable from './pages/public/Introuvable'
 import Methodes from './pages/public/Methodes'
 import { RouteurProvider, useRoute } from './routeur/Routeur'
 
-// L'administration est un module à part, chargé seulement sous /admin (protégée par l'API).
-const EspaceAdmin = lazy(() => import('./pages/admin/EspaceAdmin'))
+// L'administration a son propre site (projet Pages protégé par Cloudflare Access), construit avec
+// VITE_ESPACE=admin. Le build public ne la contient pas : /admin y mène à « page introuvable ».
+// En développement, elle reste sous /admin.
+const SITE_ADMIN = import.meta.env.VITE_ESPACE === 'admin'
+const EspaceAdmin = SITE_ADMIN || import.meta.env.DEV ? lazy(() => import('./pages/admin/EspaceAdmin')) : null
 // La vitrine des composants n'existe qu'en développement : absente du build de production.
 const Vitrine = import.meta.env.DEV ? lazy(() => import('./pages/vitrine/Vitrine')) : null
 
@@ -29,7 +32,9 @@ function PagePublique() {
 }
 
 export default function App() {
-  if (window.location.pathname.startsWith('/admin')) {
+  // Sur le site de l'administration, toute adresse hors /admin y ramène.
+  if (SITE_ADMIN && !window.location.pathname.startsWith('/admin')) window.history.replaceState(null, '', '/admin')
+  if (EspaceAdmin && window.location.pathname.startsWith('/admin')) {
     return (
       <Suspense fallback={null}>
         <EspaceAdmin />

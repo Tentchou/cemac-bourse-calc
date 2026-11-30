@@ -9,6 +9,24 @@ export const EN_TETE_IP = 'X-CBC-IP-Visiteur'
 /** En-tête qui prouve à l'API que la requête vient du relais (secret partagé, jamais côté navigateur). */
 export const EN_TETE_SECRET = 'X-CBC-Relais'
 
+/** Préfixe des routes de l'administration dans l'API. */
+export const CHEMIN_ADMIN = '/api/admin'
+
+/**
+ * Vrai si le chemin vise l'administration, même déguisé : « /api/%61dmin », « /API//admin/ »…
+ * (l'API décode l'adresse avant de choisir sa route). Un chemin mal encodé est traité comme admin.
+ */
+export function viseAdmin(chemin) {
+  let clair
+  try {
+    clair = decodeURIComponent(chemin)
+  } catch {
+    return true
+  }
+  const normal = clair.replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase()
+  return normal === CHEMIN_ADMIN || normal.startsWith(`${CHEMIN_ADMIN}/`)
+}
+
 /**
  * Seuls ces en-têtes du visiteur sont transmis (liste blanche). Tout le reste est écarté : les en-têtes
  * qu'un visiteur pourrait inventer pour tromper l'API, et ceux que Cloudflare ajoute (cf-*, cdn-loop…),
@@ -19,7 +37,7 @@ const TRANSMIS = ['accept', 'accept-language', 'content-type', 'cookie', 'if-non
 /**
  * Construit la requête vers l'API à partir de celle du visiteur.
  * @param {Request} requete la requête reçue par Cloudflare
- * @param {{ API_ORIGINE?: string, RELAIS_SECRET?: string }} env variables du projet Pages
+ * @param {{ API_ORIGINE?: string, RELAIS_SECRET?: string, RELAIS_ESPACE?: string }} env variables du projet Pages
  * @returns {Request | null} null si le relais n'est pas configuré
  */
 export function requeteVersApi(requete, env) {
@@ -49,8 +67,15 @@ export function requeteVersApi(requete, env) {
   })
 }
 
-/** Réponse du relais : celle de l'API, telle quelle (statut, cookies, corps). */
+/**
+ * Réponse du relais : celle de l'API, telle quelle (statut, cookies, corps).
+ * Le site public (RELAIS_ESPACE absent ou « public ») ne relaie jamais l'administration : elle n'est
+ * joignable que par le projet Pages de l'administration (RELAIS_ESPACE=admin), protégé par Cloudflare Access.
+ */
 export async function relayer(requete, env, envoyer = fetch) {
+  if (env.RELAIS_ESPACE !== 'admin' && viseAdmin(new URL(requete.url).pathname)) {
+    return Response.json({ title: 'Introuvable.', status: 404 }, { status: 404 })
+  }
   const versApi = requeteVersApi(requete, env)
   if (!versApi) {
     return Response.json({ title: 'Le service est mal configuré.', status: 503 }, { status: 503 })
