@@ -9,6 +9,7 @@ public static class Journal
     public const string Radiation = "Radiation";
     public const string Connexion = "Connexion";
     public const string Deconnexion = "Deconnexion";
+    public const string ReinitialisationMotDePasse = "ReinitialisationMotDePasse";
 
     public const string EntiteAdministrateur = "administrateur";
     public const string EntiteEmetteur = "emetteur";

@@ -1,4 +1,3 @@
-using System.Text;
 using CemacBourseCalc.Application.Administration.Commands.CreerAdministrateur;
 using CemacBourseCalc.Domain.Communs;
 using FluentValidation;
@@ -18,17 +17,17 @@ public static class CreationAdministrateurConsole
     public static async Task<int> ExecuterAsync(IServiceProvider services)
     {
         Console.WriteLine("Création d'un compte de l'administration CEMAC Bourse Calc.");
-        var email = Demander("E-mail : ");
-        var nom = Demander("Nom : ");
-        var role = Demander("Rôle (Admin / Editeur) [Admin] : ") is { Length: > 0 } r ? r : nameof(RoleAdministrateur.Admin);
+        var email = SaisieConsole.Demander("E-mail : ");
+        var nom = SaisieConsole.Demander("Nom : ");
+        var role = SaisieConsole.Demander("Rôle (Admin / Editeur) [Admin] : ") is { Length: > 0 } r ? r : nameof(RoleAdministrateur.Admin);
         if (!Enum.TryParse<RoleAdministrateur>(role, ignoreCase: true, out var roleChoisi))
         {
             Console.Error.WriteLine("Rôle inconnu : tapez Admin ou Editeur.");
             return 1;
         }
 
-        var motDePasse = DemanderMasque("Mot de passe (12 caractères au moins) : ");
-        if (motDePasse != DemanderMasque("Confirmez le mot de passe : "))
+        var motDePasse = SaisieConsole.DemanderMasque("Mot de passe (12 caractères au moins) : ");
+        if (motDePasse != SaisieConsole.DemanderMasque("Confirmez le mot de passe : "))
         {
             Console.Error.WriteLine("Les deux mots de passe sont différents. Rien n'a été créé.");
             return 1;
@@ -52,30 +51,5 @@ public static class CreationAdministrateurConsole
             foreach (var erreur in v.Errors.Select(e => e.ErrorMessage).Distinct()) Console.Error.WriteLine(erreur);
             return 1;
         }
-    }
-
-    private static string Demander(string invite)
-    {
-        Console.Write(invite);
-        return Console.ReadLine()?.Trim() ?? string.Empty;
-    }
-
-    private static string DemanderMasque(string invite)
-    {
-        Console.Write(invite);
-        var saisie = new StringBuilder();
-        while (true)
-        {
-            var touche = Console.ReadKey(intercept: true);
-            if (touche.Key == ConsoleKey.Enter) break;
-            if (touche.Key == ConsoleKey.Backspace)
-            {
-                if (saisie.Length > 0) saisie.Length--;
-                continue;
-            }
-            if (!char.IsControl(touche.KeyChar)) saisie.Append(touche.KeyChar);
-        }
-        Console.WriteLine();
-        return saisie.ToString();
     }
 }

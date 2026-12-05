@@ -12,4 +12,7 @@ public interface IAdministrateursEcriture
 
     Task<JetonSession?> SessionParEmpreinteAsync(string empreinte, CancellationToken ct);
     void AjouterSession(JetonSession session);
+
+    /// <summary>Les sessions du compte ni révoquées ni expirées, suivies par EF.</summary>
+    Task<IReadOnlyList<JetonSession>> SessionsOuvertesAsync(Guid administrateurId, DateTimeOffset maintenant, CancellationToken ct);
 }

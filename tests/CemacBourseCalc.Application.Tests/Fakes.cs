@@ -97,6 +97,9 @@ internal sealed class FauxAdministrateurs(FausseBase base_) : IAdministrateursEc
 
     public void AjouterSession(JetonSession session) =>
         base_.Plus_tard(() => base_.Sessions.Add(session), () => base_.Sessions.Remove(session));
+
+    public Task<IReadOnlyList<JetonSession>> SessionsOuvertesAsync(Guid administrateurId, DateTimeOffset maintenant, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<JetonSession>>(base_.Sessions.Where(s => s.AdministrateurId == administrateurId && s.EstValide(maintenant)).ToList());
 }
 
 internal sealed class FauxAdministrateurCourant(Guid? id) : IAdministrateurCourant

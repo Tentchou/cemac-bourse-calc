@@ -19,4 +19,9 @@ public sealed class AdministrateursEcriture(CalcDbContext db) : IAdministrateurs
         db.JetonsSession.SingleOrDefaultAsync(s => s.JetonHash == empreinte, ct);
 
     public void AjouterSession(JetonSession session) => db.JetonsSession.Add(session);
+
+    public async Task<IReadOnlyList<JetonSession>> SessionsOuvertesAsync(Guid administrateurId, DateTimeOffset maintenant, CancellationToken ct) =>
+        await db.JetonsSession
+            .Where(s => s.AdministrateurId == administrateurId && s.RevoqueLe == null && s.ExpireLe > maintenant)
+            .ToListAsync(ct);
 }

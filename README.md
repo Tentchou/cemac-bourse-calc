@@ -188,6 +188,8 @@ Prérequis : .NET SDK 10, Node 22, PostgreSQL 16 ou plus.
    dotnet run --project src/CemacBourseCalc.Api -- creer-admin
    ```
 
+   Mot de passe oublié : `dotnet run --project src/CemacBourseCalc.Api -- reinitialiser-mdp` (e-mail, puis nouveau mot de passe masqué ; les sessions ouvertes du compte sont fermées). En production : `scripts/reinitialiser_mdp_production.ps1 -Hote <hôte Neon>`.
+
 5. **Données réelles.** Dans `/admin`, importez dans l'ordre les fichiers de [donnees/bvmac/2026-11-20_BOC-2643](donnees/bvmac/2026-11-20_BOC-2643/LISEZMOI.md) : émetteurs, obligations, actions, cours, dividendes. Ensuite, chaque séance s'ajoute en déposant le PDF du bulletin.
 
 6. **Tests.**
