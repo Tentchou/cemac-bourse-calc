@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : compteur de visiteurs</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--bordure:#d8d3c7;--vert:#1a7f4b;--orange:#f08a24}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--bordure:#2e3f66;--vert:#4ade80}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}.note{font-size:14px;color:#4a5568;max-width:760px;margin-bottom:18px;line-height:1.5}
+.grille{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.option>h2{font-size:16px;margin-bottom:4px}.option>p{font-size:13px;color:#4a5568;margin-bottom:10px;line-height:1.45}
+.ecran{background:var(--fond);color:var(--texte);border-radius:16px;border:1px solid #c9c3b4;overflow:hidden}
+.mobile{max-width:360px}
+.hero{padding:22px 18px}
+.titre{font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.accroche{color:var(--texte-2);font-size:14px;margin-top:8px}
+.recherche{margin-top:16px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--bordure);border-radius:999px;padding:6px 6px 6px 16px;color:var(--texte-2);font-size:14px}
+.recherche span{flex:1}.recherche b{background:var(--action);color:var(--surface);border-radius:999px;width:36px;height:36px;display:grid;place-items:center;font-size:15px}
+.chiffres{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;row-gap:10px}
+.chiffres>div{display:flex;align-items:center;gap:6px;padding:0 12px;border-left:1px solid var(--bordure)}
+.chiffres>div:first-child{padding-left:0;border-left:0}
+.chiffres strong{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}.chiffres span{font-size:12px;color:var(--texte-2)}
+.point{position:relative;width:8px;height:8px;border-radius:50%;background:var(--vert);flex:none}
+.point::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--vert);opacity:0;animation:pouls 2s ease-out infinite}
+@keyframes pouls{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.point::after{animation:none}}
+.vide{height:70px;margin:0 18px;border-radius:12px;background:var(--surface);border:1px solid var(--bordure);opacity:.6}
+.pied{margin-top:18px;border-top:1px solid var(--bordure);padding:16px 18px;font-size:12px;color:var(--texte-2);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pastille{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--bordure);border-radius:999px;padding:6px 12px;color:var(--texte);font-size:12px}
+.regles{margin-top:24px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;max-width:760px}
+.regles li{margin-left:18px}
+</style>
+</head>
+<body>
+<h1>Compteur « personnes en ce moment » : où l'afficher ?</h1>
+<p class="note">Maquette, pas encore codée. Choisis A ou B. Les deux boutons ci-dessous changent le thème et la langue. Largeur des aperçus : 360 px (téléphone).</p>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button><button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-lang-btn="fr" aria-pressed="true">FR</button><button data-lang-btn="en" aria-pressed="false">EN</button>
+  <button id="nombre">Changer le nombre (1 / 3 / 12)</button>
+</div>
+
+<div class="grille">
+  <section class="option">
+    <h2>A. Dans les chiffres clés de l'accueil (recommandé)</h2>
+    <p>Un 4ᵉ chiffre, à côté de « Obligations · Actions · Pays », avec un point vert qui pulse doucement. Visible tout de suite, sans rien ajouter de nouveau à la page.</p>
+    <div class="ecran mobile">
+      <div class="hero">
+        <div class="titre" data-t="titre"></div>
+        <div class="accroche" data-t="accroche"></div>
+        <div class="recherche"><span data-t="recherche"></span><b>⌕</b></div>
+        <div class="chiffres">
+          <div><strong>33</strong><span data-t="obligations"></span></div>
+          <div><strong>7</strong><span data-t="actions"></span></div>
+          <div><strong>6</strong><span data-t="pays"></span></div>
+          <div title=""><i class="point" aria-hidden="true"></i><strong class="n">3</strong><span class="enligne"></span></div>
+        </div>
+      </div>
+      <div class="vide"></div>
+      <div class="pied"><span>© CEMAC Bourse Calc</span><span data-t="mentions"></span></div>
+    </div>
+  </section>
+
+  <section class="option">
+    <h2>B. Dans le pied de page</h2>
+    <p>Une petite pastille en bas de page, sur toutes les pages publiques. Plus discret : on la voit seulement en descendant.</p>
+    <div class="ecran mobile">
+      <div class="hero">
+        <div class="titre" data-t="titre"></div>
+        <div class="accroche" data-t="accroche"></div>
+        <div class="recherche"><span data-t="recherche"></span><b>⌕</b></div>
+        <div class="chiffres">
+          <div><strong>33</strong><span data-t="obligations"></span></div>
+          <div><strong>7</strong><span data-t="actions"></span></div>
+          <div><strong>6</strong><span data-t="pays"></span></div>
+        </div>
+      </div>
+      <div class="vide"></div>
+      <div class="pied"><span>© CEMAC Bourse Calc</span><span class="pastille"><i class="point" aria-hidden="true"></i><span class="phrase"></span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="regles">
+  <strong>Comment ça marche (A comme B)</strong>
+  <ul>
+    <li>Chaque onglet ouvert sur le site prévient l'API toutes les 60 secondes. On compte ceux vus depuis moins de 2 minutes.</li>
+    <li>Rien en base de données, aucun cookie, aucune adresse IP gardée : un numéro au hasard, oublié à la fermeture de l'onglet.</li>
+    <li>Le chiffre se met à jour toutes les 60 secondes. Si l'API ne répond pas, le compteur disparaît simplement.</li>
+    <li>Onglet caché (autre application au premier plan) : il ne prévient plus, et disparaît du compte après 2 minutes.</li>
+  </ul>
+</div>
+
+<script>
+const T={fr:{titre:"Comprendre ce que rapporte un titre de la BVMAC",accroche:"Coupon couru, prix, échéancier, rendement : chaque calcul expliqué.",recherche:"Nom, émetteur ou ISIN",obligations:"Obligations",actions:"Actions",pays:"Pays",mentions:"Mentions",enligne:["en ligne","en ligne"],phrase:["{n} personne sur le site en ce moment","{n} personnes sur le site en ce moment"]},
+en:{titre:"Understand what a BVMAC security really pays",accroche:"Accrued interest, price, schedule, yield: every calculation explained.",recherche:"Name, issuer or ISIN",obligations:"Bonds",actions:"Shares",pays:"Countries",mentions:"Legal",enligne:["online","online"],phrase:["{n} person on the site right now","{n} people on the site right now"]}};
+let langue="fr",nombres=[1,3,12],i=1;
+function rendre(){const t=T[langue],n=nombres[i],k=n>1?1:0;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+document.querySelectorAll(".n").forEach(e=>e.textContent=n);
+document.querySelectorAll(".enligne").forEach(e=>e.textContent=t.enligne[k]);
+document.querySelectorAll(".phrase").forEach(e=>e.textContent=t.phrase[k].replace("{n}",n));
+document.documentElement.lang=langue}
+document.querySelectorAll("[data-theme-btn]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".ecran").forEach(e=>e.dataset.theme=b.dataset.themeBtn);document.querySelectorAll("[data-theme-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+document.querySelectorAll("[data-lang-btn]").forEach(b=>b.onclick=()=>{langue=b.dataset.langBtn;document.querySelectorAll("[data-lang-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b));rendre()});
+document.getElementById("nombre").onclick=()=>{i=(i+1)%3;rendre()};
+rendre();
+</script>
+</body>
+</html>

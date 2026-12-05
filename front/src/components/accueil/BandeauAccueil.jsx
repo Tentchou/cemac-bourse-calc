@@ -1,5 +1,7 @@
 import { Banknote, ChartNoAxesCombined, Globe, Search, X } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
+import { suiviPresence } from '../../services'
 import Bouton from '../ui/Bouton'
 import LienInstitution from '../ui/LienInstitution'
 import { Forme } from '../ui/Squelettes'
@@ -13,6 +15,7 @@ import ApercuCalcul from './ApercuCalcul'
 export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, chargement, lienExemple }) {
   const { t } = usePreferences()
   const icones = { obligations: Banknote, actions: ChartNoAxesCombined, pays: Globe }
+  const enLigne = useSyncExternalStore(suiviPresence.abonner, suiviPresence.lire)
 
   return (
     <section className="relative -mx-4 overflow-x-clip px-4 sm:-mx-6 sm:px-6">
@@ -81,6 +84,17 @@ export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, c
                 </div>
               )
             })}
+            {/* Personnes sur le site en ce moment : caché tant que l'API n'a pas répondu. */}
+            {enLigne !== null && (
+              <div className="apparition flex items-center gap-1.5 px-3 first:pl-0 last:pr-0 sm:gap-2 sm:px-4" title={t(enLigne === 1 ? 'cle.enligne.aide.1' : 'cle.enligne.aide', { n: enLigne })}>
+                <span aria-hidden="true" className="relative flex size-2">
+                  <span className="absolute inline-flex size-full rounded-full bg-whatsapp opacity-60 motion-safe:animate-ping" />
+                  <span className="relative inline-flex size-2 rounded-full bg-whatsapp" />
+                </span>
+                <dd className="chiffres font-titre text-base font-bold sm:text-lg">{enLigne}</dd>
+                <dt className="text-xs text-texte-2 sm:text-sm">{t('cle.enligne')}</dt>
+              </div>
+            )}
           </dl>
         </div>
 

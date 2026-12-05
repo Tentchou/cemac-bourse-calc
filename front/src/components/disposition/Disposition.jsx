@@ -1,5 +1,7 @@
 import { Info } from 'lucide-react'
+import { useEffect } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
+import { suiviPresence } from '../../services'
 import AvisDemarrage from '../ui/AvisDemarrage'
 import BarreChargement from '../ui/BarreChargement'
 import EnTete from './EnTete'
@@ -8,6 +10,8 @@ import PiedDePage from './PiedDePage'
 /** Le cadre de toutes les pages publiques : en-tête, mention éducative, contenu, pied de page. */
 export default function Disposition({ children }) {
   const { t } = usePreferences()
+  // Toutes les pages publiques comptent dans « en ligne » (le nombre s'affiche sur l'accueil).
+  useEffect(() => suiviPresence.demarrer(), [])
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#contenu" className="sr-only z-50 rounded-full bg-action px-4 py-2 text-sur-action focus:not-sr-only focus:fixed focus:top-3 focus:left-3">

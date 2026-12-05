@@ -1,3 +1,5 @@
+using CemacBourseCalc.Application.Presence.Interfaces;
+using CemacBourseCalc.Infrastructure.Presence;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Calculs.Interfaces;
@@ -55,6 +57,10 @@ public static class DependencyInjection
         services.AddScoped<ICompteursLecture, CompteursLecture>();
         services.AddScoped<IBulletinsLecture, BulletinsLecture>();
         services.AddSingleton<ILecteurPdf, LecteurPdfPig>();
+
+        // Compteur « en ligne » : en mémoire, une seule instance pour toute l'API.
+        services.Configure<OptionsPresence>(configuration.GetSection(OptionsPresence.Section));
+        services.AddSingleton<IRegistrePresence, RegistrePresenceMemoire>();
         return services;
     }
 }

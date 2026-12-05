@@ -115,6 +115,7 @@ const historiques = Object.fromEntries(titres.map((titre, i) => [titre.id, histo
 
 function repondre(chemin) {
   if (chemin === '/api/titres') return titres
+  if (chemin === '/api/presence') return { enLigne: 3 }
   const fiche = /^\/api\/titres\/([0-9a-f-]{36})$/.exec(chemin)
   if (fiche) return fiches[fiche[1]] ?? null
   const historique = /^\/api\/titres\/([0-9a-f-]{36})\/cours$/.exec(chemin)
