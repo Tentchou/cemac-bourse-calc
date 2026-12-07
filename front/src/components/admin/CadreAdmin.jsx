@@ -1,11 +1,12 @@
 import { LogOut } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { lireCompteurs } from '../../api/admin'
-import { GROUPES, RUBRIQUES, rubriqueDuChemin } from '../../admin/rubriques'
+import { GROUPES, RUBRIQUES, rubriqueDuChemin, rubriquesDu } from '../../admin/rubriques'
 import { usePreferences } from '../../contexte/Preferences'
 import { Lien, useRoute } from '../../routeur/Routeur'
 import Reglages from '../disposition/Reglages'
 import { Logo } from '../icones/Icones'
+import FraisBourse from './FraisBourse'
 import PageRubrique from './PageRubrique'
 
 /**
@@ -16,7 +17,8 @@ import PageRubrique from './PageRubrique'
 export default function CadreAdmin({ compte, onDeconnecter, onSessionExpiree }) {
   const { t, nombre } = usePreferences()
   const { chemin, naviguer } = useRoute()
-  const rubrique = rubriqueDuChemin(chemin)
+  const rubrique = rubriqueDuChemin(chemin, compte.role)
+  const visibles = rubriquesDu(compte.role)
   const [compteurs, setCompteurs] = useState(null)
   const [version, setVersion] = useState(0)
 
@@ -92,7 +94,7 @@ export default function CadreAdmin({ compte, onDeconnecter, onSessionExpiree }) 
               <h2 className="mx-3 mb-1 font-sans text-[0.6875rem] font-semibold tracking-[0.08em] text-texte-2 uppercase max-[899px]:hidden">
                 {t(`admin.groupe.${groupe}`)}
               </h2>
-              {RUBRIQUES.filter((r) => r.groupe === groupe).map((r) => {
+              {visibles.filter((r) => r.groupe === groupe).map((r) => {
                 const actif = r === rubrique
                 const n = compteurs?.[r.compteur]
                 const Icone = r.icone
@@ -124,7 +126,8 @@ export default function CadreAdmin({ compte, onDeconnecter, onSessionExpiree }) 
         </nav>
 
         <main id="contenu-admin" className="min-w-0 scroll-mt-28 pt-2 min-[900px]:pt-0">
-          {rubrique && (
+          {rubrique?.page === 'frais' && <FraisBourse onSessionExpiree={onSessionExpiree} />}
+          {rubrique && !rubrique.page && (
             <PageRubrique key={rubrique.cle} rubrique={rubrique} onModifie={relireCompteurs} onSessionExpiree={onSessionExpiree} />
           )}
         </main>

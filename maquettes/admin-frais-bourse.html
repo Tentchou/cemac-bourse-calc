@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : frais de bourse (administration)</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7;--champ:#b9b2a3;--erreur:#b42318}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66;--champ:#4a5f8f;--erreur:#ff8a80}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1.m{font-size:20px;margin-bottom:6px}.note{font-size:14px;color:#4a5568;max-width:860px;margin-bottom:14px;line-height:1.5}
+.cadres{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.ecran{background:var(--fond);color:var(--texte);border-radius:16px;border:1px solid #c9c3b4;overflow:hidden}
+.mobile{width:360px}.large{width:900px;max-width:100%}
+.large .corps{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:20px}
+.mobile .corps{padding:14px}
+nav{display:flex;flex-direction:column;gap:4px;font-size:14px}
+nav h4{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--texte-2);margin:10px 10px 2px}
+nav a{padding:8px 10px;border-radius:10px;color:var(--texte-2);text-decoration:none;display:flex;justify-content:space-between}
+nav a.actif{background:var(--surface);color:var(--texte);box-shadow:inset 3px 0 0 var(--action);border:1px solid var(--bordure)}
+.pilules{display:flex;gap:6px;overflow:hidden;margin-bottom:14px}
+.pilules span{white-space:nowrap;border:1px solid var(--bordure);background:var(--surface);color:var(--texte-2);border-radius:999px;padding:6px 12px;font-size:13px}
+.pilules span.actif{background:var(--action);color:var(--sur-action);border-color:var(--action)}
+h2{font-size:24px;font-weight:800}.sous{font-size:13px;color:var(--texte-2);margin:4px 0 14px;line-height:1.45}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:16px;margin-bottom:12px}
+.carte h3{font-size:15px;margin-bottom:2px}.carte .aide{font-size:12px;color:var(--texte-2);margin-bottom:12px}
+.grille{display:grid;gap:12px}.large .grille{grid-template-columns:1fr 1fr 1fr}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.champ{display:flex;align-items:center;height:44px;border:1px solid var(--champ);border-radius:999px;background:var(--surface);padding:0 14px}
+.champ input{border:0;outline:0;background:transparent;color:var(--texte);font:inherit;font-size:15px;flex:1;min-width:0;width:100%}
+.champ b{font-weight:500;color:var(--texte-2);font-size:13px}
+label small{font-weight:400;color:var(--texte-2);font-size:11.5px;line-height:1.35}
+label small.err{color:var(--erreur)}
+.exemple{background:var(--voile);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}
+.exemple strong{font-variant-numeric:tabular-nums}
+.pied{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.bouton{height:42px;border-radius:999px;padding:0 18px;font:inherit;font-weight:600;font-size:14px;border:1px solid var(--bordure);background:var(--surface);color:var(--texte);cursor:pointer}
+.bouton.action{background:var(--action);border-color:var(--action);color:var(--sur-action)}
+.mobile .pied .bouton{flex:1}
+.succes{display:none;border:1px solid color-mix(in srgb,var(--action) 35%,transparent);background:color-mix(in srgb,var(--action) 8%,transparent);border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.regles{margin-top:22px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;max-width:860px}
+.regles li{margin-left:18px}
+</style>
+</head>
+<body>
+<h1 class="m">Administration : rubrique « Frais de bourse »</h1>
+<p class="note">Maquette, pas encore codée. Les chiffres de l'exemple se recalculent quand tu changes un taux. « Enregistrer » montre le message de réussite. À gauche : téléphone (360 px). À droite : ordinateur.</p>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button><button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-lang-btn="fr" aria-pressed="true">FR</button><button data-lang-btn="en" aria-pressed="false">EN</button>
+</div>
+
+<div class="cadres">
+  <div class="ecran mobile" data-ecran><div class="corps">
+    <div class="pilules"><span data-t="m.cours"></span><span data-t="m.emetteurs"></span><span data-t="m.calendrier"></span><span class="actif" data-t="m.frais"></span></div>
+    <div data-page></div>
+  </div></div>
+  <div class="ecran large" data-ecran><div class="corps">
+    <nav>
+      <h4 data-t="g.titres"></h4><a data-t="m.obligations"></a><a data-t="m.actions"></a>
+      <h4 data-t="g.marche"></h4><a data-t="m.cours"></a><a data-t="m.dividendes"></a>
+      <h4 data-t="g.referentiel"></h4><a data-t="m.emetteurs"></a><a data-t="m.calendrier"></a><a class="actif" data-t="m.frais"></a>
+    </nav>
+    <div data-page></div>
+  </div></div>
+</div>
+
+<template id="page">
+  <h2 data-t="titre"></h2>
+  <p class="sous" data-t="sous"></p>
+  <p class="succes" role="status" data-t="succes"></p>
+  <div class="carte">
+    <h3 data-t="sdb.titre"></h3><p class="aide" data-t="sdb.aide"></p>
+    <div class="grille">
+      <label><span data-t="f.sdb"></span><span class="champ"><input data-k="sdb" value="0,30"><b>%</b></span><small data-t="f.sdb.aide"></small></label>
+      <label><span data-t="f.max"></span><span class="champ"><input data-k="max" value="0,50"><b>%</b></span><small data-t="f.max.aide"></small></label>
+      <label><span data-t="f.tva"></span><span class="champ"><input data-k="tva" value="19,25"><b>%</b></span><small data-t="f.tva.aide"></small></label>
+    </div>
+  </div>
+  <div class="carte">
+    <h3 data-t="marche.titre"></h3><p class="aide" data-t="marche.aide"></p>
+    <div class="grille">
+      <label><span data-t="f.bvmac"></span><span class="champ"><input data-k="bvmac" value="0,30"><b>%</b></span><small data-t="f.bvmac.aide"></small></label>
+      <label><span data-t="f.cosumaf"></span><span class="champ"><input data-k="cosumaf" value="10"><b>%</b></span><small data-t="f.cosumaf.aide"></small></label>
+      <label><span data-t="f.br"></span><span class="champ"><input data-k="br" value="0"><b>%</b></span><small data-t="f.br.aide"></small></label>
+    </div>
+  </div>
+  <div class="carte">
+    <h3 data-t="ex.titre"></h3>
+    <p class="exemple" data-exemple></p>
+    <p class="aide" style="margin:10px 0 0" data-t="modifie"></p>
+  </div>
+  <div class="pied"><button class="bouton" data-t="annuler"></button><button class="bouton action" data-enregistrer data-t="enregistrer"></button></div>
+</template>
+
+<div class="regles">
+  <strong>Comment ça marche</strong>
+  <ul>
+    <li>Rubrique visible des comptes <b>Admin</b> seulement (les éditeurs ne la voient pas).</li>
+    <li>Les 6 taux s'enregistrent ensemble. Un taux absent de la base (ex. Neon avant le script) est créé au premier enregistrement.</li>
+    <li>Contrôles : commissions entre 0 et 5 %, TVA entre 0 et 50 %, part COSUMAF entre 0 et 100 %, 4 décimales au plus ; la commission SDB proposée ne dépasse jamais son plafond.</li>
+    <li>La simulation publique applique les nouveaux taux tout de suite. Chaque enregistrement est noté au journal (avant / après, auteur, date).</li>
+    <li>L'exemple montre l'effet des taux saisis sur 1 000 000 FCFA, avant d'enregistrer.</li>
+  </ul>
+</div>
+
+<script>
+const T={fr:{"g.titres":"Titres","g.marche":"Marché","g.referentiel":"Référentiel","m.obligations":"Obligations","m.actions":"Actions","m.cours":"Cours","m.dividendes":"Dividendes","m.emetteurs":"Émetteurs","m.calendrier":"Jours non ouvrés","m.frais":"Frais de bourse",titre:"Frais de bourse",sous:"Les taux utilisés par la simulation achat / revente du site. Modifiés ici, ils s'appliquent tout de suite.",succes:"2 taux enregistrés : la simulation les applique dès maintenant.","sdb.titre":"Société de bourse (SDB)","sdb.aide":"Le visiteur peut changer ces taux dans la simulation : ce sont les valeurs proposées.","f.sdb":"Commission SDB proposée","f.sdb.aide":"% du montant brut, à l'achat et à la revente.","f.max":"Plafond de la commission SDB","f.max.aide":"COSUMAF 2024 : 0,50 %. Le visiteur ne peut pas aller au-delà.","f.tva":"TVA sur la commission SDB","f.tva.aide":"Cameroun : 19,25 %.","marche.titre":"Marché","marche.aide":"Fixés par la place : le visiteur ne peut pas changer BVMAC ni COSUMAF.","f.bvmac":"Commission BVMAC","f.bvmac.aide":"Grille BVMAC : 0,3 % du volume négocié.","f.cosumaf":"Part rétrocédée à la COSUMAF","f.cosumaf.aide":"% de la commission BVMAC, comprise dedans.","f.br":"Commission banque de règlement","f.br.aide":"À la revente seulement. Taux non publié : à saisir quand vous le connaissez.","ex.titre":"Exemple sur 1 000 000 FCFA",ex:"Achat : <strong>{a} FCFA</strong> de frais (SDB {s} + TVA {t} + BVMAC {b}, dont COSUMAF {c}).<br>Revente : <strong>{v} FCFA</strong> de frais (les mêmes + BR {r}).",modifie:"Dernière modification : 07/12/2026 à 10 h 12, par Roméo.",annuler:"Annuler",enregistrer:"Enregistrer les taux"},
+en:{"g.titres":"Securities","g.marche":"Market","g.referentiel":"Reference data","m.obligations":"Bonds","m.actions":"Shares","m.cours":"Prices","m.dividendes":"Dividends","m.emetteurs":"Issuers","m.calendrier":"Non-trading days","m.frais":"Trading fees",titre:"Trading fees",sous:"The rates used by the site's purchase / sale simulation. Changed here, they apply immediately.",succes:"2 rates saved: the simulation applies them now.","sdb.titre":"Broker (SDB)","sdb.aide":"Visitors can change these rates in the simulation: these are the suggested values.","f.sdb":"Suggested broker fee","f.sdb.aide":"% of the gross amount, on purchase and sale.","f.max":"Broker fee cap","f.max.aide":"COSUMAF 2024: 0.50%. Visitors cannot go above it.","f.tva":"VAT on the broker fee","f.tva.aide":"Cameroon: 19.25%.","marche.titre":"Market","marche.aide":"Set by the market: visitors cannot change BVMAC or COSUMAF.","f.bvmac":"BVMAC fee","f.bvmac.aide":"BVMAC schedule: 0.3% of traded volume.","f.cosumaf":"Share paid to COSUMAF","f.cosumaf.aide":"% of the BVMAC fee, included in it.","f.br":"Settlement bank fee","f.br.aide":"On sales only. Rate not published: enter it when you know it.","ex.titre":"Example on 1,000,000 FCFA",ex:"Purchase: <strong>{a} FCFA</strong> in fees (broker {s} + VAT {t} + BVMAC {b}, incl. COSUMAF {c}).<br>Sale: <strong>{v} FCFA</strong> in fees (the same + settlement bank {r}).",modifie:"Last change: 07/12/2026 at 10:12 am, by Roméo.",annuler:"Cancel",enregistrer:"Save the rates"}};
+let langue="fr";const val={sdb:"0,30",max:"0,50",tva:"19,25",bvmac:"0,30",cosumaf:"10",br:"0"};
+document.querySelectorAll("[data-page]").forEach(p=>p.append(document.getElementById("page").content.cloneNode(true)));
+const n=k=>parseFloat(String(val[k]).replace(",","."))||0,f=x=>new Intl.NumberFormat(langue==="fr"?"fr-FR":"en-GB").format(x);
+function exemple(){const B=1e6,s=Math.round(B*n("sdb")/100),t=Math.round(s*n("tva")/100),b=Math.round(B*n("bvmac")/100),c=Math.round(b*n("cosumaf")/100),r=Math.round(B*n("br")/100);
+const e=T[langue].ex.replace("{a}",f(s+t+b)).replace("{v}",f(s+t+b+r)).replace("{s}",f(s)).replace("{t}",f(t)).replace("{b}",f(b)).replace("{c}",f(c)).replace("{r}",f(r));
+document.querySelectorAll("[data-exemple]").forEach(x=>x.innerHTML=e);
+const trop=n("sdb")>n("max");document.querySelectorAll('[data-k="sdb"]').forEach(i=>{const sm=i.closest("label").querySelector("small");sm.classList.toggle("err",trop);sm.textContent=trop?(langue==="fr"?"Au-dessus du plafond : à corriger.":"Above the cap: fix it."):T[langue]["f.sdb.aide"]})}
+function rendre(){const t=T[langue];document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);document.documentElement.lang=langue;exemple()}
+document.querySelectorAll("[data-k]").forEach(i=>i.addEventListener("input",()=>{val[i.dataset.k]=i.value;document.querySelectorAll(`[data-k="${i.dataset.k}"]`).forEach(j=>{if(j!==i)j.value=i.value});exemple()}));
+document.querySelectorAll("[data-enregistrer]").forEach(b=>b.onclick=()=>document.querySelectorAll(".succes").forEach(s=>s.style.display="block"));
+document.querySelectorAll("[data-theme-btn]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-ecran]").forEach(e=>e.dataset.theme=b.dataset.themeBtn);document.querySelectorAll("[data-theme-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+document.querySelectorAll("[data-lang-btn]").forEach(b=>b.onclick=()=>{langue=b.dataset.langBtn;document.querySelectorAll("[data-lang-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b));rendre()});
+rendre();
+</script>
+</body>
+</html>

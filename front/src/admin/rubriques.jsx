@@ -1,4 +1,4 @@
-import { Activity, Banknote, CalendarX, ChartNoAxesCombined, HandCoins, Landmark } from 'lucide-react'
+import { Activity, Banknote, CalendarX, ChartNoAxesCombined, HandCoins, Landmark, Percent } from 'lucide-react'
 import Drapeau from '../components/carte/Drapeau'
 import { PAYS_CEMAC } from '../components/carte/drapeaux'
 import Etiquette from '../components/ui/Etiquette'
@@ -186,12 +186,23 @@ export const RUBRIQUES = [
       { cle: 'libelle', titre: p.t('admin.col.libelle'), rendu: (j) => j.libelle },
     ],
   },
+  {
+    // Pas une liste : l'écran des six taux de la simulation (FraisBourse), réservé aux comptes Admin.
+    cle: 'frais-bourse',
+    groupe: 'referentiel',
+    icone: Percent,
+    page: 'frais',
+    role: 'Admin',
+  },
 ]
 
 export const GROUPES = ['titres', 'marche', 'referentiel']
 
-/** La rubrique d'une adresse « /admin/cours » ; la première par défaut. */
-export function rubriqueDuChemin(chemin) {
+/** Les rubriques qu'un compte peut ouvrir (celles marquées d'un rôle sont réservées à ce rôle). */
+export const rubriquesDu = (role) => RUBRIQUES.filter((r) => !r.role || r.role === role)
+
+/** La rubrique d'une adresse « /admin/cours » pour ce rôle ; null si elle n'existe pas ou lui est fermée. */
+export function rubriqueDuChemin(chemin, role) {
   const cle = /^\/admin\/([a-z-]+)\/?$/.exec(chemin)?.[1]
-  return RUBRIQUES.find((r) => r.cle === cle) ?? null
+  return rubriquesDu(role).find((r) => r.cle === cle) ?? null
 }

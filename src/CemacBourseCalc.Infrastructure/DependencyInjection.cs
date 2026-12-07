@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IEmetteursEcriture, EmetteursEcriture>();
         services.AddScoped<IEmetteursLecture, EmetteursLecture>();
         services.AddScoped<IJoursNonOuvresEcriture, JoursNonOuvresEcriture>();
+        services.AddScoped<IParametresEcriture, ParametresEcriture>();
         services.AddScoped<ITitresEcriture, TitresEcriture>();
         services.AddScoped<ITitresLecture, TitresLecture>();
         services.AddScoped<IHistoriqueCoursLecture, HistoriqueCoursLecture>();
@@ -55,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<ITitresAdminLecture, TitresAdminLecture>();
         services.AddScoped<IMarcheAdminLecture, MarcheAdminLecture>();
         services.AddScoped<IJoursNonOuvresLecture, JoursNonOuvresLecture>();
+        services.AddScoped<IFraisBourseLecture, FraisBourseLecture>();
         services.AddScoped<ICompteursLecture, CompteursLecture>();
         services.AddScoped<IBulletinsLecture, BulletinsLecture>();
         services.AddSingleton<ILecteurPdf, LecteurPdfPig>();

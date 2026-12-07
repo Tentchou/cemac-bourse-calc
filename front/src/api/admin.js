@@ -136,3 +136,7 @@ export async function envoyerEnMasse(route, lignes) {
 export const lireImportAutomatique = (signal) => appeler('bulletins/automatique', { signal })
 export const lancerImportAutomatique = () => appeler('bulletins/automatique/lancer', { methode: 'POST' })
 export const analyserBulletinPublie = (date) => appeler(`bulletins/publies/${encodeURIComponent(date)}/analyse`, { methode: 'POST' })
+
+// Frais de bourse (Admin seulement) : les six taux de la simulation, lus et enregistrés ensemble.
+export const lireFraisBourse = (signal) => appeler('frais-bourse', { signal })
+export const modifierFraisBourse = (commande) => appeler('frais-bourse', { methode: 'PUT', corps: commande })
