@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.Configure<OptionsImportAutomatique>(configuration.GetSection(OptionsImportAutomatique.Section));
         services.AddSingleton<ISourceBulletins, SourceBulletinsBvmac>();
         services.AddSingleton<IEtatImportAutomatique, EtatImportAutomatiqueMemoire>();
+        services.AddSingleton<IReglagesImportAutomatique, ReglagesImportAutomatique>();
         return services;
     }
 }

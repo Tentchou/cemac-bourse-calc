@@ -126,3 +126,13 @@ export async function envoyerEnMasse(route, lignes) {
   if (reponse.ok || reponse.status === 422) return reponse.json()
   throw new ErreurApi(await messageErreur(reponse), reponse.status)
 }
+
+/**
+ * La récupération automatique du bulletin sur le site de la BVMAC.
+ * Lecture : le compte rendu du dernier passage, ou null s'il n'y en a pas encore eu (204).
+ * Lancer : un passage tout de suite (mêmes règles qu'à l'heure programmée) ; 409 si un passage tourne déjà.
+ * Analyser une séance publiée : le même aperçu qu'un dépôt de PDF, rien n'est enregistré.
+ */
+export const lireImportAutomatique = (signal) => appeler('bulletins/automatique', { signal })
+export const lancerImportAutomatique = () => appeler('bulletins/automatique/lancer', { methode: 'POST' })
+export const analyserBulletinPublie = (date) => appeler(`bulletins/publies/${encodeURIComponent(date)}/analyse`, { methode: 'POST' })

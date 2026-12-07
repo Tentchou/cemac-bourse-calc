@@ -47,11 +47,11 @@ public sealed class ImportAutomatiqueBulletins(
             {
                 return;
             }
-            await PasserAsync(o, fuseau, arret);
+            await PasserAsync(o, arret);
         }
     }
 
-    private async Task PasserAsync(OptionsImportAutomatique o, TimeZoneInfo fuseau, CancellationToken arret)
+    private async Task PasserAsync(OptionsImportAutomatique o, CancellationToken arret)
     {
         try
         {
@@ -66,9 +66,7 @@ public sealed class ImportAutomatiqueBulletins(
             }
             services.GetRequiredService<AuteurSysteme>().Id = auteur.Id;
 
-            var aujourdhui = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(horloge.GetUtcNow(), fuseau).DateTime);
-            var rapport = await services.GetRequiredService<ISender>()
-                .Send(new ImporterBulletinsPubliesCommand(aujourdhui, Math.Max(1, o.MaximumParPassage)), arret);
+            var rapport = await services.GetRequiredService<ISender>().Send(new ImporterBulletinsPubliesCommand(), arret);
 
             if (rapport.Erreur is not null) journal.LogWarning("Bulletin : {Erreur}", rapport.Erreur);
             foreach (var s in rapport.Seances)

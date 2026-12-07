@@ -92,9 +92,9 @@ public class ImportAutomatiqueTests
         };
         var envoyes = new FauxEnvoi(analyses);
         var etat = new FauxEtat();
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(bulletins), new FauxMarche(new DateOnly(2026, 11, 20)), etat, envoyes, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(bulletins), new FauxMarche(new DateOnly(2026, 11, 20)), etat, new FauxReglages(new DateOnly(2026, 12, 7)), envoyes, TimeProvider.System);
 
-        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(new DateOnly(2026, 12, 7), 5), default);
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
         Assert.Equal([SeanceImportAutomatiqueDto.Importee, SeanceImportAutomatiqueDto.AVerifier], rapport.Seances.Select(s => s.Statut));
         Assert.Equal(new DateOnly(2026, 12, 3), rapport.Seances[1].DateSeance);
@@ -107,18 +107,32 @@ public class ImportAutomatiqueTests
     {
         var publie = new BulletinPublie(Seance, new Uri($"https://{Hote}/BOC-20261204.pdf"));
         var envoi = new FauxEnvoi(new() { [4] = Analyse() }) { Refuser = true };
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource([publie]), new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource([publie]), new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), new FauxReglages(Seance), envoi, TimeProvider.System);
 
-        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(Seance, 5), default);
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
         Assert.Equal(SeanceImportAutomatiqueDto.AVerifier, Assert.Single(rapport.Seances).Statut);
     }
 
     [Fact]
+    public async Task Deux_passages_en_meme_temps_le_second_ne_fait_rien()
+    {
+        var etat = new FauxEtat { EnCours = true };
+        var envoi = new FauxEnvoi([]);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(null), etat, new FauxReglages(Seance), envoi, TimeProvider.System);
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal(ImporterBulletinsPubliesCommandHandler.MessageDejaEnCours, rapport.Erreur);
+        Assert.Equal(0, envoi.Imports);
+        Assert.True(etat.EnCours); // le verrou de l'autre passage n'est pas libéré par erreur
+    }
+
+    [Fact]
     public async Task Site_injoignable_rien_n_est_importe_et_le_rapport_le_dit()
     {
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(null), new FauxEtat(), new FauxEnvoi([]), TimeProvider.System);
-        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(new DateOnly(2026, 12, 7), 5), default);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(null), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 7)), new FauxEnvoi([]), TimeProvider.System);
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
         Assert.Empty(rapport.Seances);
         Assert.NotNull(rapport.Erreur);
     }
@@ -142,8 +156,17 @@ public class ImportAutomatiqueTests
 
     private sealed class FauxEtat : IEtatImportAutomatique
     {
+        public bool EnCours { get; set; }
         public RapportImportAutomatiqueDto? Dernier { get; private set; }
         public void Noter(RapportImportAutomatiqueDto rapport) => Dernier = rapport;
+        public bool Commencer() => !EnCours && (EnCours = true);
+        public void Terminer() => EnCours = false;
+    }
+
+    private sealed class FauxReglages(DateOnly aujourdhui) : IReglagesImportAutomatique
+    {
+        public DateOnly Aujourdhui() => aujourdhui;
+        public int MaximumParPassage => 5;
     }
 
     /// <summary>Le PDF « téléchargé » contient le jour de la séance : l'analyse correspondante est rendue.</summary>

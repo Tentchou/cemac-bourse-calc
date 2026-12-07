@@ -19,18 +19,36 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
     ISourceBulletins source,
     IMarcheAdminLecture marche,
     IEtatImportAutomatique etat,
+    IReglagesImportAutomatique reglages,
     ISender mediator,
     TimeProvider horloge) : IRequestHandler<ImporterBulletinsPubliesCommand, RapportImportAutomatiqueDto>
 {
+    public const string MessageDejaEnCours = "Une récupération est déjà en cours : réessayez dans une minute.";
+
     public async Task<RapportImportAutomatiqueDto> Handle(ImporterBulletinsPubliesCommand c, CancellationToken cancellationToken)
     {
+        // Un seul passage à la fois : sans ce verrou, deux passages importeraient la même séance en parallèle.
+        if (!etat.Commencer()) return new RapportImportAutomatiqueDto(horloge.GetUtcNow(), null, [], MessageDejaEnCours);
+        try
+        {
+            return await PasserAsync(cancellationToken);
+        }
+        finally
+        {
+            etat.Terminer();
+        }
+    }
+
+    private async Task<RapportImportAutomatiqueDto> PasserAsync(CancellationToken cancellationToken)
+    {
+        var aujourdhui = reglages.Aujourdhui();
         var derniere = (await marche.SeancesAsync(1, cancellationToken)).Cast<DateOnly?>().FirstOrDefault();
         var liste = await source.ListerAsync(cancellationToken);
         if (!liste.Reussi) return Noter(derniere, [], liste.Message);
 
         var aTraiter = liste.Valeur!
-            .Where(b => (derniere is null || b.DateSeance > derniere) && b.DateSeance <= c.Aujourdhui)
-            .Take(c.Maximum)
+            .Where(b => (derniere is null || b.DateSeance > derniere) && b.DateSeance <= aujourdhui)
+            .Take(Math.Max(1, reglages.MaximumParPassage))
             .ToList();
 
         var seances = new List<SeanceImportAutomatiqueDto>();

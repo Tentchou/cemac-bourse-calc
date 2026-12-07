@@ -1,4 +1,5 @@
 using CemacBourseCalc.Api.Securite;
+using CemacBourseCalc.Application.Bulletins.Commands.ImporterBulletinsPublies;
 using CemacBourseCalc.Application.Bulletins.Dtos;
 using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
 using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletinPublie;
@@ -45,6 +46,19 @@ public sealed class BulletinsAdminController(ISender mediator) : ControleurAdmin
     [HttpGet("automatique")]
     public async Task<ActionResult<RapportImportAutomatiqueDto>> EtatAutomatique(CancellationToken ct) =>
         await mediator.Send(new ObtenirEtatImportAutomatiqueQuery(), ct) is { } rapport ? Ok(rapport) : NoContent();
+
+    /// <summary>
+    /// POST api/admin/bulletins/automatique/lancer — un passage tout de suite, sans attendre l'heure : les séances
+    /// publiées après la dernière en base, importées au nom de l'administrateur connecté (mêmes règles).
+    /// </summary>
+    [HttpPost("automatique/lancer")]
+    public async Task<ActionResult<RapportImportAutomatiqueDto>> LancerAutomatique(CancellationToken ct)
+    {
+        var rapport = await mediator.Send(new ImporterBulletinsPubliesCommand(), ct);
+        return rapport.Erreur == ImporterBulletinsPubliesCommandHandler.MessageDejaEnCours
+            ? Problem(title: rapport.Erreur, statusCode: StatusCodes.Status409Conflict)
+            : Ok(rapport);
+    }
 
     /// <summary>
     /// POST api/admin/bulletins/publies/{date}/analyse — récupère sur le site de la BVMAC le bulletin de cette

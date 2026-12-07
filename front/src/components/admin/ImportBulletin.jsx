@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, FileText, TriangleAlert, Upload } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
-import { analyserBulletin, envoyerEnMasse } from '../../api/admin'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { analyserBulletin, analyserBulletinPublie, envoyerEnMasse } from '../../api/admin'
 import { commandesCours, FILTRES_BULLETIN, filtrerBulletin, resumerBulletin } from '../../admin/bulletin'
 import { libelleChoix } from '../../admin/rubriques'
 import { usePreferences } from '../../contexte/Preferences'
@@ -29,14 +29,16 @@ function Alerte({ ton, icone: Icone, titre, children }) {
  * contrôle le coupon couru publié ; l'aperçu s'affiche ici, rien n'est enregistré avant « Enregistrer ».
  * L'enregistrement passe par l'import en masse des cours (tout ou rien), comme un fichier CSV.
  * Règles validées : titre inconnu → rien n'est importable ; écart de coupon couru → signalé, pas bloquant.
+ * seancePubliee (AAAA-MM-JJ) : le bulletin de cette séance est pris sur le site de la BVMAC et ouvert déjà analysé.
  */
-export default function ImportBulletin({ onFermer, onImporte, onSessionExpiree }) {
+export default function ImportBulletin({ seancePubliee = null, onFermer, onImporte, onSessionExpiree }) {
   const p = usePreferences()
   const { t } = p
   const champ = useRef(null)
-  const [fichier, setFichier] = useState(null)
+  // Bulletin d'une séance publiée (le composant est recréé pour chaque séance) : la lecture commence tout de suite.
+  const [fichier, setFichier] = useState(() => (seancePubliee ? t('admin.auto.fichier') : null))
   const [analyse, setAnalyse] = useState(null)
-  const [etat, setEtat] = useState('attente') // attente · lecture · pret · envoi · termine
+  const [etat, setEtat] = useState(seancePubliee ? 'lecture' : 'attente') // attente · lecture · pret · envoi · termine
   const [erreur, setErreur] = useState(null)
   const [refus, setRefus] = useState([])
   const [filtre, setFiltre] = useState('tout')
@@ -60,6 +62,31 @@ export default function ImportBulletin({ onFermer, onImporte, onSessionExpiree }
       if (champ.current) champ.current.value = ''
     }
   }
+
+  // Bulletin d'une séance publiée : récupéré sur le site de la BVMAC à l'ouverture, une seule fois.
+  const expiree = useRef(onSessionExpiree)
+  useEffect(() => {
+    expiree.current = onSessionExpiree
+  })
+  useEffect(() => {
+    if (!seancePubliee) return undefined
+    let actif = true
+    analyserBulletinPublie(seancePubliee)
+      .then((a) => {
+        if (!actif) return
+        setAnalyse(a)
+        setEtat('pret')
+      })
+      .catch((e) => {
+        if (!actif) return
+        if (e.statut === 401) expiree.current()
+        setErreur(e.message)
+        setEtat('attente')
+      })
+    return () => {
+      actif = false
+    }
+  }, [seancePubliee])
 
   const commandes = useMemo(() => commandesCours(analyse), [analyse])
 

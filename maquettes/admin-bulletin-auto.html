@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : bulletin du site BVMAC (administration)</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--bordure:#d8d3c7;--vert:#1a7f4b;--orange:#b45309;--rouge:#b42318}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--bordure:#2e3f66;--vert:#4ade80;--orange:#fbbf24;--rouge:#f87171}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}.note{font-size:14px;color:#4a5568;max-width:760px;margin-bottom:18px;line-height:1.5}
+.ecran{background:var(--fond);color:var(--texte);border-radius:16px;border:1px solid #c9c3b4;padding:16px;max-width:640px}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:14px;padding:16px}
+.tete{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.tete h2{font-size:16px}.tete p{font-size:13px;color:var(--texte-2);margin-top:4px;line-height:1.45}
+.bouton{border:0;background:var(--action);color:var(--surface);border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.bouton.second{background:transparent;color:var(--action);border:1px solid var(--action)}
+.bouton[disabled]{opacity:.6;cursor:wait}
+.etat{margin-top:14px;font-size:13px;color:var(--texte-2)}
+ul.seances{list-style:none;padding:0;margin-top:10px;display:grid;gap:8px}
+.seances li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--bordure);border-radius:10px;padding:10px 12px;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--vert)}.attention{color:var(--orange)}.erreur{color:var(--rouge)}
+.detail{flex-basis:100%;font-size:12px;color:var(--texte-2)}
+.regles{margin-top:24px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;max-width:760px}
+.regles li{margin-left:18px}
+@media (max-width:420px){.tete .bouton{width:100%}}
+</style>
+</head>
+<body>
+<h1>Encadré « Bulletin du site BVMAC » (page Cours de l'administration)</h1>
+<p class="note">Maquette, pas encore codée. Placé au-dessus de l'import manuel du PDF. Boutons : thème, langue, et « Simuler un clic » pour voir le bouton en cours puis le résultat.</p>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button><button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-lang-btn="fr" aria-pressed="true">FR</button><button data-lang-btn="en" aria-pressed="false">EN</button>
+</div>
+
+<div class="ecran">
+  <section class="carte">
+    <div class="tete">
+      <div><h2 data-t="titre"></h2><p data-t="aide"></p></div>
+      <button class="bouton" id="lancer" data-t="lancer"></button>
+    </div>
+    <p class="etat" id="etat"></p>
+    <ul class="seances">
+      <li><span data-t="s1"></span><span class="pill ok" data-t="importee"></span></li>
+      <li><span data-t="s2"></span><span class="pill ok" data-t="importee"></span></li>
+      <li><span data-t="s3"></span><span class="pill attention" data-t="averifier"></span>
+        <span class="detail" data-t="raison"></span>
+        <button class="bouton second" data-t="verifier"></button></li>
+    </ul>
+  </section>
+</div>
+
+<div class="regles">
+  <strong>Comment ça marche</strong>
+  <ul>
+    <li>« Lancer maintenant » fait le même travail que l'heure programmée : il prend sur le site de la BVMAC toutes les séances publiées après la dernière en base (5 au plus), de la plus ancienne à la plus récente.</li>
+    <li>Une séance est importée seule si tout est bon. Sinon elle reste « à vérifier » et rien n'est écrit.</li>
+    <li>« Récupérer et vérifier » télécharge ce bulletin et l'ouvre dans l'import manuel, déjà analysé : vous corrigez et validez comme d'habitude.</li>
+    <li>Si un passage tourne déjà (heure programmée), le bouton répond « déjà en cours » : jamais deux imports en même temps.</li>
+    <li>L'import est noté au journal au nom de l'administrateur qui a cliqué.</li>
+  </ul>
+</div>
+
+<script>
+const T={fr:{titre:"Bulletin du site BVMAC",aide:"Récupéré seul à 8 h et de 17 h 30 à 21 h 30. Vous pouvez aussi le lancer tout de suite.",lancer:"Lancer maintenant",encours:"Recherche en cours…",etat:"Dernier passage : aujourd'hui à 17 h 30 · dernière séance en base : 04/12/2026",etatNeuf:"Dernier passage : à l'instant · rien de nouveau sur le site",s1:"Séance du 02/12/2026",s2:"Séance du 03/12/2026",s3:"Séance du 04/12/2026",importee:"Importée",averifier:"À vérifier",raison:"2 anomalies de coupon : à regarder avant import.",verifier:"Récupérer et vérifier"},
+en:{titre:"BVMAC website bulletin",aide:"Fetched automatically at 8 am and from 5:30 to 9:30 pm. You can also run it now.",lancer:"Run now",encours:"Searching…",etat:"Last run: today at 5:30 pm · latest session in database: 04/12/2026",etatNeuf:"Last run: just now · nothing new on the website",s1:"Session of 02/12/2026",s2:"Session of 03/12/2026",s3:"Session of 04/12/2026",importee:"Imported",averifier:"To check",raison:"2 coupon anomalies: review before import.",verifier:"Fetch and check"}};
+let langue="fr",neuf=false;
+function rendre(){const t=T[langue];document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);document.getElementById("etat").textContent=neuf?t.etatNeuf:t.etat;document.documentElement.lang=langue}
+document.querySelectorAll("[data-theme-btn]").forEach(b=>b.onclick=()=>{document.querySelector(".ecran").dataset.theme=b.dataset.themeBtn;document.querySelectorAll("[data-theme-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+document.querySelectorAll("[data-lang-btn]").forEach(b=>b.onclick=()=>{langue=b.dataset.langBtn;document.querySelectorAll("[data-lang-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b));rendre()});
+const l=document.getElementById("lancer");
+l.onclick=()=>{l.disabled=true;l.textContent=T[langue].encours;setTimeout(()=>{l.disabled=false;neuf=true;rendre()},1500)};
+rendre();
+</script>
+</body>
+</html>

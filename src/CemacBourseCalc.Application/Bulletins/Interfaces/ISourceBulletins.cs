@@ -18,4 +18,15 @@ public interface IEtatImportAutomatique
 {
     RapportImportAutomatiqueDto? Dernier { get; }
     void Noter(RapportImportAutomatiqueDto rapport);
+
+    /// <summary>Faux si un passage est déjà en cours (heure programmée et bouton en même temps).</summary>
+    bool Commencer();
+    void Terminer();
+}
+
+/// <summary>Les réglages d'un passage : la date du jour à Douala et le nombre de séances au plus.</summary>
+public interface IReglagesImportAutomatique
+{
+    DateOnly Aujourdhui();
+    int MaximumParPassage { get; }
 }

@@ -11,6 +11,7 @@ import Pagination from '../ui/pagination/Pagination'
 import { etatPage } from '../ui/pagination/paginer'
 import { SqueletteTableau } from '../ui/Squelettes'
 import Tableau from '../ui/Tableau'
+import BulletinAutomatique from './BulletinAutomatique'
 import FormulaireSaisie from './FormulaireSaisie'
 import ImportBulletin from './ImportBulletin'
 import ImportFichier from './ImportFichier'
@@ -29,7 +30,7 @@ export default function PageRubrique({ rubrique, onModifie, onSessionExpiree }) 
   const { t } = p
   const route = MODELES[rubrique.modele].route
   const liste = useListeAdmin(route, { onSessionExpiree })
-  const [panneau, setPanneau] = useState(null) // null · ajouter · importer · bulletin · preparation · { modifier: id }
+  const [panneau, setPanneau] = useState(null) // null · ajouter · importer · bulletin · preparation · { modifier: id } · { seancePubliee: date }
   const [succes, setSucces] = useState(null)
   const [seances, setSeances] = useState([])
 
@@ -116,6 +117,14 @@ export default function PageRubrique({ rubrique, onModifie, onSessionExpiree }) 
           <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-action" strokeWidth={2} />
           {succes}
         </p>
+      )}
+
+      {rubrique.bulletin && (
+        <BulletinAutomatique
+          onImporte={apresEnregistrement}
+          onVerifier={(date) => setPanneau({ seancePubliee: date })}
+          onSessionExpiree={onSessionExpiree}
+        />
       )}
 
       <div className="mb-3 flex flex-wrap gap-2" role="search">
@@ -210,8 +219,10 @@ export default function PageRubrique({ rubrique, onModifie, onSessionExpiree }) 
           onSessionExpiree={onSessionExpiree}
         />
       )}
-      {panneau === 'bulletin' && (
+      {(panneau === 'bulletin' || panneau?.seancePubliee) && (
         <ImportBulletin
+          key={panneau?.seancePubliee ?? 'pdf'}
+          seancePubliee={panneau?.seancePubliee ?? null}
           onFermer={() => setPanneau(null)}
           onImporte={(texte) => apresEnregistrement(texte)}
           onSessionExpiree={onSessionExpiree}
