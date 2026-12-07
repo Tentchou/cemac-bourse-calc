@@ -1,16 +1,17 @@
-using CemacBourseCalc.Application.Presence.Interfaces;
-using CemacBourseCalc.Infrastructure.Presence;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Calculs.Interfaces;
 using CemacBourseCalc.Application.Common.Interfaces;
 using CemacBourseCalc.Application.Place.Interfaces;
+using CemacBourseCalc.Application.Presence.Interfaces;
 using CemacBourseCalc.Application.Referentiel.Interfaces;
 using CemacBourseCalc.Application.Titres.Interfaces;
+using CemacBourseCalc.Infrastructure.Bulletins;
 using CemacBourseCalc.Infrastructure.Ecriture;
 using CemacBourseCalc.Infrastructure.Lecture;
 using CemacBourseCalc.Infrastructure.Pdf;
 using CemacBourseCalc.Infrastructure.Persistence;
+using CemacBourseCalc.Infrastructure.Presence;
 using CemacBourseCalc.Infrastructure.Securite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -61,6 +62,11 @@ public static class DependencyInjection
         // Compteur « en ligne » : en mémoire, une seule instance pour toute l'API.
         services.Configure<OptionsPresence>(configuration.GetSection(OptionsPresence.Section));
         services.AddSingleton<IRegistrePresence, RegistrePresenceMemoire>();
+
+        // Récupération du bulletin de la cote sur le site de la BVMAC (la tâche programmée est dans l'API).
+        services.Configure<OptionsImportAutomatique>(configuration.GetSection(OptionsImportAutomatique.Section));
+        services.AddSingleton<ISourceBulletins, SourceBulletinsBvmac>();
+        services.AddSingleton<IEtatImportAutomatique, EtatImportAutomatiqueMemoire>();
         return services;
     }
 }

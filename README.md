@@ -84,6 +84,10 @@ les retire de la liste.
   4. elle affiche un aperçu, puis l'administrateur valide.
 
   La saisie quotidienne des cours passe ainsi de 40 lignes à un seul dépôt de fichier.
+- **Récupération automatique du bulletin.** En production, l'API cherche elle-même le bulletin sur le site de la BVMAC à 8 h, 17 h 30, 18 h 30, 19 h 30, 20 h 30 et 21 h 30 (heure de Douala).
+  - Elle prend les séances publiées après la dernière séance en base, cinq au plus par passage, de la plus ancienne à la plus récente.
+  - Elle importe seule si l'analyse ne trouve aucun écart (titres reconnus, coupons courus identiques au calcul). Sinon elle s'arrête et la séance attend un administrateur.
+  - Réglages : section `ImportAutomatique` ; `ImportAutomatique__AuteurEmail` désigne le compte au nom duquel les cours sont importés et journalisés.
 - **Modifier un titre :** un clic sur la ligne rouvre le formulaire prérempli. Tout est modifiable sauf l'ISIN et le type. Un titre qui a déjà des cours, des dividendes ou des documents est **radié** (masqué du site public, historique conservé) ; seul un titre sans historique est effacé.
 - **Préparer une année du calendrier :** les jours fériés certains du Cameroun (dates fixes, Vendredi saint, Ascension, report du dimanche au lundi) sont calculés, comparés au calendrier déjà saisi, puis ajoutés après validation. Les deux fêtes de l'Aïd, fixées par la lune, sont saisies à la publication de l'avis de la BVMAC.
 - **Tout ou rien :** s'il reste une seule ligne à corriger, rien n'est enregistré. La saisie à l'unité et l'import suivent exactement les mêmes règles.

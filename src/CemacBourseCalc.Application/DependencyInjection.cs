@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddScoped<ExecuteurEnMasse>();
+        services.AddScoped<Administration.Common.AuteurSysteme>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

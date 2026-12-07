@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSecuriteAdmin();
+builder.Services.AddHostedService<CemacBourseCalc.Api.Hebergement.ImportAutomatiqueBulletins>();
 builder.Services.AddProxyInverse(builder.Configuration);
 
 // Les énumérations circulent par leur nom (« Semestrielle », « Admin »), comme en base.

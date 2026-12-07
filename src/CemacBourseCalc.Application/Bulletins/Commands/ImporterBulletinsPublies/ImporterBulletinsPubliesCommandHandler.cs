@@ -1,0 +1,75 @@
+using CemacBourseCalc.Application.Bulletins.Common;
+using CemacBourseCalc.Application.Bulletins.Dtos;
+using CemacBourseCalc.Application.Bulletins.Interfaces;
+using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
+using CemacBourseCalc.Application.Titres.Commands.AjouterCours;
+using CemacBourseCalc.Application.Titres.Commands.AjouterCoursEnMasse;
+using CemacBourseCalc.Application.Titres.Interfaces;
+using MediatR;
+
+namespace CemacBourseCalc.Application.Bulletins.Commands.ImporterBulletinsPublies;
+
+/// <summary>
+/// Pour chaque séance nouvelle : téléchargement, même analyse que le dépôt manuel du PDF, puis, si la règle
+/// de <see cref="ControleBulletinAutomatique"/> est respectée, même import que le bouton « Valider »
+/// (<see cref="AjouterCoursEnMasseCommand"/>, tout ou rien). À la première séance à vérifier ou en erreur,
+/// le passage s'arrête : les séances restent importées dans l'ordre.
+/// </summary>
+public sealed class ImporterBulletinsPubliesCommandHandler(
+    ISourceBulletins source,
+    IMarcheAdminLecture marche,
+    IEtatImportAutomatique etat,
+    ISender mediator,
+    TimeProvider horloge) : IRequestHandler<ImporterBulletinsPubliesCommand, RapportImportAutomatiqueDto>
+{
+    public async Task<RapportImportAutomatiqueDto> Handle(ImporterBulletinsPubliesCommand c, CancellationToken cancellationToken)
+    {
+        var derniere = (await marche.SeancesAsync(1, cancellationToken)).Cast<DateOnly?>().FirstOrDefault();
+        var liste = await source.ListerAsync(cancellationToken);
+        if (!liste.Reussi) return Noter(derniere, [], liste.Message);
+
+        var aTraiter = liste.Valeur!
+            .Where(b => (derniere is null || b.DateSeance > derniere) && b.DateSeance <= c.Aujourdhui)
+            .Take(c.Maximum)
+            .ToList();
+
+        var seances = new List<SeanceImportAutomatiqueDto>();
+        foreach (var publie in aTraiter)
+        {
+            var issue = await TraiterAsync(publie, cancellationToken);
+            seances.Add(issue);
+            if (issue.Statut != SeanceImportAutomatiqueDto.Importee) break;
+        }
+        return Noter(derniere, seances, null);
+    }
+
+    private async Task<SeanceImportAutomatiqueDto> TraiterAsync(BulletinPublie publie, CancellationToken ct)
+    {
+        SeanceImportAutomatiqueDto Issue(string statut, string detail) => new(publie.DateSeance, statut, detail, publie.Adresse.ToString());
+
+        var pdf = await source.TelechargerAsync(publie, ct);
+        if (!pdf.Reussi) return Issue(SeanceImportAutomatiqueDto.Erreur, pdf.Message!);
+
+        var analyse = await mediator.Send(new AnalyserBulletinQuery(pdf.Valeur!), ct);
+        if (!analyse.Reussi) return Issue(SeanceImportAutomatiqueDto.Erreur, analyse.Message!);
+
+        if (ControleBulletinAutomatique.Raison(analyse.Valeur!, publie.DateSeance) is { } raison)
+            return Issue(SeanceImportAutomatiqueDto.AVerifier, raison);
+
+        var lignes = analyse.Valeur!.Lignes
+            .Select(l => new AjouterCoursCommand(l.TitreId!.Value, analyse.Valeur.DateSeance, null, l.CoursCloture, l.Volume, l.CouponCouruPublie))
+            .ToList();
+        var import = await mediator.Send(new AjouterCoursEnMasseCommand(lignes), ct);
+        // Tout ou rien : une ligne refusée annule l'import entier (le message dit combien).
+        return import is { Reussi: true, Valeur.Complet: true }
+            ? Issue(SeanceImportAutomatiqueDto.Importee, $"{lignes.Count} cours importés (bulletin n° {analyse.Valeur.Numero}).")
+            : Issue(SeanceImportAutomatiqueDto.AVerifier, import.Message ?? "L'import a été refusé.");
+    }
+
+    private RapportImportAutomatiqueDto Noter(DateOnly? derniere, IReadOnlyList<SeanceImportAutomatiqueDto> seances, string? erreur)
+    {
+        var rapport = new RapportImportAutomatiqueDto(horloge.GetUtcNow(), derniere, seances, erreur);
+        etat.Noter(rapport);
+        return rapport;
+    }
+}

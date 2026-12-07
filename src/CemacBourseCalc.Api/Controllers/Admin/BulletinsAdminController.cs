@@ -1,6 +1,8 @@
 using CemacBourseCalc.Api.Securite;
 using CemacBourseCalc.Application.Bulletins.Dtos;
 using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
+using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletinPublie;
+using CemacBourseCalc.Application.Bulletins.Queries.ObtenirEtatImportAutomatique;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +36,24 @@ public sealed class BulletinsAdminController(ISender mediator) : ControleurAdmin
         await fichier.CopyToAsync(memoire, ct);
 
         var resultat = await mediator.Send(new AnalyserBulletinQuery(memoire.ToArray()), ct);
+        return resultat.Reussi
+            ? Ok(resultat.Valeur)
+            : Problem(title: resultat.Message, statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    /// <summary>GET api/admin/bulletins/automatique — le compte rendu du dernier passage automatique (204 : aucun).</summary>
+    [HttpGet("automatique")]
+    public async Task<ActionResult<RapportImportAutomatiqueDto>> EtatAutomatique(CancellationToken ct) =>
+        await mediator.Send(new ObtenirEtatImportAutomatiqueQuery(), ct) is { } rapport ? Ok(rapport) : NoContent();
+
+    /// <summary>
+    /// POST api/admin/bulletins/publies/{date}/analyse — récupère sur le site de la BVMAC le bulletin de cette
+    /// séance et rend le même aperçu qu'un dépôt de PDF. Rien n'est enregistré.
+    /// </summary>
+    [HttpPost("publies/{date}/analyse")]
+    public async Task<ActionResult<BulletinAnalyseDto>> AnalyserPublie(DateOnly date, CancellationToken ct)
+    {
+        var resultat = await mediator.Send(new AnalyserBulletinPublieQuery(date), ct);
         return resultat.Reussi
             ? Ok(resultat.Valeur)
             : Problem(title: resultat.Message, statusCode: StatusCodes.Status400BadRequest);
