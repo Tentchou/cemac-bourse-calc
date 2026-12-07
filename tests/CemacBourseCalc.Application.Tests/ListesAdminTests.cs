@@ -135,6 +135,7 @@ public class ListesAdminTests
             return Task.FromResult(cle == ClesParametres.DelaiReglement ? delai : null);
         }
 
+        public Task<IReadOnlyDictionary<string, string>> ParametresAsync(IReadOnlyCollection<string> cles, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlySet<DateOnly>> JoursNonOuvresAsync(DateOnly du, DateOnly au, CancellationToken ct)
         {
             Lectures++;

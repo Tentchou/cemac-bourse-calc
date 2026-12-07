@@ -15,6 +15,9 @@ public interface ILectureCalculs
     /// <summary>La valeur brute d'un paramètre de la place, ou null s'il est absent.</summary>
     Task<string?> ParametreAsync(string cle, CancellationToken ct);
 
+    /// <summary>Plusieurs paramètres en une seule requête : clé → valeur brute (les clés absentes manquent).</summary>
+    Task<IReadOnlyDictionary<string, string>> ParametresAsync(IReadOnlyCollection<string> cles, CancellationToken ct);
+
     /// <summary>Les jours non ouvrés de la place entre deux dates incluses.</summary>
     Task<IReadOnlySet<DateOnly>> JoursNonOuvresAsync(DateOnly du, DateOnly au, CancellationToken ct);
 }

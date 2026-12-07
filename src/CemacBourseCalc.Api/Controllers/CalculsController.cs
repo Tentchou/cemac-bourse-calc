@@ -2,6 +2,7 @@ using CemacBourseCalc.Application.Calculs.Dtos;
 using CemacBourseCalc.Application.Calculs.Queries.CalculerCouponCouru;
 using CemacBourseCalc.Application.Calculs.Queries.CalculerRendementObligation;
 using CemacBourseCalc.Application.Calculs.Queries.ObtenirEcheancier;
+using CemacBourseCalc.Application.Calculs.Queries.SimulerAchatRevente;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -51,6 +52,25 @@ public sealed class CalculsController(ISender mediator) : ControllerBase
         Guid titreId, [FromQuery] DateOnly dateNegociation, [FromQuery] decimal cours, CancellationToken ct = default)
     {
         var resultat = await mediator.Send(new CalculerRendementObligationQuery(titreId, dateNegociation, cours), ct);
+        return resultat.Reussi
+            ? Ok(resultat.Valeur)
+            : Problem(title: resultat.Message, statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    /// <summary>
+    /// GET api/obligations/{titreId}/simulation?quantite=10&amp;dateAchat=2026-12-08&amp;coursAchat=100
+    ///     &amp;dateVente=2027-12-07&amp;coursVente=101.5&amp;tauxSdb=0.3&amp;tauxTva=19.25&amp;tauxBr=0
+    /// Simulation pédagogique achat puis revente (sans date de revente : gardé jusqu'à l'échéance), frais compris.
+    /// </summary>
+    [HttpGet("simulation")]
+    public async Task<ActionResult<SimulationDto>> Simulation(
+        Guid titreId, [FromQuery] int quantite, [FromQuery] DateOnly dateAchat, [FromQuery] decimal coursAchat,
+        [FromQuery] DateOnly? dateVente = null, [FromQuery] decimal? coursVente = null,
+        [FromQuery] decimal? tauxSdb = null, [FromQuery] decimal? tauxTva = null, [FromQuery] decimal? tauxBr = null,
+        CancellationToken ct = default)
+    {
+        var resultat = await mediator.Send(
+            new SimulerAchatReventeQuery(titreId, quantite, dateAchat, coursAchat, dateVente, coursVente, tauxSdb, tauxTva, tauxBr), ct);
         return resultat.Reussi
             ? Ok(resultat.Valeur)
             : Problem(title: resultat.Message, statusCode: StatusCodes.Status400BadRequest);

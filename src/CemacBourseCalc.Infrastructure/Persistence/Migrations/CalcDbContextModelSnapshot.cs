@@ -243,6 +243,42 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                             Cle = "REGLE_REPORT_PAIEMENT",
                             Libelle = "Report d'un paiement qui tombe un jour non ouvré",
                             Valeur = "JOUR_OUVRE_SUIVANT"
+                        },
+                        new
+                        {
+                            Cle = "TAUX_COMMISSION_SDB",
+                            Libelle = "Commission de la société de bourse proposée par défaut, en % du montant brut",
+                            Valeur = "0.30"
+                        },
+                        new
+                        {
+                            Cle = "TAUX_COMMISSION_SDB_MAXIMUM",
+                            Libelle = "Plafond de la commission de la société de bourse (COSUMAF 2024), en % du montant brut",
+                            Valeur = "0.50"
+                        },
+                        new
+                        {
+                            Cle = "TAUX_TVA_COMMISSION_SDB",
+                            Libelle = "TVA sur la commission de la société de bourse proposée par défaut, en %",
+                            Valeur = "19.25"
+                        },
+                        new
+                        {
+                            Cle = "TAUX_COMMISSION_BVMAC",
+                            Libelle = "Commission de courtage BVMAC, en % du montant brut (grille BVMAC)",
+                            Valeur = "0.30"
+                        },
+                        new
+                        {
+                            Cle = "PART_RETROCESSION_COSUMAF",
+                            Libelle = "Rétrocession COSUMAF, en % de la commission BVMAC (comprise dedans)",
+                            Valeur = "10"
+                        },
+                        new
+                        {
+                            Cle = "TAUX_COMMISSION_BR_VENTE",
+                            Libelle = "Commission de la banque de règlement à la vente, en % du montant brut (taux non publié)",
+                            Valeur = "0"
                         });
                 });
 

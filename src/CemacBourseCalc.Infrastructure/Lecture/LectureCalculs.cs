@@ -56,6 +56,8 @@ public sealed class LectureCalculs(NpgsqlDataSource source) : ILectureCalculs
 
     private const string SqlParametre ="SELECT valeur FROM parametre WHERE cle = @Cle";
 
+    private const string SqlParametres = "SELECT cle AS Cle, valeur AS Valeur FROM parametre WHERE cle = ANY(@Cles)";
+
     private const string SqlJoursNonOuvres = "SELECT date FROM jour_non_ouvre WHERE date BETWEEN @Du::date AND @Au::date";
 
     public async Task<CaracteristiquesObligation?> ObligationAsync(Guid titreId, CancellationToken ct)
@@ -86,6 +88,14 @@ public sealed class LectureCalculs(NpgsqlDataSource source) : ILectureCalculs
     {
         await using var connexion = await source.OpenConnectionAsync(ct);
         return await connexion.QuerySingleOrDefaultAsync<string>(new CommandDefinition(SqlParametre, new { Cle = cle }, cancellationToken: ct));
+    }
+
+    public async Task<IReadOnlyDictionary<string, string>> ParametresAsync(IReadOnlyCollection<string> cles, CancellationToken ct)
+    {
+        await using var connexion = await source.OpenConnectionAsync(ct);
+        var lignes = await connexion.QueryAsync<(string Cle, string Valeur)>(
+            new CommandDefinition(SqlParametres, new { Cles = cles.ToArray() }, cancellationToken: ct));
+        return lignes.ToDictionary(l => l.Cle, l => l.Valeur, StringComparer.Ordinal);
     }
 
     public async Task<IReadOnlySet<DateOnly>> JoursNonOuvresAsync(DateOnly du, DateOnly au, CancellationToken ct)

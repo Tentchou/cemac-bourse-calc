@@ -6,6 +6,7 @@ import CalculateurObligation from '../../components/titres/CalculateurObligation
 import Caracteristiques from '../../components/titres/Caracteristiques'
 import EnTeteFiche from '../../components/titres/EnTeteFiche'
 import HistoriqueCours from '../../components/titres/historique/HistoriqueCours'
+import SimulationObligation from '../../components/titres/simulation/SimulationObligation'
 import { MessageErreur } from '../../components/ui/Etats'
 import {
   Forme,
@@ -84,6 +85,7 @@ export default function FicheTitre({ id }) {
         <Caracteristiques elements={elements} />
       </Section>
       {o ? <CalculateurObligation key={titre.id} titre={titre} /> : <CalculateurDividende key={titre.id} titre={titre} />}
+      {o && <SimulationObligation key={`simulation-${titre.id}`} titre={titre} />}
       <HistoriqueCours key={`historique-${titre.id}`} titre={titre} />
     </Page>
   )

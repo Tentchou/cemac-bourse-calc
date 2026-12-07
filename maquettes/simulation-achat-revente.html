@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : simulation achat / revente</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--bordure:#d8d3c7;--vert:#1a7f4b;--orange:#b45309;--rouge:#b42318}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--bordure:#2e3f66;--vert:#4ade80;--orange:#fbbf24;--rouge:#f87171}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}.note{font-size:14px;color:#4a5568;max-width:820px;margin-bottom:14px;line-height:1.5}
+.cadres{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.ecran{background:var(--fond);color:var(--texte);border-radius:16px;border:1px solid #c9c3b4;padding:16px;width:360px;max-width:100%}
+.ecran.large{width:760px}
+.edu{display:flex;gap:10px;align-items:flex-start;background:var(--voile);border:1px solid var(--bordure);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-bottom:14px}
+.edu b{display:block;font-size:13px}
+h2{font-size:22px;font-weight:800;line-height:1.2;margin-bottom:4px}
+.sous{font-size:13px;color:var(--texte-2);margin-bottom:14px}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:14px;margin-bottom:12px}
+.carte h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--texte-2)}
+input,select{font:inherit;font-size:14px;color:var(--texte);background:var(--surface);border:1px solid var(--bordure);border-radius:999px;height:40px;padding:0 14px;width:100%}
+.aide{font-size:11.5px;color:var(--texte-2)}
+.pilules{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pilules button{height:34px;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);color:var(--texte-2);padding:0 12px;font:inherit;font-size:13px;cursor:pointer}
+.pilules button[aria-pressed=true]{background:var(--action);border-color:var(--action);color:var(--surface)}
+details{margin-top:10px;border-top:1px solid var(--bordure);padding-top:10px}
+summary{cursor:pointer;font-size:13px;font-weight:600}
+.frise{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:10px;flex-wrap:wrap}
+.frise span{background:var(--voile);border-radius:999px;padding:4px 10px}
+.frise i{color:var(--texte-2);font-style:normal}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+td{padding:6px 0;border-bottom:1px solid var(--bordure)}td:last-child{text-align:right;white-space:nowrap}
+tr.dont td{color:var(--texte-2);font-size:12px;padding-left:12px}
+tr.total td{font-weight:700;border-bottom:0;padding-top:9px}
+.bilan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bilan div{background:var(--voile);border-radius:12px;padding:10px}
+.bilan span{font-size:11.5px;color:var(--texte-2);display:block}
+.bilan strong{font-size:18px;font-variant-numeric:tabular-nums}
+.pos{color:var(--vert)}.neg{color:var(--rouge)}
+.bouton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:999px;border:0;background:var(--action);color:var(--surface);font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:4px}
+.erreur{font-size:12px;color:var(--rouge);margin-top:4px}
+/* Aperçu du PDF : noir et gris, filigrane */
+.page{position:relative;background:#fff;color:#111;width:100%;aspect-ratio:210/297;border:1px solid #bbb;padding:28px 26px;font-size:9.5px;line-height:1.45;overflow:hidden}
+.page .filigrane{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.page .filigrane span{transform:rotate(-35deg);font-size:54px;font-weight:800;color:rgba(0,0,0,.06);white-space:nowrap;letter-spacing:.02em}
+.page h4{font-size:14px;margin-bottom:2px}.page .meta{color:#555;margin-bottom:10px}
+.page .bandeau{border:1px solid #999;padding:6px 8px;margin-bottom:10px;font-weight:600}
+.page table{font-size:9.5px}.page td{border-bottom:1px solid #ddd;padding:3px 0}
+.page .bloc{margin-bottom:10px}.page .bloc b{display:block;margin-bottom:3px;font-size:10.5px}
+.page .pied{position:absolute;left:26px;right:26px;bottom:18px;border-top:1px solid #999;padding-top:6px;color:#444;font-size:8.5px}
+.regles{margin-top:22px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;max-width:820px}
+.regles li{margin-left:18px}.regles h3{font-size:15px;margin:10px 0 4px}
+.regles .q{background:#fff6e5;border:1px solid #f0c987;border-radius:8px;padding:8px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Simulation « acheter puis revendre » une obligation</h1>
+<p class="note">Maquette, pas encore codée. Les chiffres se recalculent quand tu changes un champ. Le titre est un exemple : en vrai, ce sera l'échéancier réel du titre choisi. À gauche : la page sur téléphone (360 px). À droite : l'aperçu du PDF téléchargé.</p>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button><button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-lang-btn="fr" aria-pressed="true">FR</button><button data-lang-btn="en" aria-pressed="false">EN</button>
+</div>
+
+<div class="cadres">
+<div class="ecran" id="ecran">
+  <div class="edu" role="note"><span aria-hidden="true">🎓</span><div><b data-t="eduTitre"></b><span data-t="eduTexte"></span></div></div>
+  <h2 data-t="titre"></h2>
+  <p class="sous" data-t="sousTitre"></p>
+
+  <div class="carte">
+    <h3 data-t="leTitre"></h3>
+    <select disabled><option data-t="exempleTitre"></option></select>
+    <p class="aide" style="margin-top:6px" data-t="exempleAide"></p>
+  </div>
+
+  <div class="carte">
+    <h3 data-t="achat"></h3>
+    <div class="grille2">
+      <label><span data-t="dateNego"></span><input type="date" id="dAchat" value="2026-12-08"></label>
+      <label><span data-t="quantite"></span><input type="number" id="qte" value="100" min="1"></label>
+      <label><span data-t="cours"></span><input type="number" id="cAchat" value="100" step="0.01"></label>
+      <label><span data-t="reglement"></span><input id="rAchat" disabled></label>
+    </div>
+    <p class="aide" style="margin-top:6px" data-t="aideReglement"></p>
+  </div>
+
+  <div class="carte">
+    <h3 data-t="sortie"></h3>
+    <div class="pilules" role="group">
+      <button id="modeRevente" aria-pressed="true" data-t="revendre"></button>
+      <button id="modeGarder" aria-pressed="false" data-t="garder"></button>
+    </div>
+    <div class="grille2" id="champsRevente">
+      <label><span data-t="dateNego"></span><input type="date" id="dVente" value="2027-12-07"></label>
+      <label><span data-t="cours"></span><input type="number" id="cVente" value="101.5" step="0.01"></label>
+      <label><span data-t="reglement"></span><input id="rVente" disabled></label>
+    </div>
+    <p class="erreur" id="errDates" hidden data-t="errDates"></p>
+  </div>
+
+  <div class="carte">
+    <h3 data-t="frais"></h3>
+    <p class="aide" data-t="fraisAide"></p>
+    <details>
+      <summary data-t="modifierFrais"></summary>
+      <div class="grille2" style="margin-top:10px">
+        <label><span data-t="tSdb"></span><input type="number" id="tSdb" value="0.30" step="0.01" min="0" max="0.5"><span class="aide" data-t="tSdbAide"></span></label>
+        <label><span data-t="tTva"></span><input type="number" id="tTva" value="19.25" step="0.01"><span class="aide" data-t="tTvaAide"></span></label>
+        <label><span data-t="tBvmac"></span><input type="number" id="tBvmac" value="0.30" step="0.01" disabled><span class="aide" data-t="tBvmacAide"></span></label>
+        <label><span data-t="tOrdre"></span><input type="number" id="fOrdre" value="0" step="100" min="0" max="2500"><span class="aide" data-t="tOrdreAide"></span></label>
+      </div>
+    </details>
+  </div>
+
+  <div class="carte">
+    <h3 data-t="resAchat"></h3>
+    <div class="frise"><span id="fa1"></span><i>→</i><span id="fa2"></span></div>
+    <table id="tAchat"></table>
+  </div>
+
+  <div class="carte">
+    <h3 data-t="pendant"></h3>
+    <table id="tFlux"></table>
+  </div>
+
+  <div class="carte" id="carteVente">
+    <h3 data-t="resVente"></h3>
+    <div class="frise"><span id="fv1"></span><i>→</i><span id="fv2"></span></div>
+    <table id="tVente"></table>
+  </div>
+
+  <div class="carte">
+    <h3 data-t="bilan"></h3>
+    <div class="bilan">
+      <div><span data-t="decaisse"></span><strong id="bDec"></strong></div>
+      <div><span data-t="encaisse"></span><strong id="bEnc"></strong></div>
+      <div><span data-t="gain"></span><strong id="bGain"></strong></div>
+      <div><span data-t="rendement"></span><strong id="bRdt"></strong></div>
+    </div>
+    <p class="aide" style="margin-top:8px" data-t="rendementAide"></p>
+  </div>
+
+  <button class="bouton" id="pdf"><span aria-hidden="true">⬇</span><span data-t="telecharger"></span></button>
+</div>
+
+<div>
+  <div class="page" id="page" style="width:420px">
+    <div class="filigrane"><span>CEMAC Bourse Calc</span></div>
+    <h4 data-t="pdfTitre"></h4>
+    <p class="meta" id="pdfMeta"></p>
+    <p class="bandeau" data-t="pdfBandeau"></p>
+    <div class="bloc"><b data-t="resAchat"></b><table id="pAchat"></table></div>
+    <div class="bloc"><b data-t="pendant"></b><table id="pFlux"></table></div>
+    <div class="bloc" id="pBlocVente"><b data-t="resVente"></b><table id="pVente"></table></div>
+    <div class="bloc"><b data-t="bilan"></b><table id="pBilan"></table></div>
+    <div class="pied"><span data-t="pdfPied"></span><br><span id="pdfSource"></span></div>
+  </div>
+</div>
+</div>
+
+<div class="regles">
+  <strong>Règles de calcul proposées (à valider)</strong>
+  <h3>Dates</h3>
+  <ul>
+    <li>Date de négociation : un jour de séance (week-end et jours fériés du calendrier exclus). Date de règlement : négociation + délai de règlement du titre en jours ouvrés (déjà dans la base, comme dans le calculateur actuel).</li>
+    <li>Le coupon couru se calcule à la <b>date de règlement</b>, avec la même méthode que le calculateur actuel. L'acheteur le paie, le vendeur le reçoit.</li>
+    <li>Un coupon (ou un remboursement) est pour celui qui détient le titre à sa date de paiement. On le compte s'il tombe après le règlement de l'achat, et au plus tard au règlement de la revente.</li>
+    <li>La revente doit être après l'achat et avant l'échéance. Sinon : message d'erreur, pas de calcul.</li>
+  </ul>
+  <h3>Frais (achat et revente, chacun de son côté)</h3>
+  <ul>
+    <li>Base : le montant brut = quantité × nominal restant × cours (pied de coupon). Le coupon couru n'entre pas dans la base.</li>
+    <li>Commission SDB : 0,30 % par défaut, modifiable par le visiteur (chaque société de bourse a son taux), 0,50 % au plus (plafond COSUMAF 2024).</li>
+    <li>TVA : 19,25 % de la commission SDB seulement (taux du Cameroun), modifiable (autre pays de la SDB).</li>
+    <li>Commission BVMAC : 0,30 % du montant brut (grille officielle BVMAC : « 0,3 % du volume de négociation »). Rétrocession COSUMAF : 10 % de la commission BVMAC, <b>comprise dedans</b> (affichée en « dont »).</li>
+    <li>Frais d'ordre de la SDB : 0 par défaut, 2 500 FCFA au plus (plafond COSUMAF 2024). Garde et tenue de compte : 0 (gratuits depuis 2024).</li>
+    <li>Chaque frais arrondi au franc.</li>
+  </ul>
+  <h3>Bilan</h3>
+  <ul>
+    <li>Décaissé = montant brut + coupon couru + frais d'achat. Encaissé = coupons reçus + remboursements + (montant brut + coupon couru − frais de revente).</li>
+    <li>Rendement net par an = gain ÷ décaissé ÷ nombre d'années entre les deux règlements. Simple, expliqué en une phrase.</li>
+  </ul>
+  <h3>PDF</h3>
+  <ul>
+    <li>Noir et gris, lisible imprimé. Filigrane « CEMAC Bourse Calc » en diagonale sur chaque page. Bandeau « outil éducatif » en haut, rappel en pied de page avec la date du calcul et la source des taux.</li>
+    <li>Fait dans le navigateur : rien n'est envoyé ni gardé sur le serveur.</li>
+  </ul>
+  <p class="q"><b>À confirmer par toi :</b> 1) la rétrocession COSUMAF est bien <i>comprise</i> dans les 0,30 % BVMAC (et pas ajoutée en plus) ; 2) la base des frais est le montant <i>pied de coupon</i> ; 3) l'impôt sur les coupons (IRCM) : je ne l'ai pas trouvé sur les sites officiels pour les obligations cotées, je le laisse de côté pour l'instant.</p>
+</div>
+
+<script>
+const T={fr:{eduTitre:"Outil éducatif",eduTexte:"Pour comprendre les calculs. Ce n'est ni un conseil, ni une offre de vente. Demandez votre société de bourse avant d'investir.",titre:"Simuler un achat puis une revente",sousTitre:"Voyez chaque date, chaque frais et ce qu'il reste au final.",leTitre:"Le titre",exempleTitre:"Exemple · obligation 6,25 % · nominal 10 000 · échéance 15/06/2028",exempleAide:"Coupon annuel le 15/06, remboursement en une fois à l'échéance.",achat:"1. L'achat",dateNego:"Date de négociation",quantite:"Quantité",cours:"Cours (% du nominal)",reglement:"Règlement",aideReglement:"Règlement à J+3 jours ouvrés pour ce titre.",sortie:"2. Et ensuite ?",revendre:"Je revends",garder:"Je garde jusqu'à l'échéance",errDates:"La revente doit être après l'achat et avant l'échéance.",frais:"Les frais",fraisAide:"SDB 0,30 % + TVA 19,25 % sur la SDB + BVMAC 0,30 % (dont COSUMAF 10 %), à l'achat et à la revente.",modifierFrais:"Modifier les taux",tSdb:"Commission SDB (%)",tSdbAide:"0,50 % au plus",tTva:"TVA sur SDB (%)",tTvaAide:"Cameroun : 19,25 %",tBvmac:"Commission BVMAC (%)",tBvmacAide:"Fixée par la BVMAC",tOrdre:"Frais d'ordre (FCFA)",tOrdreAide:"2 500 au plus",resAchat:"Ce que coûte l'achat",pendant:"Ce que vous recevez pendant",resVente:"Ce que rapporte la revente",bilan:"Le bilan",decaisse:"Vous payez",encaisse:"Vous recevez",gain:"Gain net",rendement:"Rendement net / an",rendementAide:"Gain divisé par ce que vous avez payé, ramené à une année.",telecharger:"Télécharger le PDF",brut:"Montant brut",cc:"Coupon couru",sdb:"Commission SDB",tva:"TVA sur commission SDB",bvmac:"Commission BVMAC",cosumaf:"dont rétrocession COSUMAF",ordre:"Frais d'ordre",totalAchat:"Total payé",totalVente:"Net reçu",coupon:"Coupon du",remb:"Remboursement du",rien:"Aucun coupon pendant cette période.",nego:"Négociation",regl:"Règlement",pdfTitre:"Simulation achat / revente",pdfBandeau:"Document éducatif. Ce n'est ni un conseil en investissement, ni une offre de vente.",pdfPied:"CEMAC Bourse Calc · simulation indicative, calculée avec les taux affichés. Les montants réels dépendent de votre société de bourse.",source:"Taux : grille BVMAC (courtage 0,3 %), plafonds COSUMAF 2024. Calcul du",totalFrais:"Total des frais",annees:"ans"},
+en:{eduTitre:"Educational tool",eduTexte:"To understand the calculations. This is neither advice nor an offer to sell. Ask your broker before investing.",titre:"Simulate a purchase then a sale",sousTitre:"See every date, every fee, and what is left at the end.",leTitre:"The security",exempleTitre:"Example · 6.25% bond · face value 10,000 · maturity 15/06/2028",exempleAide:"Annual coupon on 15/06, repaid in one go at maturity.",achat:"1. The purchase",dateNego:"Trade date",quantite:"Quantity",cours:"Price (% of face value)",reglement:"Settlement",aideReglement:"Settlement at T+3 business days for this security.",sortie:"2. And then?",revendre:"I sell",garder:"I hold to maturity",errDates:"The sale must be after the purchase and before maturity.",frais:"Fees",fraisAide:"Broker 0.30% + VAT 19.25% on the broker fee + BVMAC 0.30% (incl. COSUMAF 10%), on purchase and on sale.",modifierFrais:"Change the rates",tSdb:"Broker fee (%)",tSdbAide:"0.50% at most",tTva:"VAT on broker fee (%)",tTvaAide:"Cameroon: 19.25%",tBvmac:"BVMAC fee (%)",tBvmacAide:"Set by BVMAC",tOrdre:"Order fee (FCFA)",tOrdreAide:"2,500 at most",resAchat:"What the purchase costs",pendant:"What you receive meanwhile",resVente:"What the sale brings",bilan:"The result",decaisse:"You pay",encaisse:"You receive",gain:"Net gain",rendement:"Net yield / year",rendementAide:"Gain divided by what you paid, over one year.",telecharger:"Download the PDF",brut:"Gross amount",cc:"Accrued interest",sdb:"Broker fee",tva:"VAT on broker fee",bvmac:"BVMAC fee",cosumaf:"incl. COSUMAF share",ordre:"Order fee",totalAchat:"Total paid",totalVente:"Net received",coupon:"Coupon of",remb:"Repayment of",rien:"No coupon during this period.",nego:"Trade",regl:"Settlement",pdfTitre:"Purchase / sale simulation",pdfBandeau:"Educational document. This is neither investment advice nor an offer to sell.",pdfPied:"CEMAC Bourse Calc · indicative simulation, using the rates shown. Actual amounts depend on your broker.",source:"Rates: BVMAC schedule (0.3% brokerage), COSUMAF 2024 caps. Computed on",totalFrais:"Total fees",annees:"years"}};
+let langue="fr",garder=false;
+const NOMINAL=10000,TAUX=0.0625,ECHEANCE="2028-06-15",J_REGL=3;
+const $=id=>document.getElementById(id);
+const d=s=>new Date(s+"T00:00:00Z"),iso=x=>x.toISOString().slice(0,10);
+function plusOuvres(s,n){let x=d(s);while(n>0){x.setUTCDate(x.getUTCDate()+1);const j=x.getUTCDay();if(j!==0&&j!==6)n--}return iso(x)}
+function fd(s){const [a,m,j]=s.split("-");return `${j}/${m}/${a}`}
+function f(n,dec=0){return new Intl.NumberFormat(langue==="fr"?"fr-FR":"en-GB",{minimumFractionDigits:dec,maximumFractionDigits:dec}).format(n)}
+const fcfa=n=>f(Math.round(n))+" FCFA";
+function dernierCoupon(s){const x=d(s);let y=x.getUTCFullYear();let c=d(`${y}-06-15`);if(c>x)c=d(`${y-1}-06-15`);return c}
+function couponCouru(regl,q){const c=dernierCoupon(regl),j=(d(regl)-c)/864e5;return Math.round(q*NOMINAL*TAUX*j/365*100)/100}
+function frais(brut){const t=+$("tSdb").value/100,tva=+$("tTva").value/100,b=+$("tBvmac").value/100;const sdb=Math.round(brut*t),tv=Math.round(sdb*tva),bv=Math.round(brut*b),co=Math.round(bv*0.10),or=Math.min(2500,Math.max(0,Math.round(+$("fOrdre").value||0)));return{sdb,tv,bv,co,or,total:sdb+tv+bv+or}}
+function lignes(t,L,brut,cc,fr,total,libTotal){return [[L.brut,fcfa(brut)],[L.cc,f(cc,2)+" FCFA"],[L.sdb,fcfa(fr.sdb)],[L.tva,fcfa(fr.tv)],[L.bvmac,fcfa(fr.bv)],["↳ "+L.cosumaf,fcfa(fr.co),"dont"],...(fr.or?[[L.ordre,fcfa(fr.or)]]:[]),[libTotal,fcfa(total),"total"]]}
+function remplir(id,rows){$(id).innerHTML=rows.map(r=>`<tr class="${r[2]||""}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}
+function calculer(){
+  const L=T[langue],q=Math.max(1,+$("qte").value||1),dA=$("dAchat").value,rA=plusOuvres(dA,J_REGL);
+  $("rAchat").value=fd(rA);
+  const brutA=q*NOMINAL*(+$("cAchat").value)/100,ccA=couponCouru(rA,q),frA=frais(brutA),dec=brutA+ccA+frA.total;
+  $("fa1").textContent=`${L.nego} ${fd(dA)}`;$("fa2").textContent=`${L.regl} ${fd(rA)}`;
+  const rowsA=lignes(null,L,brutA,ccA,frA,dec,L.totalAchat);remplir("tAchat",rowsA);remplir("pAchat",rowsA);
+  let fin=ECHEANCE,encV=0,rowsV=[],erreur=false;
+  if(!garder){const dV=$("dVente").value,rV=plusOuvres(dV,J_REGL);$("rVente").value=fd(rV);
+    erreur=dV<=dA||rV>=ECHEANCE;$("errDates").hidden=!erreur;
+    if(!erreur){fin=rV;const brutV=q*NOMINAL*(+$("cVente").value)/100,ccV=couponCouru(rV,q),frV=frais(brutV);encV=brutV+ccV-frV.total;
+      $("fv1").textContent=`${L.nego} ${fd(dV)}`;$("fv2").textContent=`${L.regl} ${fd(rV)}`;
+      rowsV=[[L.brut,fcfa(brutV)],[L.cc,"+ "+f(ccV,2)+" FCFA"],[L.sdb,"− "+fcfa(frV.sdb)],[L.tva,"− "+fcfa(frV.tv)],[L.bvmac,"− "+fcfa(frV.bv)],["↳ "+L.cosumaf,fcfa(frV.co),"dont"],...(frV.or?[[L.ordre,"− "+fcfa(frV.or)]]:[]),[L.totalVente,fcfa(encV),"total"]]}}
+  else{$("errDates").hidden=true}
+  $("carteVente").hidden=garder;$("pBlocVente").hidden=garder;remplir("tVente",rowsV);remplir("pVente",rowsV);
+  const flux=[];let encF=0;
+  for(let y=d(rA).getUTCFullYear();y<=2028;y++){const c=`${y}-06-15`;if(c>rA&&c<=fin){const m=q*NOMINAL*TAUX;encF+=m;flux.push([`${L.coupon} ${fd(c)}`,fcfa(m)])}}
+  if(garder){encF+=q*NOMINAL;flux.push([`${L.remb} ${fd(ECHEANCE)}`,fcfa(q*NOMINAL)])}
+  const rowsF=flux.length?flux:[[L.rien,"—"]];remplir("tFlux",rowsF);remplir("pFlux",rowsF);
+  const enc=encF+encV,gain=enc-dec,ans=(d(fin)-d(rA))/864e5/365,rdt=erreur?null:gain/dec/ans*100;
+  $("bDec").textContent=fcfa(dec);$("bEnc").textContent=erreur?"—":fcfa(enc);
+  $("bGain").textContent=erreur?"—":(gain>=0?"+ ":"− ")+fcfa(Math.abs(gain));$("bGain").className=gain>=0?"pos":"neg";
+  $("bRdt").textContent=erreur?"—":f(rdt,2)+" %";
+  remplir("pBilan",[[L.decaisse,fcfa(dec)],[L.encaisse,erreur?"—":fcfa(enc)],[L.gain,$("bGain").textContent],[L.rendement,$("bRdt").textContent+` (${f(ans,2)} ${L.annees})`]]);
+  $("pdfMeta").textContent=L.exempleTitre+` · ${f(q)} × ${f(NOMINAL)}`;
+  $("pdfSource").textContent=`${L.source} ${fd(iso(new Date()))}.`;
+}
+function rendre(){const t=T[langue];document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);document.documentElement.lang=langue;calculer()}
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calculer));
+$("modeRevente").onclick=()=>{garder=false;$("modeRevente").setAttribute("aria-pressed",true);$("modeGarder").setAttribute("aria-pressed",false);$("champsRevente").hidden=false;calculer()};
+$("modeGarder").onclick=()=>{garder=true;$("modeGarder").setAttribute("aria-pressed",true);$("modeRevente").setAttribute("aria-pressed",false);$("champsRevente").hidden=true;calculer()};
+$("pdf").onclick=()=>alert(langue==="fr"?"Dans l'application : téléchargement du PDF montré à droite.":"In the app: downloads the PDF shown on the right.");
+document.querySelectorAll("[data-theme-btn]").forEach(b=>b.onclick=()=>{$("ecran").dataset.theme=b.dataset.themeBtn;document.querySelectorAll("[data-theme-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+document.querySelectorAll("[data-lang-btn]").forEach(b=>b.onclick=()=>{langue=b.dataset.langBtn;document.querySelectorAll("[data-lang-btn]").forEach(x=>x.setAttribute("aria-pressed",x===b));rendre()});
+rendre();
+</script>
+</body>
+</html>
