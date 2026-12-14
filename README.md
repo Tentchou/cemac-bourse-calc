@@ -6,7 +6,9 @@ Coupon couru, prix plein coupon, échéancier des coupons et des remboursements,
 rendement du dividende : chaque calcul est fait au centime, expliqué pas à pas, et **comparé
 automatiquement aux chiffres publiés par la Bourse des valeurs mobilières de l'Afrique centrale**.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-385%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-456%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
+
+**En ligne : [cemac-bourse-calc.pages.dev](https://cemac-bourse-calc.pages.dev)**
 
 > Outil éducatif et indépendant. Ce n'est pas un conseil en investissement ; les ordres se passent
 > auprès d'une société de bourse agréée par la COSUMAF.
@@ -42,8 +44,10 @@ officiel de la cote) et dans des prospectus. CEMAC Bourse Calc les rassemble, le
 
 ## Des chiffres vérifiés contre la BVMAC, pas des chiffres d'exemple
 
-Les données sont celles du **bulletin officiel de la cote n° 2643 du 20/11/2026** : 33 obligations,
+Le point de départ est le **bulletin officiel de la cote n° 2643 du 20/11/2026** : 33 obligations,
 7 actions, 14 émetteurs, chaque ligne reliée à sa page d'origine ([donnees/bvmac](donnees/bvmac/2026-11-20_BOC-2643/LISEZMOI.md)).
+Depuis, chaque séance est ajoutée à partir du bulletin du jour. Une action admise ensuite (RENAPROV, microfinance,
+bulletin n° 2658) a été créée à partir du bulletin seul ([donnees/bvmac](donnees/bvmac/2026-12-11_BOC-2658/LISEZMOI.md)).
 
 À chaque exécution des tests, le calcul est confronté à la publication officielle :
 
@@ -60,13 +64,18 @@ les retire de la liste.
 ## Ce que fait l'application
 
 ### Site public
-- **Les 40 titres cotés**, avec recherche, filtres par type et par pays, une carte des 6 pays et une pagination.
+- **Tous les titres cotés** (41 aujourd’hui), avec recherche, filtres par type et par pays, une carte des 6 pays et une pagination.
 - **Fiche obligation :** caractéristiques, puis le calculateur. On saisit une date, une quantité et un cours, et on obtient :
   - le coupon couru, avec le décompte des jours ;
   - le prix plein coupon ;
   - le rendement actuariel et le rendement courant ;
   - l'échéancier complet, avec son graphique.
-- **Fiche action :** le dernier cours, les dividendes et le rendement du dividende.
+- **Simulation achat / revente (outil éducatif) :** sur la fiche d'une obligation, on simule un achat puis une revente, ou un achat gardé jusqu'à l'échéance.
+  - Règlement à J+3 jours ouvrés, week-ends et jours fériés compris.
+  - Frais calculés au franc : commission de la société de bourse et sa TVA, commission BVMAC (part COSUMAF comprise), commission de la banque de règlement à la revente. Les taux viennent de l'administration ; le visiteur peut changer ceux qui dépendent de sa société de bourse.
+  - Bilan : ce qui est payé, ce qui est reçu (coupons, remboursements, revente), le gain et le rendement net par an.
+  - PDF à télécharger, marqué « outil éducatif ».
+- **Fiche action :** le dernier cours, le nombre d'actions, la capitalisation, les dividendes et le rendement du dividende.
 - **Historique des cours, sur chaque fiche :** la courbe des cours de clôture avec les volumes, sur 1 mois, 3 mois, 6 mois, 1 an ou tout l'historique ; le plus haut, le plus bas, la variation sur la période, et le tableau des séances. Survol à la souris, au doigt ou au clavier.
 - **Méthodes :** chaque formule expliquée avec un exemple chiffré, et un lien « Comment c'est calculé » sous chaque résultat.
 - **Utilisable par tous :** français et anglais, thème clair et sombre, parfait dès 360 px de large, accessible au clavier et aux lecteurs d'écran.
@@ -76,7 +85,8 @@ les retire de la liste.
   - Le relais de ce projet porte `RELAIS_ESPACE=admin` et un secret à lui ; l'API l'attend dans `Relais:SecretAdmin`.
   - Le site public ne contient pas le code de l'administration. Son relais et l'API refusent `/api/admin` (404).
   - En développement, l'administration reste sous `/admin`.
-- **Six rubriques :** obligations, actions, cours, dividendes, émetteurs, jours non ouvrés. Chacune a une liste paginée par le serveur, une saisie à l'unité et un import de fichier (Excel ou CSV), avec des modèles à télécharger.
+- **Deux rôles :** Admin (tous les droits) et Éditeur (titres et cours).
+- **Sept rubriques :** obligations, actions, cours, dividendes, émetteurs, jours non ouvrés et frais de bourse (Admin seulement : les taux de la simulation, avec un exemple sur 1 000 000 FCFA mis à jour pendant la saisie). Chacune a une liste paginée par le serveur, une saisie à l'unité et un import de fichier (Excel ou CSV), avec des modèles à télécharger.
 - **Import du bulletin de la cote (PDF) en un geste :**
   1. l'API lit le PDF ;
   2. elle rapproche chaque titre de la base ;
@@ -84,9 +94,15 @@ les retire de la liste.
   4. elle affiche un aperçu, puis l'administrateur valide.
 
   La saisie quotidienne des cours passe ainsi de 40 lignes à un seul dépôt de fichier.
+- **Action nouvellement cotée :** si le bulletin contient une action inconnue, l'application la crée à l'enregistrement, avec les cours de la séance, en une seule transaction.
+  - L'émetteur vient du tableau de la séance ; il est réutilisé s'il existe déjà, sinon créé.
+  - Le nom court et le nombre d'actions viennent du tableau « Capitalisation boursière ». Le nombre n'est retenu que si cours × nombre d'actions = capitalisation publiée.
+  - La valeur nominale n'est pas publiée au bulletin : elle reste « à compléter » dans Actions.
+  - Une obligation inconnue bloque toujours l'import : son échéancier n'est pas dans le bulletin.
 - **Récupération automatique du bulletin.** En production, l'API cherche elle-même le bulletin sur le site de la BVMAC à 8 h, 17 h 30, 18 h 30, 19 h 30, 20 h 30 et 21 h 30 (heure de Douala).
   - Elle prend les séances publiées après la dernière séance en base, cinq au plus par passage, de la plus ancienne à la plus récente.
-  - Elle importe seule si l'analyse ne trouve aucun écart (titres reconnus, coupons courus identiques au calcul). Sinon elle s'arrête et la séance attend un administrateur.
+  - Elle importe seule si l'analyse ne trouve aucun écart (titres reconnus ou nouvelles actions décrites par le bulletin, coupons courus identiques au calcul). Sinon elle s'arrête et la séance attend un administrateur.
+  - Un bouton « Lancer maintenant » fait un passage sans attendre l'heure prévue.
   - Réglages : section `ImportAutomatique` ; `ImportAutomatique__AuteurEmail` désigne le compte au nom duquel les cours sont importés et journalisés.
 - **Modifier un titre :** un clic sur la ligne rouvre le formulaire prérempli. Tout est modifiable sauf l'ISIN et le type. Un titre qui a déjà des cours, des dividendes ou des documents est **radié** (masqué du site public, historique conservé) ; seul un titre sans historique est effacé.
 - **Préparer une année du calendrier :** les jours fériés certains du Cameroun (dates fixes, Vendredi saint, Ascension, report du dimanche au lundi) sont calculés, comparés au calendrier déjà saisi, puis ajoutés après validation. Les deux fêtes de l'Aïd, fixées par la lune, sont saisies à la publication de l'avis de la BVMAC.
@@ -145,9 +161,23 @@ flowchart LR
   - seule l'empreinte SHA-256 du jeton est gardée en base ;
   - mots de passe hachés en PBKDF2 ;
   - 5 essais de connexion par minute.
+- **Administration en ligne derrière Cloudflare Access**, sur un site à part ; l'API n'est joignable qu'au travers des relais des deux sites (accès direct refusé).
 - **Protection CSRF :** toute écriture exige un en-tête dédié.
 - **Limites :** nombre de requêtes par minute, taille des envois, 500 lignes par import, PDF de 10 Mo au plus gardé en mémoire seulement.
 - **Traçabilité :** chaque création, modification, radiation ou suppression est inscrite au journal d'administration (avec l'état avant et après), dans la même transaction.
+
+## Mise en ligne
+
+| Partie | Hébergement |
+|---|---|
+| Site public | Cloudflare Pages · `cemac-bourse-calc.pages.dev` |
+| Administration | Cloudflare Pages, projet séparé (`VITE_ESPACE=admin`) |
+| API | Render (conteneur .NET), appelée par le relais `/api` de chaque site |
+| Base de données | Neon (PostgreSQL), compte de l'API au moindre privilège |
+| Code source | GitHub |
+
+Les changements de la base passent par `scripts/migrations_idempotent.sql` (généré par `dotnet ef migrations script -i`,
+relançable sans risque), exécuté sur Neon **avant** le déploiement de l'API qui en a besoin.
 
 ## Démarrer
 
@@ -214,11 +244,15 @@ Prérequis : .NET SDK 10, Node 22, PostgreSQL 16 ou plus.
 | `GET api/titres/{id}/cours` | historique des cours (environ cinq ans de séances, du plus ancien au plus récent) |
 | `GET api/obligations/{id}/coupon-couru?dateNegociation&quantite&cours` | coupon couru et prix plein coupon |
 | `GET api/obligations/{id}/echeancier` · `…/rendement` | échéancier, rendements |
+| `GET api/obligations/{id}/simulation?…` | simulation achat / revente avec les frais |
+| `GET api/frais-bourse` | taux des frais utilisés par la simulation |
 | `GET api/actions/{id}/rendement-dividende?cours` | rendement du dividende |
 
 L'administration (`api/admin/…`, session obligatoire) offre pour chaque rubrique trois routes :
 `GET` (liste paginée), `POST` (création d'une ligne) et `POST …/masse` (import, tout ou rien). S'y ajoutent
-`POST api/admin/bulletins/analyse` (aperçu du PDF du bulletin) et `GET api/admin/compteurs`.
+`POST api/admin/bulletins/analyse` (aperçu du PDF du bulletin), `POST api/admin/bulletins/enregistrer`
+(nouvelles actions et cours de la séance, tout ou rien), `GET api/admin/frais-bourse` · `PUT api/admin/frais-bourse`
+et `GET api/admin/compteurs`.
 Pour les titres : `GET api/admin/titres/{id}` (détail), `PUT api/admin/obligations/{id}` · `PUT api/admin/actions/{id}`
 (modification) et `DELETE api/admin/titres/{id}` (radiation ou effacement). Pour le calendrier :
 `GET api/admin/jours-non-ouvres/preparation?annee=` (aperçu des jours fériés d'une année).
@@ -231,10 +265,11 @@ Pour les titres : `GET api/admin/titres/{id}` (détail), `PUT api/admin/obligati
 - [x] Administration : listes paginées, saisie à l'unité, import de fichier
 - [x] Import du bulletin de la cote (PDF) avec aperçu et contrôle des coupons courus
 - [x] Historique des cours et graphiques d'évolution
-- [ ] Téléchargement automatique du bulletin chaque soir (selon les conditions d'utilisation de la BVMAC)
+- [x] Téléchargement automatique du bulletin chaque soir, avec création des actions nouvellement cotées
 - [x] Modification et radiation des titres, avec journal
 - [x] Calendrier officiel des jours fériés du Cameroun, préparé année par année
-- [ ] Mise en ligne
+- [x] Simulation achat / revente avec les frais de bourse
+- [x] Mise en ligne (Cloudflare Pages, Render, Neon)
 - [ ] Portefeuille simulé (fictif, éducatif)
 
 ## Sources
