@@ -3,7 +3,9 @@ import Disposition from './components/disposition/Disposition'
 import { PreferencesProvider } from './contexte/Preferences'
 import Accueil from './pages/public/Accueil'
 import FicheTitre from './pages/public/FicheTitre'
+import Debuter from './pages/public/Debuter'
 import Introuvable from './pages/public/Introuvable'
+import Marche from './pages/public/Marche'
 import Methodes from './pages/public/Methodes'
 import { RouteurProvider, useRoute } from './routeur/Routeur'
 
@@ -24,6 +26,10 @@ function PagePublique() {
       return <FicheTitre key={route.id} id={route.id} />
     case 'methodes':
       return <Methodes />
+    case 'marche':
+      return <Marche />
+    case 'debuter':
+      return <Debuter />
     case 'vitrine':
       return Vitrine ? <Vitrine /> : <Introuvable />
     default:

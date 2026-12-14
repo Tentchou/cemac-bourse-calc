@@ -42,4 +42,11 @@ public sealed record BulletinAnalyseDto(
     IReadOnlyList<LigneBulletinDto> Lignes,
     IReadOnlyList<string> Anomalies,
     IReadOnlyList<TitreAbsentDto> Absents,
-    bool Importable);
+    bool Importable,
+    SyntheseSeanceDto? Synthese = null);
+
+/// <summary>
+/// La synthèse imprimée en tête du bulletin (indice BVMAC-AS, variation du jour en %, transactions, montants échangés
+/// en FCFA), gardée avec la séance. Chaque chiffre illisible reste vide.
+/// </summary>
+public sealed record SyntheseSeanceDto(decimal? Indice, decimal? VariationIndice, int? NombreTransactions, decimal? ValeurActions, decimal? ValeurObligations);

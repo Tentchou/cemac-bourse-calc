@@ -68,7 +68,8 @@ public sealed class AnalyserBulletinQueryHandler(ILecteurPdf pdf, IBulletinsLect
         var importable = bulletin.Anomalies.Count == 0 && lignes.Count > 0 && lignes.All(l => l.Probleme is null) && dejaEnregistres == 0;
 
         return Result<BulletinAnalyseDto>.Succes(new BulletinAnalyseDto(
-            bulletin.Numero, bulletin.DateSeance, dejaEnregistres, lignes, bulletin.Anomalies, absents, importable));
+            bulletin.Numero, bulletin.DateSeance, dejaEnregistres, lignes, bulletin.Anomalies, absents, importable,
+            bulletin.Synthese is { } s ? new SyntheseSeanceDto(s.Indice, s.VariationIndice, s.Transactions, s.ValeurActions, s.ValeurObligations) : null));
     }
 
     private static string ProblemeInconnu(CoursLu c) => c.Section == AnalyseurBulletin.SectionAction

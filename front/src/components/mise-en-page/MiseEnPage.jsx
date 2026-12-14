@@ -17,6 +17,7 @@ export function Page({ className = '', children }) {
 
 /**
  * Une section : titre (avec son icône), phrase d'aide facultative, actions à droite,
+ * niveau : 1 pour le titre de la page (grand), 2 par défaut, 3 pour une sous-partie.
  * puis le contenu 24 px plus bas.
  */
 export function Section({ id, titre, icone: Icone, aide, actions, niveau = 2, className = '', children }) {
@@ -28,7 +29,7 @@ export function Section({ id, titre, icone: Icone, aide, actions, niveau = 2, cl
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             {titre && (
-              <Titre id={idTitre} className={`flex items-center gap-3 font-bold ${niveau === 2 ? 'text-2xl sm:text-[1.75rem]' : 'text-lg'}`}>
+              <Titre id={idTitre} className={`flex items-center gap-3 font-bold ${niveau === 1 ? 'text-[1.75rem] leading-tight font-extrabold sm:text-4xl' : niveau === 2 ? 'text-2xl sm:text-[1.75rem]' : 'text-lg'}`}>
                 {Icone && (
                   <span aria-hidden="true" className="inline-grid size-9 shrink-0 place-items-center rounded-full bg-action/10 text-action">
                     <Icone className="size-5" strokeWidth={1.75} />

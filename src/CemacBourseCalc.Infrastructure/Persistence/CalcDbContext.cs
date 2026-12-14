@@ -17,6 +17,7 @@ public sealed class CalcDbContext(DbContextOptions<CalcDbContext> options) : DbC
     public DbSet<DocumentSource> DocumentsSource => Set<DocumentSource>();
     public DbSet<JourNonOuvre> JoursNonOuvres => Set<JourNonOuvre>();
     public DbSet<Parametre> Parametres => Set<Parametre>();
+    public DbSet<Seance> Seances => Set<Seance>();
     public DbSet<Administrateur> Administrateurs => Set<Administrateur>();
     public DbSet<JetonSession> JetonsSession => Set<JetonSession>();
     public DbSet<JournalAdmin> JournalAdmin => Set<JournalAdmin>();

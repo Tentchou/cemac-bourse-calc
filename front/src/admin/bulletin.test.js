@@ -35,3 +35,13 @@ test('commande de la séance : seulement si le bulletin est importable ; nouvell
   assert.deepEqual(commande.cours[3], { titreId: null, isin: 'CM0000010082', coursCloture: 21500, volume: 27, couponCouruPublie: null })
   assert.deepEqual(nouvellesActions({ lignes }), [])
 })
+
+test('commande de la séance : le numéro et la synthèse du bulletin vont avec', () => {
+  const synthese = { indice: 1115.35, variationIndice: 0, nombreTransactions: 5, valeurActions: 1018000, valeurObligations: 0 }
+  const commande = commandeSeance({ importable: true, dateSeance: '2026-12-11', numero: 2658, synthese, lignes: [] })
+  assert.equal(commande.numeroBulletin, 2658)
+  assert.deepEqual(commande.synthese, synthese)
+  const sansNumero = commandeSeance({ importable: true, dateSeance: '2026-12-11', numero: null, synthese, lignes: [] })
+  assert.equal(sansNumero.numeroBulletin, null)
+  assert.equal(sansNumero.synthese, null)
+})

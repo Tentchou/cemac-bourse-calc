@@ -1,4 +1,5 @@
 using CemacBourseCalc.Application.Bulletins.Dtos;
+using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Common;
 using CemacBourseCalc.Application.Common.Interfaces;
 using CemacBourseCalc.Application.Common.Masse;
@@ -7,6 +8,7 @@ using CemacBourseCalc.Application.Titres.Commands.AjouterAction;
 using CemacBourseCalc.Application.Titres.Commands.AjouterCours;
 using CemacBourseCalc.Application.Titres.Commands.AjouterCoursEnMasse;
 using CemacBourseCalc.Domain.Communs;
+using CemacBourseCalc.Domain.Place;
 using FluentValidation;
 using MediatR;
 
@@ -17,7 +19,7 @@ namespace CemacBourseCalc.Application.Bulletins.Commands.EnregistrerSeance;
 /// avec ses contrôles et son journal, dans une seule transaction. Une nouvelle action est créée sans valeur
 /// nominale (le bulletin ne la publie pas) ; son émetteur, s'il manque, est créé comme entreprise du pays de l'ISIN.
 /// </summary>
-public sealed class EnregistrerSeanceCommandHandler(ISender mediator, IUniteDeTravail uniteDeTravail)
+public sealed class EnregistrerSeanceCommandHandler(ISender mediator, IUniteDeTravail uniteDeTravail, ISeancesEcriture seances)
     : IRequestHandler<EnregistrerSeanceCommand, Result<ResultatMasseDto>>
 {
     public async Task<Result<ResultatMasseDto>> Handle(EnregistrerSeanceCommand c, CancellationToken cancellationToken)
@@ -58,6 +60,18 @@ public sealed class EnregistrerSeanceCommandHandler(ISender mediator, IUniteDeTr
         {
             await transaction.AnnulerAsync(cancellationToken);
             return import;
+        }
+
+        // La synthèse du bulletin (numéro, indice, transactions, montants) : une ligne par séance.
+        if (c.NumeroBulletin is { } numero)
+        {
+            var s = c.Synthese;
+            var existante = await seances.TrouverAsync(c.DateSeance, cancellationToken);
+            if (existante is null)
+                seances.Ajouter(new Seance(c.DateSeance, numero, s?.Indice, s?.VariationIndice, s?.NombreTransactions, s?.ValeurActions, s?.ValeurObligations));
+            else
+                existante.Remplacer(numero, s?.Indice, s?.VariationIndice, s?.NombreTransactions, s?.ValeurActions, s?.ValeurObligations);
+            await uniteDeTravail.EnregistrerAsync(cancellationToken);
         }
 
         await transaction.ValiderAsync(cancellationToken);

@@ -1,3 +1,4 @@
+using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Common.Interfaces;
 using CemacBourseCalc.Application.Place.Interfaces;
@@ -71,6 +72,14 @@ internal sealed class FausseBase : IUniteDeTravail
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
+}
+
+/// <summary>La synthèse des séances (table seance), enregistrée par l'unité de travail.</summary>
+internal sealed class FaussesSeances(FausseBase base_) : ISeancesEcriture
+{
+    public List<Seance> Seances { get; } = [];
+    public Task<Seance?> TrouverAsync(DateOnly dateSeance, CancellationToken ct) => Task.FromResult(Seances.SingleOrDefault(s => s.DateSeance == dateSeance));
+    public void Ajouter(Seance seance) => base_.Plus_tard(() => Seances.Add(seance), () => Seances.Remove(seance));
 }
 
 internal sealed class FauxJoursNonOuvres(FausseBase base_) : IJoursNonOuvresEcriture

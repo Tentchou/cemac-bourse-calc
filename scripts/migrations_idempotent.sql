@@ -455,3 +455,35 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214133426_SyntheseSeance') THEN
+    CREATE TABLE seance (
+        date_seance date NOT NULL,
+        numero_bulletin integer NOT NULL,
+        indice numeric(12,2),
+        variation_indice numeric(7,2),
+        nombre_transactions integer,
+        valeur_actions numeric(18,2),
+        valeur_obligations numeric(18,2),
+        CONSTRAINT pk_seance PRIMARY KEY (date_seance),
+        CONSTRAINT ck_seance_indice CHECK (indice IS NULL OR indice > 0),
+        CONSTRAINT ck_seance_numero CHECK (numero_bulletin > 0),
+        CONSTRAINT ck_seance_transactions CHECK (nombre_transactions IS NULL OR nombre_transactions >= 0),
+        CONSTRAINT ck_seance_valeurs CHECK ((valeur_actions IS NULL OR valeur_actions >= 0) AND (valeur_obligations IS NULL OR valeur_obligations >= 0)),
+        CONSTRAINT ck_seance_variation CHECK (variation_indice IS NULL OR variation_indice > -100)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214133426_SyntheseSeance') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261214133426_SyntheseSeance', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

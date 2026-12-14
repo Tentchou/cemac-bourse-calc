@@ -24,5 +24,17 @@ public sealed class EnregistrerSeanceCommandValidator : AbstractValidator<Enregi
             n.RuleFor(a => a.NombreTitres).GreaterThan(0).WithMessage("Le nombre de titres de la nouvelle action doit être supérieur à 0.");
         });
         RuleForEach(c => c.Cours).ChildRules(l => l.RuleFor(x => x.Isin).NotEmpty().MaximumLength(12));
+        RuleFor(c => c.NumeroBulletin).InclusiveBetween(1, 1_000_000).When(c => c.NumeroBulletin.HasValue)
+            .WithMessage("Le numéro du bulletin est invalide.");
+        RuleFor(c => c.Synthese).Null().When(c => !c.NumeroBulletin.HasValue)
+            .WithMessage("La synthèse d'une séance accompagne le numéro de son bulletin.");
+        RuleFor(c => c.Synthese!).ChildRules(s =>
+        {
+            s.RuleFor(x => x.Indice).InclusiveBetween(0.01m, 1_000_000m).When(x => x.Indice.HasValue);
+            s.RuleFor(x => x.VariationIndice).ExclusiveBetween(-100m, 1_000m).When(x => x.VariationIndice.HasValue);
+            s.RuleFor(x => x.NombreTransactions).InclusiveBetween(0, 10_000_000).When(x => x.NombreTransactions.HasValue);
+            s.RuleFor(x => x.ValeurActions).InclusiveBetween(0m, 1e15m).When(x => x.ValeurActions.HasValue);
+            s.RuleFor(x => x.ValeurObligations).InclusiveBetween(0m, 1e15m).When(x => x.ValeurObligations.HasValue);
+        }).When(c => c.Synthese is not null);
     }
 }

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : je débute (guide du débutant)</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--action-fond:#e6eefc;--bordure:#d8d3c7;--vert:#1a7f4b;--vert-fond:#e3f4ea;--rouge:#b42318;--rouge-fond:#fbe7e5;--orange:#b45309;--orange-fond:#fdf0dc}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--action-fond:#263c6b;--bordure:#2e3f66;--vert:#4ade80;--vert-fond:#16392c;--rouge:#f87171;--rouge-fond:#47202a;--orange:#fbbf24;--orange-fond:#45371a}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}.note{font-size:14px;color:#4a5568;max-width:860px;margin-bottom:14px;line-height:1.5}
+.cadres{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.legende{font-size:12px;color:#4a5568;margin:0 0 6px 4px;font-weight:600}
+.ecran{background:var(--fond);color:var(--texte);border-radius:16px;border:1px solid #c9c3b4;padding:16px;width:360px;max-width:100%}
+h2{font-size:24px;font-weight:800;line-height:1.2;margin-bottom:6px}
+.sous{font-size:14px;color:var(--texte-2);line-height:1.45;margin-bottom:14px}
+/* Sommaire en pastilles */
+.sommaire{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.sommaire a{flex:none;height:34px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);color:var(--texte);padding:0 12px;font-size:13px;text-decoration:none}
+.section{margin-bottom:18px}
+.section>h3{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:999px;background:var(--action);color:var(--surface);font-size:13px;font-weight:800;flex:none}
+/* Deux familles */
+.deux{display:grid;grid-template-columns:1fr;gap:8px}
+.famille{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:12px 14px}
+.famille .tete{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.famille .ico{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:19px;flex:none}
+.famille.a .ico{background:var(--orange-fond)}.famille.o .ico{background:var(--action-fond)}
+.famille b{font-size:16px}.famille small{display:block;font-size:12px;color:var(--texte-2)}
+.famille p{font-size:14px;line-height:1.45}
+.famille ul{font-size:13px;line-height:1.5;margin:6px 0 0 18px;color:var(--texte-2)}
+.exemple{margin-top:8px;font-size:13px;background:var(--voile);border-radius:10px;padding:8px 10px;line-height:1.45}
+/* Étapes */
+.etapes{position:relative;display:flex;flex-direction:column;gap:10px}
+.etape{display:flex;gap:12px;background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:12px 14px}
+.etape .num{margin-top:1px}
+.etape b{display:block;font-size:15px;margin-bottom:2px}
+.etape p{font-size:13.5px;line-height:1.45;color:var(--texte-2)}
+.etape a.lien{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--action);text-decoration:none}
+/* Combien */
+.combien{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.combien div{background:var(--surface);border:1px solid var(--bordure);border-radius:14px;padding:10px 12px}
+.combien span{display:block;font-size:12px;color:var(--texte-2)}
+.combien strong{font-size:18px;font-variant-numeric:tabular-nums}
+.combien small{display:block;font-size:11.5px;color:var(--texte-2);margin-top:2px}
+.combien .large{grid-column:1/-1}
+/* Lexique */
+.recherche{width:100%;height:44px;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);color:var(--texte);font:inherit;font-size:14px;padding:0 16px;margin-bottom:8px}
+.mot{background:var(--surface);border:1px solid var(--bordure);border-radius:14px;margin-bottom:6px}
+.mot summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:700;font-size:14.5px}
+.mot summary::-webkit-details-marker{display:none}
+.mot summary::after{content:'+';font-size:18px;color:var(--texte-2)}
+.mot[open] summary::after{content:'−'}
+.mot div{padding:0 14px 12px;font-size:13.5px;line-height:1.5}
+.mot .ex{display:block;margin-top:6px;color:var(--texte-2);font-size:12.5px}
+/* Attention */
+.attention{background:var(--rouge-fond);border:1px solid color-mix(in srgb,var(--rouge) 35%,transparent);border-radius:16px;padding:12px 14px}
+.attention b{display:flex;gap:8px;align-items:center;font-size:15px;margin-bottom:6px;color:var(--rouge)}
+.attention ul{font-size:13.5px;line-height:1.5;margin-left:18px}
+.bouton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:999px;border:0;background:var(--action);color:var(--surface);font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.bouton.second{background:var(--surface);color:var(--action);border:1.5px solid var(--action);margin-top:8px}
+.source{font-size:11.5px;color:var(--texte-2);margin-top:10px;line-height:1.45}
+/* Accueil : les deux portes */
+.portes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.porte{background:var(--surface);border:1.5px solid var(--bordure);border-radius:16px;padding:12px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px}
+.porte .ico{font-size:22px}.porte b{font-size:14.5px}.porte small{font-size:12px;color:var(--texte-2);line-height:1.35}
+.porte.principale{border-color:var(--action);background:var(--action-fond)}
+[hidden]{display:none!important}
+.faux-titre{height:54px;border-radius:14px;background:var(--surface);border:1px solid var(--bordure);margin-bottom:6px;opacity:.6}
+/* Visite guidée */
+.visite{position:relative;margin-top:6px}
+.bulle-visite{background:var(--texte);color:var(--fond);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.bulle-visite b{display:block;font-size:14px;margin-bottom:2px}
+.bulle-visite .pied{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px}
+.bulle-visite button{border:0;border-radius:999px;height:32px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--fond);color:var(--texte)}
+.bulle-visite .passer{background:transparent;color:var(--fond);opacity:.8;font-weight:500}
+.pointe{width:14px;height:14px;background:var(--texte);transform:rotate(45deg);margin:-7px 0 0 40px}
+.regles{margin-top:22px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;max-width:860px}
+.regles li{margin-left:18px}.regles h3{font-size:15px;margin:12px 0 4px}
+.regles .q{background:#fff6e5;border:1px solid #f0c987;border-radius:8px;padding:8px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>« Je débute » : le guide du débutant, et l'accueil plus simple</h1>
+<p class="note">Maquette, pas encore codée. À gauche : la page « Je débute » sur téléphone. À droite : le haut de l'accueil avec deux grandes portes d'entrée, et la visite guidée en 3 bulles proposée à la première visite. Les prix sont les vrais cours du 11/12/2026.</p>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button><button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-lang-btn="fr" aria-pressed="true">FR</button><button data-lang-btn="en" aria-pressed="false">EN</button>
+</div>
+
+<div class="cadres">
+<div>
+<p class="legende" data-t="lgGuide"></p>
+<div class="ecran theme">
+  <h2 data-t="titre"></h2>
+  <p class="sous" data-t="sousTitre"></p>
+  <nav class="sommaire">
+    <a href="#s1" data-t="nav1"></a><a href="#s2" data-t="nav2"></a><a href="#s3" data-t="nav3"></a><a href="#s4" data-t="nav4"></a><a href="#s5" data-t="nav5"></a>
+  </nav>
+
+  <section class="section" id="s1">
+    <h3><span class="num">1</span><span data-t="s1"></span></h3>
+    <div class="deux">
+      <div class="famille a">
+        <div class="tete"><span class="ico" aria-hidden="true">🏭</span><div><b data-t="actionT"></b><small data-t="actionS"></small></div></div>
+        <p data-t="actionP"></p>
+        <ul><li data-t="actionL1"></li><li data-t="actionL2"></li><li data-t="actionL3"></li></ul>
+      </div>
+      <div class="famille o">
+        <div class="tete"><span class="ico" aria-hidden="true">🤝</span><div><b data-t="obligT"></b><small data-t="obligS"></small></div></div>
+        <p data-t="obligP"></p>
+        <ul><li data-t="obligL1"></li><li data-t="obligL2"></li><li data-t="obligL3"></li></ul>
+        <p class="exemple" data-t="obligEx"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s2">
+    <h3><span class="num">2</span><span data-t="s2"></span></h3>
+    <div class="combien">
+      <div><span data-t="c1"></span><strong id="cAction"></strong><small data-t="c1s"></small></div>
+      <div><span data-t="c2"></span><strong id="cOblig"></strong><small data-t="c2s"></small></div>
+      <div class="large"><span data-t="c3"></span><strong data-t="c3v"></strong><small data-t="c3s"></small></div>
+    </div>
+    <a class="bouton second" href="#" data-t="c4"></a>
+  </section>
+
+  <section class="section" id="s3">
+    <h3><span class="num">3</span><span data-t="s3"></span></h3>
+    <div class="etapes">
+      <div class="etape"><span class="num">a</span><div><b data-t="e1"></b><p data-t="e1p"></p><a class="lien" href="#" data-t="e1l"></a></div></div>
+      <div class="etape"><span class="num">b</span><div><b data-t="e2"></b><p data-t="e2p"></p></div></div>
+      <div class="etape"><span class="num">c</span><div><b data-t="e3"></b><p data-t="e3p"></p><a class="lien" href="#" data-t="e3l"></a></div></div>
+      <div class="etape"><span class="num">d</span><div><b data-t="e4"></b><p data-t="e4p"></p></div></div>
+      <div class="etape"><span class="num">e</span><div><b data-t="e5"></b><p data-t="e5p"></p></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="s4">
+    <h3><span class="num">4</span><span data-t="s4"></span></h3>
+    <input class="recherche" id="filtre" type="search">
+    <div id="lexique"></div>
+  </section>
+
+  <section class="section" id="s5">
+    <h3><span class="num">5</span><span data-t="s5"></span></h3>
+    <div class="attention">
+      <b><span aria-hidden="true">⚠</span><span data-t="attT"></span></b>
+      <ul><li data-t="att1"></li><li data-t="att2"></li><li data-t="att3"></li><li data-t="att4"></li></ul>
+    </div>
+  </section>
+
+  <a class="bouton" href="#" data-t="fin"></a>
+  <p class="source" data-t="source"></p>
+</div>
+</div>
+
+<div>
+<p class="legende" data-t="lgAccueil"></p>
+<div class="ecran theme">
+  <h2 style="font-size:20px" data-t="accTitre"></h2>
+  <p class="sous" data-t="accSous"></p>
+  <div class="portes">
+    <a class="porte principale" href="#"><span class="ico" aria-hidden="true">🎓</span><b data-t="p1"></b><small data-t="p1s"></small></a>
+    <a class="porte" href="#"><span class="ico" aria-hidden="true">📈</span><b data-t="p2"></b><small data-t="p2s"></small></a>
+  </div>
+  <div class="faux-titre"></div>
+  <div class="visite">
+    <div class="pointe"></div>
+    <div class="bulle-visite" role="dialog">
+      <b id="vT"></b><span id="vP"></span>
+      <div class="pied"><span id="vN"></span><span><button class="passer" id="vPasser" data-t="vPasser"></button> <button id="vSuiv"></button></span></div>
+    </div>
+  </div>
+  <div class="faux-titre" style="margin-top:8px"></div>
+</div>
+</div>
+</div>
+
+<div class="regles">
+<h3>Les règles pour que tout le monde comprenne</h3>
+<ul>
+<li><b>Une idée par bloc</b>, des phrases courtes, aucun mot technique sans explication. Les mots difficiles renvoient au lexique.</li>
+<li><b>Des exemples en FCFA, avec les vrais prix</b> : la moins chère des actions, le prix d'une obligation, les frais. Les prix se mettent à jour seuls avec le dernier cours.</li>
+<li><b>Chaque étape mène à l'action</b> : « Voir les titres », « Calculer avant d'acheter » ouvrent directement la bonne page.</li>
+<li><b>Le lexique</b> : 14 mots, cherchables, chacun avec un exemple chiffré. Le même lexique sert aux « i » de tout le site.</li>
+<li><b>Les arnaques</b> : un encadré rouge clair, en fin de guide.</li>
+<li><b>Les sociétés de bourse</b> : on renvoie vers la liste officielle de la COSUMAF, au lieu de recopier une liste qui pourrait devenir fausse.</li>
+<li><b>Accueil</b> : deux grandes portes en haut : « Je débute » et « Le marché aujourd'hui ». Le menu garde les mêmes noms.</li>
+<li><b>Visite guidée</b> : à la toute première visite, 3 bulles montrent la recherche, une fiche et le bouton « Calculer ». « Passer » la ferme pour toujours (mémorisé sur le téléphone, sans cookie de suivi). On peut la relancer depuis « Je débute ».</li>
+</ul>
+<div class="q"><b>À valider :</b><br>
+1. Le nom : « Je débute » (menu et accueil) ?<br>
+2. La visite guidée à la première visite : oui ou non ?<br>
+3. Les emojis comme icônes (🏭 🤝 🎓 📈) : on garde, ou des icônes au trait comme le reste du site ?</div>
+</div>
+
+<script>
+const T={
+fr:{lgGuide:'Page « Je débute » (360 px)',lgAccueil:'Accueil : les deux portes et la visite guidée',
+titre:'Je débute en bourse',sousTitre:'Tout ce qu\'il faut savoir pour comprendre la bourse de l\'Afrique centrale (BVMAC), en 5 minutes, sans connaissances.',
+nav1:'Actions ou obligations',nav2:'Avec combien ?',nav3:'Acheter, pas à pas',nav4:'Les mots',nav5:'Attention',
+s1:'Deux façons de placer son argent',
+actionT:'L\'action',actionS:'Devenir propriétaire d\'un petit morceau d\'entreprise',
+actionP:'Vous achetez une part d\'une entreprise cotée (SOCAPALM, SAFACAM, BGFI…).',
+actionL1:'Si l\'entreprise fait des bénéfices, elle peut vous verser un dividende.',actionL2:'Le prix de l\'action monte ou baisse chaque jour.',actionL3:'Gain possible plus grand, mais risque plus grand.',
+obligT:'L\'obligation',obligS:'Prêter de l\'argent à un État ou à une entreprise',
+obligP:'Vous prêtez de l\'argent, par exemple à l\'État du Cameroun ou du Gabon. Il vous paie des intérêts, puis vous rend la somme prêtée.',
+obligL1:'Les intérêts (le coupon) sont connus dès le départ.',obligL2:'L\'argent est rendu à une date fixée (l\'échéance).',obligL3:'Plus calme qu\'une action.',
+obligEx:'Exemple : une obligation à 6 % par an sur 10 000 FCFA rapporte 600 FCFA d\'intérêts par an.',
+s2:'Avec combien commencer ?',c1:'L\'action la moins chère',c1s:'SCG-Ré, cours du 11/12/2026',c2:'Une obligation',c2s:'pour 1 titre, plus le coupon couru',
+c3:'Les frais à l\'achat',c3v:'environ 0,66 %',c3s:'société de bourse 0,30 % + TVA, et BVMAC 0,30 %. Sur 100 000 FCFA : environ 658 FCFA.',c4:'Calculer avec ma somme',
+s3:'Acheter, pas à pas',
+e1:'Choisir une société de bourse agréée',e1p:'C\'est elle qui achète pour vous. Seules les sociétés agréées par la COSUMAF ont le droit de le faire.',e1l:'Voir la liste officielle (COSUMAF) ↗',
+e2:'Ouvrir un compte titres',e2p:'Avec une pièce d\'identité, puis vous déposez l\'argent sur ce compte.',
+e3:'Choisir le titre et calculer',e3p:'Avant de commander, regardez ici ce que vous paierez vraiment et ce que vous toucherez.',e3l:'Voir les titres et calculer →',
+e4:'Donner l\'ordre',e4p:'Vous dites à votre société de bourse : quel titre, combien, et à quel prix au plus. L\'achat se fait pendant une séance de la BVMAC.',
+e5:'Recevoir et suivre',e5p:'Vous recevez un avis d\'opéré : le reçu de l\'achat. L\'argent change de main 3 jours ouvrés plus tard. Ensuite, les coupons ou dividendes arrivent sur votre compte.',
+s4:'Les mots à connaître',filtre:'Chercher un mot…',
+s5:'Attention aux arnaques',attT:'Méfiez-vous si on vous promet…',
+att1:'un gain garanti, ou « 10 % par mois » : aucun placement sérieux ne promet ça ;',att2:'d\'envoyer l\'argent sur le Mobile Money d\'une personne : on paie toujours la société de bourse ;',att3:'une société « agréée » que vous ne trouvez pas sur la liste de la COSUMAF ;',att4:'de vous décider tout de suite : prenez le temps de calculer.',
+fin:'Voir les titres cotés',source:'Outil éducatif et indépendant. Ce n\'est pas un conseil pour acheter ou vendre. Les ordres se passent auprès d\'une société de bourse agréée par la COSUMAF.',
+accTitre:'Comprendre la bourse de l\'Afrique centrale',accSous:'Les 41 titres cotés à la BVMAC, expliqués et calculés.',
+p1:'Je débute',p1s:'Comprendre en 5 minutes',p2:'Le marché aujourd\'hui',p2s:'Ce qui a bougé à la dernière séance',
+vPasser:'Passer',vSuiv:'Suivant',vFin:'C\'est parti',
+visite:[['Cherchez un titre','Tapez un nom (SOCAPALM) ou un pays. Ou touchez « Je débute » si tout est nouveau pour vous.'],['Ouvrez sa fiche','Le prix, ce que le titre rapporte, et ses dates, expliqués simplement.'],['Calculez avant d\'acheter','Saisissez une somme : le site montre ce que vous payez, les frais, et ce que vous touchez.']],
+etape:(i,n)=>`${i} sur ${n}`},
+en:{lgGuide:'“Getting started” page (360 px)',lgAccueil:'Home page: two doors and the guided tour',
+titre:'Getting started with the stock market',sousTitre:'Everything you need to understand the Central African stock exchange (BVMAC), in 5 minutes, no prior knowledge needed.',
+nav1:'Shares or bonds',nav2:'How much?',nav3:'Buying, step by step',nav4:'Key words',nav5:'Watch out',
+s1:'Two ways to invest your money',
+actionT:'The share',actionS:'Owning a small piece of a company',
+actionP:'You buy a part of a listed company (SOCAPALM, SAFACAM, BGFI…).',
+actionL1:'If the company makes a profit, it may pay you a dividend.',actionL2:'The share price goes up or down every day.',actionL3:'Higher possible gain, but higher risk.',
+obligT:'The bond',obligS:'Lending money to a State or a company',
+obligP:'You lend money, for example to the State of Cameroon or Gabon. It pays you interest, then gives the money back.',
+obligL1:'The interest (the coupon) is known from the start.',obligL2:'The money is paid back on a set date (maturity).',obligL3:'Calmer than a share.',
+obligEx:'Example: a 6% bond on XAF 10,000 pays XAF 600 of interest per year.',
+s2:'How much to start?',c1:'The cheapest share',c1s:'SCG-Ré, price on 11/12/2026',c2:'One bond',c2s:'per unit, plus accrued interest',
+c3:'Fees when buying',c3v:'about 0.66%',c3s:'broker 0.30% + VAT, and BVMAC 0.30%. On XAF 100,000: about XAF 658.',c4:'Calculate with my amount',
+s3:'Buying, step by step',
+e1:'Choose a licensed broker',e1p:'The broker buys for you. Only brokers licensed by COSUMAF are allowed to.',e1l:'See the official list (COSUMAF) ↗',
+e2:'Open a securities account',e2p:'With an ID document, then you deposit money on this account.',
+e3:'Choose the security and calculate',e3p:'Before ordering, check here what you will really pay and what you will receive.',e3l:'See securities and calculate →',
+e4:'Place the order',e4p:'Tell your broker: which security, how many, and the highest price you accept. The purchase happens during a BVMAC session.',
+e5:'Receive and follow',e5p:'You receive a trade confirmation: the receipt. Money changes hands 3 business days later. Then coupons or dividends arrive on your account.',
+s4:'Words to know',filtre:'Search a word…',
+s5:'Beware of scams',attT:'Be careful if someone promises you…',
+att1:'a guaranteed gain, or “10% per month”: no serious investment promises that;',att2:'to send money to a person\'s Mobile Money: you always pay the broker;',att3:'a “licensed” company you cannot find on the COSUMAF list;',att4:'that you must decide right now: take time to calculate.',
+fin:'See listed securities',source:'Independent educational tool. Not advice to buy or sell. Orders are placed with a broker licensed by COSUMAF.',
+accTitre:'Understand the Central African stock exchange',accSous:'The 41 securities listed on the BVMAC, explained and calculated.',
+p1:'Getting started',p1s:'Understand in 5 minutes',p2:'Today\'s market',p2s:'What moved at the last session',
+vPasser:'Skip',vSuiv:'Next',vFin:'Let\'s go',
+visite:[['Search a security','Type a name (SOCAPALM) or a country. Or tap “Getting started” if everything is new to you.'],['Open its page','The price, what it pays, and its dates, explained simply.'],['Calculate before buying','Enter an amount: the site shows what you pay, the fees, and what you receive.']],
+etape:(i,n)=>`${i} of ${n}`}};
+const LEXIQUE={
+fr:[['Action','Une part d\'une entreprise.','Ex. : 1 action SOCAPALM vaut 49 000 FCFA (11/12/2026).'],
+['Obligation','Un prêt à un État ou à une entreprise, remboursé à une date fixée.','Ex. : EOG MT 7 % 2024-2030, émise au Gabon.'],
+['Cours','Le prix d\'un titre à la bourse. Pour une obligation, il est donné en % : 98 % = 9 800 FCFA pour 10 000 FCFA.',''],
+['Valeur nominale','La somme prêtée pour une obligation (souvent 10 000 FCFA), sur laquelle on calcule les intérêts.',''],
+['Coupon','Les intérêts versés par une obligation, à date fixe.','Ex. : 6 % de 10 000 FCFA = 600 FCFA par an.'],
+['Coupon couru','La part des intérêts gagnée par le vendeur depuis le dernier coupon. L\'acheteur la lui paie en plus du cours.','C\'est pourquoi on paie un peu plus que le cours affiché.'],
+['Échéance','La date où l\'obligation est remboursée.',''],
+['Rendement','Ce que rapporte un placement en un an, en %.','Ex. : 650 FCFA par an pour 10 000 FCFA placés = 6,5 %.'],
+['Dividende','La part du bénéfice qu\'une entreprise verse à ses actionnaires.',''],
+['Volume','Le nombre de titres échangés pendant une séance.',''],
+['Société de bourse','L\'intermédiaire agréé qui achète et vend pour vous.',''],
+['BVMAC','La Bourse des valeurs mobilières de l\'Afrique centrale, à Douala : là où les titres sont échangés.',''],
+['COSUMAF','Le gendarme du marché financier de l\'Afrique centrale. Il agrée les sociétés de bourse.',''],
+['Avis d\'opéré','Le reçu envoyé par la société de bourse après un achat ou une vente.','']],
+en:[['Share','A part of a company.','E.g. 1 SOCAPALM share is worth XAF 49,000 (11/12/2026).'],
+['Bond','A loan to a State or a company, paid back on a set date.','E.g. EOG MT 7% 2024-2030, issued in Gabon.'],
+['Price','The price of a security on the exchange. For a bond it is given in %: 98% = XAF 9,800 for XAF 10,000.',''],
+['Face value','The amount lent for a bond (often XAF 10,000), on which interest is calculated.',''],
+['Coupon','The interest paid by a bond, on set dates.','E.g. 6% of XAF 10,000 = XAF 600 per year.'],
+['Accrued interest','The part of the interest earned by the seller since the last coupon. The buyer pays it on top of the price.','That is why you pay a little more than the displayed price.'],
+['Maturity','The date the bond is paid back.',''],
+['Yield','What an investment earns in one year, in %.','E.g. XAF 650 per year for XAF 10,000 invested = 6.5%.'],
+['Dividend','The part of the profit a company pays to its shareholders.',''],
+['Volume','The number of securities traded during a session.',''],
+['Broker','The licensed intermediary who buys and sells for you.',''],
+['BVMAC','The Central African stock exchange, in Douala: where securities are traded.',''],
+['COSUMAF','The financial market regulator of Central Africa. It licenses brokers.',''],
+['Trade confirmation','The receipt sent by the broker after a purchase or a sale.','']]};
+let lang='fr',v=0;
+const nf=x=>new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-US').format(x);
+const fcfa=x=>lang==='fr'?`${nf(x)} FCFA`:`XAF ${nf(x)}`;
+function lexique(){
+ const f=document.getElementById('filtre').value.trim().toLowerCase();
+ document.getElementById('lexique').innerHTML=LEXIQUE[lang].filter(([m,d])=>!f||(m+d).toLowerCase().includes(f)).map(([m,d,e])=>`<details class="mot"><summary>${m}</summary><div>${d}${e?`<span class="ex">${e}</span>`:''}</div></details>`).join('');
+}
+function visite(){const t=T[lang],[ti,p]=t.visite[v];document.getElementById('vT').textContent=ti;document.getElementById('vP').textContent=p;document.getElementById('vN').textContent=t.etape(v+1,3);document.getElementById('vSuiv').textContent=v===2?t.vFin:t.vSuiv}
+function rendre(){
+ const t=T[lang];
+ document.querySelectorAll('[data-t]').forEach(e=>{const x=t[e.dataset.t];if(typeof x==='string')e.textContent=x});
+ document.getElementById('filtre').placeholder=t.filtre;
+ document.getElementById('cAction').textContent=fcfa(20000);
+ document.getElementById('cOblig').textContent=(lang==='fr'?'≈ ':'≈ ')+fcfa(10000);
+ lexique();visite();
+}
+document.getElementById('filtre').oninput=lexique;
+document.getElementById('vSuiv').onclick=()=>{v=(v+1)%3;visite()};document.getElementById('vPasser').onclick=()=>{document.querySelector('.visite').hidden=true};
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-theme-btn]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.theme').forEach(e=>e.dataset.theme=b.dataset.themeBtn)});
+document.querySelectorAll('[data-lang-btn]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-lang-btn]').forEach(x=>x.setAttribute('aria-pressed',x===b));lang=b.dataset.langBtn;rendre()});
+rendre();
+</script>
+</body>
+</html>

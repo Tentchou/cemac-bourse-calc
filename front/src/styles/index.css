@@ -241,6 +241,14 @@
    CSS pur ici : les rayures sont posées sur les cellules (et non sur la ligne) pour que la
    première colonne, collée à gauche pendant le défilement, garde exactement le fond de sa ligne. */
 @layer components {
+  /* La visite guidée entoure en bleu l'élément qu'elle montre. */
+  .visite-cible {
+    outline: 3px solid var(--cbc-action);
+    outline-offset: 4px;
+    border-radius: 1rem;
+    transition: outline-color 250ms;
+  }
+
   .tableau-raye {
     width: 100%;
     border-collapse: separate;

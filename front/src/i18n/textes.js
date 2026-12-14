@@ -1,10 +1,14 @@
 // Tous les textes de l'interface publique, en français et en anglais.
 // Une clé absente en anglais retombe sur le français (et le test textes.test.js le signale).
 
+import { debuterEn, debuterFr } from './debuter.js'
+import { marcheEn, marcheFr } from './marche.js'
 import { methodesEn, methodesFr } from './methodes.js'
 
 export const fr = {
   ...methodesFr,
+  ...marcheFr,
+  ...debuterFr,
   'site.nom': 'CEMAC Bourse Calc',
   'site.avertissement': 'Outil éducatif, pas un conseil en investissement.',
   'site.exemple': 'Données d’exemple',
@@ -328,6 +332,8 @@ export const fr = {
 
 export const en = {
   ...methodesEn,
+  ...marcheEn,
+  ...debuterEn,
   'site.nom': 'CEMAC Bourse Calc',
   'site.avertissement': 'Educational tool, not investment advice.',
   'site.exemple': 'Sample data',

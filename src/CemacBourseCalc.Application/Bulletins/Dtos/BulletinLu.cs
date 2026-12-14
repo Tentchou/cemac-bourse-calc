@@ -26,4 +26,12 @@ public sealed record BulletinLu(
     DateOnly DateSeance,
     IReadOnlyList<CoursLu> Cours,
     IReadOnlyList<string> Anomalies,
-    IReadOnlyList<ActionCapitalisee> Capitalisations);
+    IReadOnlyList<ActionCapitalisee> Capitalisations,
+    SyntheseLue? Synthese = null);
+
+/// <summary>
+/// La synthèse de la séance imprimée en tête du bulletin : l'indice BVMAC-AS et sa variation du jour (page 1), le
+/// nombre de transactions et les montants échangés (tableau « Synthèse du marché », page 2). Chaque chiffre
+/// illisible reste vide ; la synthèse n'empêche jamais l'import des cours.
+/// </summary>
+public sealed record SyntheseLue(decimal? Indice, decimal? VariationIndice, int? Transactions, decimal? ValeurActions, decimal? ValeurObligations);

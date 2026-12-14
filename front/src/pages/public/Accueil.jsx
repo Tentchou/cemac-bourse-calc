@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react'
 import { titresService, useRequete } from '../../services'
 import BandeauAccueil from '../../components/accueil/BandeauAccueil'
 import EtapesIllustrees from '../../components/accueil/EtapesIllustrees'
+import Portes from '../../components/accueil/Portes'
+import VisiteGuidee from '../../components/accueil/VisiteGuidee'
 import CarteCemac from '../../components/carte/CarteCemac'
 import Drapeau from '../../components/carte/Drapeau'
 import { PAYS_CEMAC } from '../../components/carte/drapeaux'
@@ -31,7 +33,8 @@ function tailleMemorisee() {
 }
 
 /**
- * L'accueil : bandeau (recherche, chiffres clés, aperçu d'un calcul), carte des 6 pays, liste filtrable, 3 étapes.
+ * L'accueil : bandeau (recherche, chiffres clés, aperçu d'un calcul), deux portes (« Je débute », « Le marché
+ * aujourd'hui »), carte des 6 pays, liste filtrable, 3 étapes. À la première visite, une visite guidée en 3 bulles.
  * Un seul appel (la liste des titres) alimente les chiffres, la carte et le tableau ; chacun a
  * son skeleton à sa place pendant le chargement.
  */
@@ -102,6 +105,9 @@ export default function Accueil() {
             : null
         }
       />
+
+      <Portes />
+      <VisiteGuidee pret={Boolean(titres)} />
 
       {/* Carte des 6 pays */}
       <Section id="carte" titre={t('carte.titre')} icone={IconeCarte} aide={t('carte.aide')}>

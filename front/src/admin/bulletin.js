@@ -41,12 +41,15 @@ export const nouvellesActions = (analyse) => (analyse?.lignes ?? []).filter((l) 
 /**
  * La commande d'enregistrement de la séance, seulement si le bulletin est importable : sinon null.
  * Les nouvelles actions d'abord, puis tous les cours (titreId null : action créée par la même commande,
- * retrouvée par son ISIN). Le cours de référence n'est pas lu dans le bulletin.
+ * retrouvée par son ISIN). Le cours de référence n'est pas lu dans le bulletin. Le numéro du bulletin et sa synthèse
+ * (indice, transactions, montants) vont avec, pour « Le marché aujourd'hui » ; pas de synthèse sans numéro.
  */
 export function commandeSeance(analyse) {
   if (!analyse?.importable) return null
   return {
     dateSeance: analyse.dateSeance,
+    numeroBulletin: analyse.numero ?? null,
+    synthese: analyse.numero ? (analyse.synthese ?? null) : null,
     nouvellesActions: nouvellesActions(analyse),
     cours: analyse.lignes.map((l) => ({
       titreId: l.titreId,

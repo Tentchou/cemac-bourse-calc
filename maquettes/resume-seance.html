@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : le marché aujourd'hui (résumé de la séance)</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--bordure:#d8d3c7;--vert:#1a7f4b;--vert-fond:#e3f4ea;--rouge:#b42318;--rouge-fond:#fbe7e5;--gris-fond:#eceae4}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--bordure:#2e3f66;--vert:#4ade80;--vert-fond:#16392c;--rouge:#f87171;--rouge-fond:#47202a;--gris-fond:#2a3a60}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}.note{font-size:14px;color:#4a5568;max-width:860px;margin-bottom:14px;line-height:1.5}
+.cadres{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.ecran{background:var(--fond);color:var(--texte);border-radius:16px;border:1px solid #c9c3b4;padding:16px;width:360px;max-width:100%}
+.legende{font-size:12px;color:#4a5568;margin:0 0 6px 4px;font-weight:600}
+/* Navigation des séances */
+.seance{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.seance button{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);color:var(--texte);font-size:18px;cursor:pointer}
+.seance button:disabled{opacity:.35;cursor:default}
+.seance div{flex:1;text-align:center}
+.seance small{display:block;font-size:12px;color:var(--texte-2)}
+.seance strong{font-size:16px}
+[hidden]{display:none!important}
+.pastille{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--action);color:var(--surface);margin-left:4px;vertical-align:2px}
+/* Phrase du jour */
+.phrase{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:14px;margin:10px 0 12px;font-size:16px;line-height:1.45}
+.phrase .humeur{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:6px}
+.humeur i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:999px}
+.baisse i{background:var(--rouge-fond);color:var(--rouge)}.hausse i{background:var(--vert-fond);color:var(--vert)}.calme i{background:var(--gris-fond);color:var(--texte-2)}
+/* Tuiles */
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tuile{background:var(--surface);border:1px solid var(--bordure);border-radius:14px;padding:10px 12px}
+.tuile span{display:block;font-size:12px;color:var(--texte-2)}
+.tuile strong{font-size:22px;font-variant-numeric:tabular-nums}
+.tuile.large{grid-column:1/-1}
+.tuile .detail{font-size:12px;color:var(--texte-2)}
+.v{color:var(--vert)}.r{color:var(--rouge)}
+/* Indice */
+.indice{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.indice b{font-size:20px;font-variant-numeric:tabular-nums}
+.var{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.var.r{background:var(--rouge-fond)}.var.v{background:var(--vert-fond)}.var.g{background:var(--gris-fond);color:var(--texte-2)}
+/* Listes */
+.bloc{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.bloc h3{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.bloc .aide{font-size:12px;color:var(--texte-2);margin-bottom:6px}
+.ligne{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bordure);text-decoration:none;color:inherit}
+.ligne:first-of-type{border-top:0}
+.ligne .nom{flex:1;min-width:0}
+.ligne .nom b{display:block;font-size:14px}
+.ligne .nom small{font-size:12px;color:var(--texte-2)}
+.ligne .prix{text-align:right;font-variant-numeric:tabular-nums}
+.ligne .prix b{display:block;font-size:14px}
+.ligne .fleche{color:var(--texte-2);font-size:18px}
+.vide{font-size:13px;color:var(--texte-2);padding:6px 0}
+.info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;border:1px solid var(--bordure);font-size:11px;font-weight:700;color:var(--texte-2);cursor:pointer;background:var(--surface)}
+.bulle{font-size:12.5px;line-height:1.45;background:var(--voile);border-radius:10px;padding:8px 10px;margin:6px 0}
+details.plus summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--action);padding-top:8px}
+details.plus summary::-webkit-details-marker{display:none}
+.bouton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:999px;border:0;background:var(--action);color:var(--surface);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.bouton.second{background:var(--surface);color:var(--action);border:1.5px solid var(--action);margin-top:8px}
+.source{font-size:11.5px;color:var(--texte-2);margin-top:10px;line-height:1.45}
+/* Image à partager (1080 × 1080, montrée réduite) */
+.partage{width:320px;aspect-ratio:1;background:#14213d;color:#f7f5ef;border-radius:14px;padding:22px;display:flex;flex-direction:column;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.partage .haut{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#bfd0ea}
+.partage .marque{font-weight:800;color:#fff;font-size:12px}
+.partage h4{font-size:21px;line-height:1.15;margin:12px 0 4px}
+.partage .date{font-size:12px;color:#bfd0ea;margin-bottom:12px}
+.partage .ind{display:flex;justify-content:space-between;align-items:baseline;background:#1f2e52;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12px}
+.partage .ind b{font-size:18px}
+.partage ul{list-style:none;padding:0;font-size:13px;display:flex;flex-direction:column;gap:5px;flex:1}
+.partage li{display:flex;justify-content:space-between;border-bottom:1px solid #2e3f66;padding-bottom:4px}
+.partage .bas{font-size:10px;color:#bfd0ea;display:flex;justify-content:space-between;border-top:1px solid #2e3f66;padding-top:7px}
+.pr{color:#f87171;font-weight:700}.pv{color:#4ade80;font-weight:700}
+.regles{margin-top:22px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;max-width:860px}
+.regles li{margin-left:18px}.regles h3{font-size:15px;margin:12px 0 4px}
+.regles .q{background:#fff6e5;border:1px solid #f0c987;border-radius:8px;padding:8px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>« Le marché aujourd'hui » : le résumé de la séance</h1>
+<p class="note">Maquette, pas encore codée. Vrais chiffres : séance du 09/12/2026 (bulletin n° 2656), comparée au 08/12. Les flèches ‹ › changent de séance (09/12 → 10/12 → 11/12, la plus récente, séance calme). Le « i » ouvre une explication en mots simples. À droite : l'image prête pour TikTok, WhatsApp ou Facebook.</p>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button><button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-lang-btn="fr" aria-pressed="true">FR</button><button data-lang-btn="en" aria-pressed="false">EN</button>
+</div>
+
+<div class="cadres">
+<div>
+<p class="legende" data-t="lgTel"></p>
+<div class="ecran" id="ecran">
+  <div class="seance">
+    <button id="prec" aria-label="Séance précédente">‹</button>
+    <div><small data-t="seanceDu"></small><strong id="date"></strong> <span class="pastille" id="derniere" data-t="derniere"></span></div>
+    <button id="suiv" aria-label="Séance suivante">›</button>
+  </div>
+
+  <div class="phrase" role="status">
+    <div class="humeur" id="humeur"><i id="humeurIcone"></i><span id="humeurTexte"></span></div>
+    <p id="phrase"></p>
+  </div>
+
+  <div class="tuiles">
+    <div class="tuile"><span data-t="ontMonte"></span><strong class="v" id="nbHausse"></strong></div>
+    <div class="tuile"><span data-t="ontBaisse"></span><strong class="r" id="nbBaisse"></strong></div>
+    <div class="tuile large">
+      <span><span data-t="montant"></span> <button class="info" data-bulle="bMontant" aria-label="?">i</button></span>
+      <strong id="montant"></strong>
+      <div class="detail" id="montantDetail"></div>
+      <p class="bulle" id="bMontant" hidden data-t="bMontant"></p>
+    </div>
+    <div class="tuile large">
+      <div class="indice">
+        <div><span><span data-t="indice"></span> <button class="info" data-bulle="bIndice" aria-label="?">i</button></span><b id="indice"></b></div>
+        <span class="var" id="indiceVar"></span>
+      </div>
+      <p class="bulle" id="bIndice" hidden data-t="bIndice"></p>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <h3><span data-t="aBouge"></span> <button class="info" data-bulle="bBouge" aria-label="?">i</button></h3>
+    <p class="bulle" id="bBouge" hidden data-t="bBouge"></p>
+    <div id="bouge"></div>
+  </div>
+
+  <div class="bloc">
+    <h3 data-t="echanges"></h3>
+    <p class="aide" data-t="echangesAide"></p>
+    <div id="echanges"></div>
+  </div>
+
+  <div class="bloc">
+    <h3 data-t="stables"></h3>
+    <p class="aide" id="stablesTexte"></p>
+    <details class="plus"><summary data-t="voirStables"></summary><div id="stables"></div></details>
+  </div>
+
+  <button class="bouton"><span aria-hidden="true">⤴</span><span data-t="partager"></span></button>
+  <button class="bouton second"><span data-t="voirTitres"></span></button>
+  <p class="source" data-t="source"></p>
+</div>
+</div>
+
+<div>
+<p class="legende" data-t="lgImage"></p>
+<div class="partage" id="partage">
+  <div class="haut"><span class="marque">CEMAC Bourse Calc</span><span data-t="imgMarche"></span></div>
+  <h4 id="pTitre"></h4>
+  <div class="date" id="pDate"></div>
+  <div class="ind"><span>BVMAC-AS</span><b id="pIndice"></b><span id="pVar"></span></div>
+  <ul id="pListe"></ul>
+  <div class="bas"><span>cemac-bourse-calc.pages.dev</span><span data-t="imgEdu"></span></div>
+</div>
+</div>
+</div>
+
+<div class="regles">
+<h3>Ce que fait l'écran</h3>
+<ul>
+<li><b>Une phrase d'abord</b>, écrite automatiquement en mots simples : « Séance en baisse : 2 actions ont baissé, aucune n'a monté. » Quelqu'un qui ne lit que ça a compris l'essentiel.</li>
+<li><b>Peu de chiffres, en gros</b> : hausses, baisses, montant échangé, indice. Vert = monte, rouge = baisse, gris = ne bouge pas, toujours avec une flèche ▲ ▼ (lisible même sans les couleurs).</li>
+<li><b>« Ce qui a bougé »</b> : seulement les titres dont le cours a changé, du plus fort au plus faible. Un appui ouvre la fiche du titre.</li>
+<li><b>« Les plus échangés »</b> : les titres qui ont trouvé acheteur et vendeur, avec le nombre de titres et le montant.</li>
+<li><b>Les titres stables sont repliés</b> : on ne noie pas la personne sous 41 lignes.</li>
+<li><b>Chaque mot difficile a son « i »</b> : une phrase d'explication, sans quitter la page.</li>
+<li><b>Séance calme</b> (aucun cours n'a bougé) : la page le dit franchement, au lieu d'afficher des listes vides (voir le 11/12).</li>
+<li><b>Partager</b> : crée l'image carrée de droite (1080 × 1080), prête pour TikTok, WhatsApp, Facebook. Sur téléphone, le menu de partage du téléphone s'ouvre directement.</li>
+<li><b>Accès</b> : un bouton « Le marché aujourd'hui » en haut de l'accueil et dans le menu. Adresse simple : <code>/marche</code>.</li>
+</ul>
+<h3>D'où viennent les chiffres</h3>
+<ul>
+<li>Hausses, baisses, ce qui a bougé, les plus échangés, montant des actions : <b>déjà dans notre base</b> (cours et volumes de chaque séance). Rien à ajouter.</li>
+<li>Montant des obligations : prix plein coupon (cours + coupon couru), que nous calculons déjà. Vérifié : 10 345 FCFA pour EOG MT 6,75 % 2024-2028-II le 09/12, comme le bulletin.</li>
+<li><b>L'indice BVMAC-AS et le nombre de transactions ne sont pas dans notre base.</b> Ils sont en page 1 et 2 du bulletin. Il faudrait les lire au moment de l'import et les garder : une petite table <code>seance</code> (une ligne par séance : date, n° du bulletin, indice, variation, transactions). Environ 250 lignes par an, aucune charge pour la base.</li>
+</ul>
+<div class="q"><b>À valider :</b><br>
+1. On garde l'indice BVMAC-AS (nouvelle petite table <code>seance</code>) ? Sinon, la tuile « Indice » disparaît.<br>
+2. Le nom dans le menu : « Le marché aujourd'hui » ?<br>
+3. L'image à partager : fond bleu nuit comme ici, ou fond clair ?</div>
+</div>
+
+<script>
+const T={
+fr:{lgTel:'Sur téléphone (360 px)',lgImage:'Image à partager (réduite)',seanceDu:'Séance du',derniere:'la plus récente',ontMonte:'Ont monté',ontBaisse:'Ont baissé',montant:'Montant échangé',indice:'Indice de la bourse (BVMAC-AS)',
+bMontant:'La somme de tout ce qui a été acheté et vendu pendant la séance, actions et obligations ensemble.',
+bIndice:'Un seul chiffre qui résume les prix de toutes les actions. S\'il monte, les actions ont gagné en moyenne ; s\'il baisse, elles ont perdu.',
+aBouge:'Ce qui a bougé',bBouge:'Le cours, c\'est le prix d\'un titre. On le compare à la séance d\'avant : ▲ il a monté, ▼ il a baissé.',
+echanges:'Les plus échangés',echangesAide:'Les titres qui ont trouvé acheteur et vendeur.',stables:'N\'ont pas bougé',voirStables:'Voir la liste',
+partager:'Partager le résumé',voirTitres:'Voir tous les titres',source:'Source : bulletin officiel de la cote de la BVMAC. Outil éducatif, ce n\'est pas un conseil pour acheter ou vendre.',
+imgMarche:'Le marché du jour',imgEdu:'Outil éducatif',
+hBaisse:'Séance en baisse',hHausse:'Séance en hausse',hCalme:'Séance calme',hMixte:'Séance partagée',
+titres:n=>n>1?`${n} titres`:`${n} titre`,actions:n=>n>1?`${n} actions`:`${n} action`,
+phraseBaisse:(b,h)=>`${b} ont baissé, ${h?h+' ont monté':'aucune n\'a monté'}.`,
+phraseCalme:'Aucun cours n\'a changé.',
+phraseEch:(n,m)=>` ${n} échangés pour ${m}.`,phrasePasEch:' Presque rien n\'a été échangé.',
+detailMontant:(a,o)=>`Actions ${a} · Obligations ${o}`,
+rienBouge:'Aucun titre n\'a changé de prix aujourd\'hui.',rienEch:'Aucun échange aujourd\'hui.',
+stablesTexte:n=>`${n} titres gardent le même prix que la séance d\'avant.`,
+ech:(q,m)=>`${q} échangé(s) · ${m}`,ecart:e=>`${e} par titre`,
+jours:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],mois:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
+imgTitre:{baisse:'Séance en baisse',hausse:'Séance en hausse',calme:'Séance calme'},imgEch:n=>`${n} échangés`},
+en:{lgTel:'On a phone (360 px)',lgImage:'Image to share (scaled down)',seanceDu:'Session of',derniere:'latest',ontMonte:'Went up',ontBaisse:'Went down',montant:'Amount traded',indice:'Market index (BVMAC-AS)',
+bMontant:'The total of everything bought and sold during the session, shares and bonds together.',
+bIndice:'One number that sums up the prices of all shares. If it rises, shares gained on average; if it falls, they lost.',
+aBouge:'What moved',bBouge:'The price of a security, compared with the previous session: ▲ it went up, ▼ it went down.',
+echanges:'Most traded',echangesAide:'Securities that found a buyer and a seller.',stables:'Did not move',voirStables:'See the list',
+partager:'Share the summary',voirTitres:'See all securities',source:'Source: BVMAC official price list. Educational tool, not advice to buy or sell.',
+imgMarche:'Today\'s market',imgEdu:'Educational tool',
+hBaisse:'Market down',hHausse:'Market up',hCalme:'Quiet session',hMixte:'Mixed session',
+titres:n=>n>1?`${n} securities`:`${n} security`,actions:n=>n>1?`${n} shares`:`${n} share`,
+phraseBaisse:(b,h)=>`${b} went down, ${h?h+' went up':'none went up'}.`,
+phraseCalme:'No price changed.',
+phraseEch:(n,m)=>` ${n} traded for ${m}.`,phrasePasEch:' Almost nothing was traded.',
+detailMontant:(a,o)=>`Shares ${a} · Bonds ${o}`,
+rienBouge:'No security changed price today.',rienEch:'No trades today.',
+stablesTexte:n=>`${n} securities kept the same price as the previous session.`,
+ech:(q,m)=>`${q} traded · ${m}`,ecart:e=>`${e} per unit`,
+jours:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],mois:['January','February','March','April','May','June','July','August','September','October','November','December'],
+imgTitre:{baisse:'Market down',hausse:'Market up',calme:'Quiet session'},imgEch:n=>`${n} traded`}};
+
+// Vraies séances (bulletins n° 2656, 2657, 2658). Cours en FCFA (actions) ou en % (obligations).
+const TOUS=['SEMC','SAFACAM','SOCAPALM','LA REGIONALE','BANGE','SCG-Ré','BGFI HC','RENAPROV'];
+const SEANCES=[
+ {date:'2026-12-09',indice:1115.35,varIndice:-0.69,obligations:10345,
+  bouge:[{nom:'LA REGIONALE',pays:'Cameroun',avant:37499,apres:33750},{nom:'BGFI HC',pays:'Gabon',avant:87000,apres:86000}],
+  echanges:[{nom:'BGFI HC',q:10,m:860000},{nom:'SOCAPALM',q:4,m:196000},{nom:'LA REGIONALE',q:1,m:33750},{nom:'EOG MT 6,75 % 2024-2028-II',q:1,m:10345,oblig:true}]},
+ {date:'2026-12-10',indice:1115.35,varIndice:0,obligations:0,bouge:[],
+  echanges:[{nom:'SOCAPALM',q:3,m:147000},{nom:'BGFI HC',q:1,m:86000}]},
+ {date:'2026-12-11',indice:1115.35,varIndice:0,obligations:0,bouge:[],
+  echanges:[{nom:'SAFACAM',q:20,m:760000},{nom:'BGFI HC',q:3,m:258000}]}];
+let i=0,lang='fr';
+const nf=(v,d=0)=>new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const fcfa=v=>lang==='fr'?`${nf(v)} FCFA`:`XAF ${nf(v)}`;
+const pc=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),2)+(lang==='fr'?' %':'%');
+const dateLongue=s=>{const d=new Date(s+'T12:00:00'),t=T[lang];return lang==='fr'?`${t.jours[d.getDay()]} ${d.getDate()} ${t.mois[d.getMonth()]} ${d.getFullYear()}`:`${t.jours[d.getDay()]}, ${t.mois[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`};
+function rendre(){
+ const t=T[lang],s=SEANCES[i];
+ document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
+ document.getElementById('date').textContent=dateLongue(s.date);
+ document.getElementById('derniere').hidden=i!==SEANCES.length-1;
+ document.getElementById('prec').disabled=i===0;document.getElementById('suiv').disabled=i===SEANCES.length-1;
+ const baisses=s.bouge.filter(b=>b.apres<b.avant),hausses=s.bouge.filter(b=>b.apres>b.avant);
+ const humeur=!s.bouge.length?'calme':baisses.length&&!hausses.length?'baisse':hausses.length&&!baisses.length?'hausse':'mixte';
+ const h=document.getElementById('humeur');h.className='humeur '+(humeur==='mixte'?'calme':humeur);
+ document.getElementById('humeurIcone').textContent={baisse:'▼',hausse:'▲',calme:'=',mixte:'≈'}[humeur];
+ document.getElementById('humeurTexte').textContent={baisse:t.hBaisse,hausse:t.hHausse,calme:t.hCalme,mixte:t.hMixte}[humeur];
+ const qte=s.echanges.reduce((a,e)=>a+e.q,0),total=s.echanges.reduce((a,e)=>a+e.m,0);
+ let p=s.bouge.length?t.phraseBaisse(t.actions(baisses.length),hausses.length?t.actions(hausses.length):0):t.phraseCalme;
+ p+=qte?t.phraseEch(t.titres(qte),fcfa(total)):t.phrasePasEch;
+ document.getElementById('phrase').textContent=p.charAt(0).toUpperCase()+p.slice(1);
+ document.getElementById('nbHausse').textContent='▲ '+hausses.length;document.getElementById('nbBaisse').textContent='▼ '+baisses.length;
+ document.getElementById('montant').textContent=fcfa(total);
+ document.getElementById('montantDetail').textContent=t.detailMontant(fcfa(total-s.obligations),fcfa(s.obligations));
+ document.getElementById('indice').textContent=nf(s.indice,2);
+ const iv=document.getElementById('indiceVar');iv.className='var '+(s.varIndice<0?'r':s.varIndice>0?'v':'g');iv.textContent=(s.varIndice<0?'▼ ':s.varIndice>0?'▲ ':'= ')+pc(s.varIndice);
+ const bouge=[...s.bouge].sort((a,b)=>Math.abs(b.apres/b.avant-1)-Math.abs(a.apres/a.avant-1));
+ document.getElementById('bouge').innerHTML=bouge.length?bouge.map(b=>{const v=(b.apres/b.avant-1)*100,c=v<0?'r':'v';return `<a class="ligne" href="#"><div class="nom"><b>${b.nom}</b><small>${t.ecart((v<0?'−':'+')+fcfa(Math.abs(b.apres-b.avant)))}</small></div><div class="prix"><b>${fcfa(b.apres)}</b><span class="var ${c}">${v<0?'▼':'▲'} ${pc(v)}</span></div><span class="fleche" aria-hidden="true">›</span></a>`}).join(''):`<p class="vide">${t.rienBouge}</p>`;
+ document.getElementById('echanges').innerHTML=s.echanges.length?[...s.echanges].sort((a,b)=>b.m-a.m).map(e=>`<a class="ligne" href="#"><div class="nom"><b>${e.nom}</b><small>${t.ech(nf(e.q),fcfa(e.m))}</small></div><span class="fleche" aria-hidden="true">›</span></a>`).join(''):`<p class="vide">${t.rienEch}</p>`;
+ const stables=TOUS.filter(n=>!s.bouge.some(b=>b.nom===n));
+ document.getElementById('stablesTexte').textContent=t.stablesTexte(41-s.bouge.length);
+ document.getElementById('stables').innerHTML=`<p class="vide">${stables.join(' · ')} · ${lang==='fr'?'et les 33 obligations':'and the 33 bonds'}</p>`;
+ // Image à partager
+ document.getElementById('pTitre').textContent=t.imgTitre[humeur==='mixte'?'calme':humeur];
+ document.getElementById('pDate').textContent=dateLongue(s.date);
+ document.getElementById('pIndice').textContent=nf(s.indice,2);
+ const pv=document.getElementById('pVar');pv.className=s.varIndice<0?'pr':s.varIndice>0?'pv':'';pv.textContent=pc(s.varIndice);
+ const items=bouge.slice(0,4).map(b=>{const v=(b.apres/b.avant-1)*100;return `<li><span>${b.nom}</span><span class="${v<0?'pr':'pv'}">${v<0?'▼':'▲'} ${pc(v)}</span></li>`});
+ items.push(`<li><span>${t.imgEch(t.titres(qte))}</span><span>${fcfa(total)}</span></li>`);
+ document.getElementById('pListe').innerHTML=items.join('');
+}
+document.getElementById('prec').onclick=()=>{i--;rendre()};document.getElementById('suiv').onclick=()=>{i++;rendre()};
+document.querySelectorAll('[data-bulle]').forEach(b=>b.onclick=()=>{const e=document.getElementById(b.dataset.bulle);e.hidden=!e.hidden});
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-theme-btn]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('ecran').dataset.theme=b.dataset.themeBtn});
+document.querySelectorAll('[data-lang-btn]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-lang-btn]').forEach(x=>x.setAttribute('aria-pressed',x===b));lang=b.dataset.langBtn;rendre()});
+rendre();
+</script>
+</body>
+</html>

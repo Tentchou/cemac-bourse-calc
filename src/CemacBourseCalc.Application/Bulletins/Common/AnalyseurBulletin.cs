@@ -51,6 +51,9 @@ public static partial class AnalyseurBulletin
     [GeneratedRegex(@"^\d{3}([,.]\d+)?$")]
     private static partial Regex GroupeMilliers();
 
+    [GeneratedRegex(@"^[-+−]?\d+([,.]\d+)?%?$")]
+    private static partial Regex Pourcentage();
+
     [GeneratedRegex(@"BULLETIN OFFICIEL DE LA COTE N\W{0,3}\s*(\d{1,6})\s+DU\s+(\d{2}/\d{2}/\d{4})")]
     private static partial Regex EnTete();
 
@@ -113,7 +116,55 @@ public static partial class AnalyseurBulletin
         if (cours.Count == 0 && anomalies.Count == 0)
             return Result<BulletinLu>.Echec("Aucun cours de séance n'a été trouvé dans ce bulletin.");
 
-        return Result<BulletinLu>.Succes(new BulletinLu(numero, dateSeance, cours, anomalies, capitalisations));
+        return Result<BulletinLu>.Succes(new BulletinLu(numero, dateSeance, cours, anomalies, capitalisations, LireSynthese(pages)));
+    }
+
+    /// <summary>
+    /// L'indice : le premier nombre qui suit « BVMAC-AS » ; sa variation : le pourcentage qui suit « Variation jour ».
+    /// Le tableau « Synthèse du marché » : les lignes ACTIONS, OBLIGATIONS et TOTAL, chacune avec exactement quatre
+    /// nombres (volume, valeur, transactions, émetteurs). Une ligne qui n'a pas cette forme est ignorée.
+    /// </summary>
+    internal static SyntheseLue? LireSynthese(IReadOnlyList<PageBulletin> pages)
+    {
+        decimal? indice = null, variation = null, valeurActions = null, valeurObligations = null;
+        int? transactions = null;
+        foreach (var page in pages)
+        {
+            var lignes = Lignes(page.Mots).Select(Fusionner).ToList();
+            var mots = lignes.SelectMany(l => l).ToList();
+            for (var i = 0; i + 1 < mots.Count && indice is null; i++)
+                if (mots[i].Texte.Equals("BVMAC-AS", StringComparison.OrdinalIgnoreCase) && Nombre(mots[i + 1].Texte) is > 0m and var n)
+                    indice = n;
+            for (var i = 1; i + 1 < mots.Count && variation is null; i++)
+                if (mots[i].Texte.Equals("jour", StringComparison.OrdinalIgnoreCase) && mots[i - 1].Texte.Equals("Variation", StringComparison.OrdinalIgnoreCase))
+                    variation = Pourcent(mots[i + 1].Texte);
+
+            if (!TexteNormalise(page).Contains("SYNTHESE DU MARCHE")) continue;
+            foreach (var ligne in lignes)
+            {
+                if (ligne.Count != 5) continue;
+                var nombres = ligne.Skip(1).Select(m => Nombre(m.Texte)).ToList();
+                if (nombres.Any(n => n is null or < 0m)) continue;
+                switch (ligne[0].Texte.ToUpperInvariant())
+                {
+                    case "ACTIONS": valeurActions ??= nombres[1]; break;
+                    case "OBLIGATIONS": valeurObligations ??= nombres[1]; break;
+                    case "TOTAL" when nombres[2] is { } t && t == decimal.Truncate(t) && t <= int.MaxValue: transactions ??= (int)t; break;
+                }
+            }
+        }
+        return indice is null && variation is null && transactions is null && valeurActions is null && valeurObligations is null
+            ? null
+            : new SyntheseLue(indice, variation, transactions, valeurActions, valeurObligations);
+    }
+
+    /// <summary>« -0,69% », « 0,00 % » ou « −1,2 » → -0.69, 0, -1.2 ; null sinon.</summary>
+    private static decimal? Pourcent(string texte)
+    {
+        if (!Pourcentage().IsMatch(texte)) return null;
+        var negatif = texte[0] is '-' or '−';
+        var valeur = Nombre(texte.TrimStart('-', '+', '−').TrimEnd('%'));
+        return valeur is null ? null : negatif ? -valeur : valeur;
     }
 
     /// <summary>La page « Capitalisation boursière et encours des titres de dettes », qui suit les tableaux de la séance.</summary>

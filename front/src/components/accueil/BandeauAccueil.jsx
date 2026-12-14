@@ -51,6 +51,7 @@ export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, c
               e.preventDefault()
               onChercher()
             }}
+            data-visite="recherche"
             className="mt-8 flex h-14 max-w-xl items-center gap-2 rounded-full border border-bordure-champ bg-surface p-1.5 pl-5 shadow-douce transition-[border-color,box-shadow] duration-150 focus-within:border-action focus-within:ring-4 focus-within:ring-action/15 hover:border-texte-2"
           >
             <Search aria-hidden="true" className="size-5 shrink-0 text-texte-2" strokeWidth={1.75} />

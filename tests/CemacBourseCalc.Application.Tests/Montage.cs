@@ -1,3 +1,4 @@
+using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Common.Interfaces;
 using CemacBourseCalc.Application.Place.Interfaces;
@@ -17,6 +18,7 @@ internal static class Montage
         services.AddApplication();
         services.AddSingleton<IUniteDeTravail>(base_);
         services.AddSingleton<IJoursNonOuvresEcriture>(new FauxJoursNonOuvres(base_));
+        services.AddSingleton<ISeancesEcriture>(new FaussesSeances(base_));
         services.AddSingleton<IJournalAdmin>(new FauxJournal(base_));
         services.AddSingleton<IAdministrateursEcriture>(new FauxAdministrateurs(base_));
         services.AddSingleton<IAdministrateurCourant>(new FauxAdministrateurCourant(administrateurConnecte));

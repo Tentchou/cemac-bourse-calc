@@ -282,6 +282,57 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CemacBourseCalc.Domain.Place.Seance", b =>
+                {
+                    b.Property<DateOnly>("DateSeance")
+                        .HasColumnType("date")
+                        .HasColumnName("date_seance");
+
+                    b.Property<decimal?>("Indice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("indice");
+
+                    b.Property<int?>("NombreTransactions")
+                        .HasColumnType("integer")
+                        .HasColumnName("nombre_transactions");
+
+                    b.Property<int>("NumeroBulletin")
+                        .HasColumnType("integer")
+                        .HasColumnName("numero_bulletin");
+
+                    b.Property<decimal?>("ValeurActions")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("valeur_actions");
+
+                    b.Property<decimal?>("ValeurObligations")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("valeur_obligations");
+
+                    b.Property<decimal?>("VariationIndice")
+                        .HasPrecision(7, 2)
+                        .HasColumnType("numeric(7,2)")
+                        .HasColumnName("variation_indice");
+
+                    b.HasKey("DateSeance")
+                        .HasName("pk_seance");
+
+                    b.ToTable("seance", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_seance_indice", "indice IS NULL OR indice > 0");
+
+                            t.HasCheckConstraint("ck_seance_numero", "numero_bulletin > 0");
+
+                            t.HasCheckConstraint("ck_seance_transactions", "nombre_transactions IS NULL OR nombre_transactions >= 0");
+
+                            t.HasCheckConstraint("ck_seance_valeurs", "(valeur_actions IS NULL OR valeur_actions >= 0) AND (valeur_obligations IS NULL OR valeur_obligations >= 0)");
+
+                            t.HasCheckConstraint("ck_seance_variation", "variation_indice IS NULL OR variation_indice > -100");
+                        });
+                });
+
             modelBuilder.Entity("CemacBourseCalc.Domain.Referentiel.Emetteur", b =>
                 {
                     b.Property<Guid>("Id")

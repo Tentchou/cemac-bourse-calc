@@ -9,11 +9,13 @@
 //     titresService.js         liste, fiche et historique des cours des titres
 //     suiviPresence.js         compteur « en ligne » (signal toutes les 60 s, onglet visible) ; presenceService.js le branche
 //     calculsService.js        coupon couru, rendements, échéancier, dividende
+//     marcheService.js         résumé d'une séance (« Le marché aujourd'hui »)
 //     useRequete.js            état d'une requête dans un écran (chargement, erreur, recharger, annulation)
 
 export { calculsService } from './calculsService'
 export { ErreurApi, TYPES_ERREUR } from './http/ErreurApi'
 export { definirLangue } from './http/intercepteurs'
+export { marcheService } from './marcheService'
 export { suiviChargement, suiviLenteur } from './http/suiviChargement'
 export { suiviPresence } from './presenceService'
 export { titresService } from './titresService'

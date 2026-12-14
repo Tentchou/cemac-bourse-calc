@@ -1,4 +1,4 @@
-import { ChartSpline, Minus, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChartSpline } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { titresService, useRequete } from '../../../services'
 import { usePreferences } from '../../../contexte/Preferences'
@@ -11,6 +11,7 @@ import { paginer, TAILLES_PAGE } from '../../ui/pagination/paginer'
 import { Forme, SqueletteStatistiques, SqueletteTableau } from '../../ui/Squelettes'
 import Statistique from '../../ui/Statistique'
 import Tableau from '../../ui/Tableau'
+import Variation from '../../ui/Variation'
 import GraphiqueCours from './GraphiqueCours'
 import { filtrerPeriode, lignesTableau, lirePeriode, PERIODES, resumer } from './historique'
 
@@ -22,22 +23,6 @@ function periodeMemorisee() {
   } catch {
     return lirePeriode(null)
   }
-}
-
-/** Une variation en %, avec son sens écrit (flèche et signe), pas seulement sa couleur. */
-function Variation({ valeur }) {
-  const { pourcent } = usePreferences()
-  if (valeur === null || valeur === undefined) return <span className="text-texte-2">—</span>
-  const arrondi = Math.round(valeur * 100) / 100
-  const [Icone, ton, signe] =
-    arrondi > 0 ? [TrendingUp, 'text-whatsapp', '+'] : arrondi < 0 ? [TrendingDown, 'text-erreur', '−'] : [Minus, 'text-texte-2', '']
-  return (
-    <span className={`chiffres inline-flex items-center gap-1.5 font-semibold ${ton}`}>
-      <Icone aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
-      {signe}
-      {pourcent(Math.abs(arrondi), 2)}
-    </span>
-  )
 }
 
 /**

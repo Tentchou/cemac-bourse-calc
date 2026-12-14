@@ -154,8 +154,11 @@ public class NouvelleActionBulletinTests
         public void AjouterDividende(Dividende dividende) => throw new NotSupportedException();
     }
 
-    private static (ISender Envoi, FausseBase Base, FauxTitres Titres, FauxEmetteurs Emetteurs) Monter()
+    private static (ISender Envoi, FausseBase Base, FauxTitres Titres, FauxEmetteurs Emetteurs) Monter() => Monter(out _);
+
+    private static (ISender Envoi, FausseBase Base, FauxTitres Titres, FauxEmetteurs Emetteurs) Monter(out FaussesSeances seances)
     {
+        FaussesSeances lues = null!;
         FauxTitres titres = null!;
         FauxEmetteurs emetteurs = null!;
         var (services, base_) = Montage.Creer(Admin, (s, b) =>
@@ -164,7 +167,10 @@ public class NouvelleActionBulletinTests
             titres = new FauxTitres(b, emetteurs);
             s.AddSingleton<IEmetteursEcriture>(emetteurs);
             s.AddSingleton<ITitresEcriture>(titres);
+            lues = new FaussesSeances(b);
+            s.AddSingleton<ISeancesEcriture>(lues);
         });
+        seances = lues;
         return (services.GetRequiredService<ISender>(), base_, titres, emetteurs);
     }
 
@@ -191,17 +197,41 @@ public class NouvelleActionBulletinTests
     }
 
     [Fact]
-    public async Task Un_cours_refuse_annule_aussi_la_creation_de_l_action()
+    public void La_synthese_du_bulletin_est_lue_en_tete_du_PDF()
     {
-        var (envoi, base_, titres, emetteurs) = Monter();
+        // Bulletin n° 2658 : BVMAC-AS 1 115,35 (0,00 %) ; actions 1 018 000 FCFA, obligations 0, 5 transactions.
+        Assert.Equal(new SyntheseLue(1115.35m, 0m, 5, 1_018_000m, 0m), AnalyseurBulletin.Analyser(Pages.Value).Valeur!.Synthese);
+    }
+
+    [Fact]
+    public async Task La_seance_garde_le_numero_et_la_synthese_du_bulletin()
+    {
+        var (envoi, _, _, _) = Monter(out var seances);
+        var bulletin = AnalyseurBulletin.Analyser(Pages.Value).Valeur!;
+        var synthese = new SyntheseSeanceDto(1115.35m, 0m, 5, 1_018_000m, 0m);
 
         var resultat = await envoi.Send(new EnregistrerSeanceCommand(Seance, [NouvelleRenaprov],
-            [new CoursSeanceDto(null, Renaprov, 21_500m, 27, null), new CoursSeanceDto(Guid.NewGuid(), "CM0000010009", 53_000m, 0, null)]));
+            [new CoursSeanceDto(null, Renaprov, 21_500m, 27, null)], bulletin.Numero, synthese));
+
+        Assert.True(resultat.Reussi, resultat.Message);
+        var seance = Assert.Single(seances.Seances);
+        Assert.Equal((Seance, 2658, 1115.35m, 0m, 5, 1_018_000m, 0m),
+            (seance.DateSeance, seance.NumeroBulletin, seance.Indice, seance.VariationIndice, seance.NombreTransactions, seance.ValeurActions, seance.ValeurObligations));
+    }
+
+    [Fact]
+    public async Task Un_cours_refuse_annule_aussi_la_creation_de_l_action()
+    {
+        var (envoi, base_, titres, emetteurs) = Monter(out var seances);
+
+        var resultat = await envoi.Send(new EnregistrerSeanceCommand(Seance, [NouvelleRenaprov],
+            [new CoursSeanceDto(null, Renaprov, 21_500m, 27, null), new CoursSeanceDto(Guid.NewGuid(), "CM0000010009", 53_000m, 0, null)], 2658, new SyntheseSeanceDto(1115.35m, 0m, 5, 1_018_000m, 0m)));
 
         Assert.False(resultat.Valeur?.Complet ?? false);
         Assert.True(base_.TransactionAnnulee);
         Assert.Empty(titres.Titres);
         Assert.Empty(emetteurs.Emetteurs);
         Assert.Empty(titres.Cours);
+        Assert.Empty(seances.Seances);
     }
 }
