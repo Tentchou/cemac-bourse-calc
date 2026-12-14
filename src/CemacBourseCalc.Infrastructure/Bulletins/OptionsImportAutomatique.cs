@@ -26,6 +26,12 @@ public sealed class OptionsImportAutomatique
     /// <summary>Séances traitées au plus par passage (rattrapage après une absence).</summary>
     public int MaximumParPassage { get; set; } = 5;
 
+    /// <summary>
+    /// Une séance publiée mais absente de la base (lien faux sur le site, panne) est rattrapée pendant ce nombre
+    /// de jours. Au-delà, elle n'est plus cherchée : l'administrateur dépose le PDF lui-même.
+    /// </summary>
+    public int JoursRattrapage { get; set; } = 31;
+
     /// <summary>Délai d'attente d'une réponse du site de la BVMAC.</summary>
     public int DelaiSecondes { get; set; } = 60;
 

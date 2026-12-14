@@ -24,9 +24,13 @@ public interface IEtatImportAutomatique
     void Terminer();
 }
 
-/// <summary>Les réglages d'un passage : la date du jour à Douala et le nombre de séances au plus.</summary>
+/// <summary>
+/// Les réglages d'un passage : la date du jour à Douala, le nombre de séances au plus, et jusqu'à combien de
+/// jours en arrière une séance publiée mais absente de la base est encore rattrapée.
+/// </summary>
 public interface IReglagesImportAutomatique
 {
     DateOnly Aujourdhui();
     int MaximumParPassage { get; }
+    int JoursRattrapage { get; }
 }

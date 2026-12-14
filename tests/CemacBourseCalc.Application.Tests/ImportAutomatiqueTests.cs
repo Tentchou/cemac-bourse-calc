@@ -102,6 +102,64 @@ public class ImportAutomatiqueTests
         Assert.Same(rapport, etat.Dernier);
     }
 
+    /// <summary>
+    /// Le cas réel de décembre 2026 : sur le site, « séance du 04 décembre » pointait vers le PDF du 08/12.
+    /// Le 08/12 est entré en base, puis le 04/12 et le 07/12 ont été sautés. Ils sont maintenant rattrapés :
+    /// le lien faux est signalé sans téléchargement, et le passage continue jusqu'au 07/12.
+    /// </summary>
+    [Fact]
+    public async Task Une_seance_manquee_est_rattrapee_et_un_lien_faux_ne_bloque_pas_la_suite()
+    {
+        static BulletinPublie Publie(int jour, int pdf) => new(new DateOnly(2026, 12, jour), new Uri($"https://{Hote}/BOC-202612{pdf:00}.pdf"));
+        var liste = new[] { Publie(1, 1), Publie(2, 2), Publie(3, 3), Publie(4, 8), Publie(7, 7), Publie(8, 8), Publie(9, 9), Publie(10, 10), Publie(11, 11) };
+        var enBase = new[] { 1, 2, 3, 8, 9, 10, 11 }.Select(j => new DateOnly(2026, 12, j)).ToArray();
+        var source = new FausseSource(liste);
+        var envoi = new FauxEnvoi(new() { [7] = Analyse(new DateOnly(2026, 12, 7)) });
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(enBase), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 14)), envoi, TimeProvider.System);
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal([new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 7)], rapport.Seances.Select(s => s.DateSeance));
+        Assert.Equal(SeanceImportAutomatiqueDto.AVerifier, rapport.Seances[0].Statut);
+        Assert.Contains("Lien faux", rapport.Seances[0].Detail);
+        Assert.Contains("08/12/2026", rapport.Seances[0].Detail);
+        Assert.Equal(SeanceImportAutomatiqueDto.Importee, rapport.Seances[1].Statut);
+        Assert.Equal(1, envoi.Imports);
+        Assert.Equal([7], source.Telecharges); // le PDF du 08/12, déjà en base, n'est pas retéléchargé
+        Assert.Equal(new DateOnly(2026, 12, 11), rapport.DerniereSeanceEnBase);
+    }
+
+    [Fact]
+    public async Task Un_PDF_qui_porte_une_autre_seance_est_signale_et_le_passage_continue()
+    {
+        var liste = new[] { new BulletinPublie(new DateOnly(2026, 12, 4), new Uri($"https://{Hote}/a.pdf")), new BulletinPublie(new DateOnly(2026, 12, 7), new Uri($"https://{Hote}/b.pdf")) };
+        // Le PDF annoncé pour le 04/12 porte la séance du 05/12 ; celui du 07/12 est bon.
+        var source = new FausseSource(liste) { Contenus = { [liste[0].Adresse] = 5 } };
+        var envoi = new FauxEnvoi(new() { [5] = Analyse(new DateOnly(2026, 12, 5)), [7] = Analyse(new DateOnly(2026, 12, 7)) });
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 8)), envoi, TimeProvider.System);
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal([SeanceImportAutomatiqueDto.AVerifier, SeanceImportAutomatiqueDto.Importee], rapport.Seances.Select(s => s.Statut));
+        Assert.Contains("05/12/2026", rapport.Seances[0].Detail);
+        Assert.Equal(1, envoi.Imports); // le PDF du 05/12 n'est pas importé sous une autre date
+    }
+
+    [Fact]
+    public async Task Une_seance_manquee_depuis_plus_de_JoursRattrapage_n_est_plus_cherchee()
+    {
+        var liste = new[] { new DateOnly(2026, 10, 30), new DateOnly(2026, 12, 7) }
+            .Select(d => new BulletinPublie(d, new Uri($"https://{Hote}/BOC-{d:yyyyMMdd}.pdf"))).ToList();
+        var source = new FausseSource(liste);
+        var envoi = new FauxEnvoi(new() { [7] = Analyse(new DateOnly(2026, 12, 7)) });
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 4)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 8)), envoi, TimeProvider.System);
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal(new DateOnly(2026, 12, 7), Assert.Single(rapport.Seances).DateSeance);
+        Assert.Equal([7], source.Telecharges);
+    }
+
     [Fact]
     public async Task Un_import_refuse_ligne_par_ligne_laisse_la_seance_a_verifier()
     {
@@ -119,7 +177,7 @@ public class ImportAutomatiqueTests
     {
         var etat = new FauxEtat { EnCours = true };
         var envoi = new FauxEnvoi([]);
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(null), etat, new FauxReglages(Seance), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(), etat, new FauxReglages(Seance), envoi, TimeProvider.System);
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
@@ -131,25 +189,34 @@ public class ImportAutomatiqueTests
     [Fact]
     public async Task Site_injoignable_rien_n_est_importe_et_le_rapport_le_dit()
     {
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(null), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 7)), new FauxEnvoi([]), TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 7)), new FauxEnvoi([]), TimeProvider.System);
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
         Assert.Empty(rapport.Seances);
         Assert.NotNull(rapport.Erreur);
     }
 
+    /// <summary>Le PDF « téléchargé » contient un jour : celui de la séance, ou celui fixé pour son adresse.</summary>
     private sealed class FausseSource(IReadOnlyList<BulletinPublie>? liste) : ISourceBulletins
     {
+        public Dictionary<Uri, int> Contenus { get; } = [];
+        public List<int> Telecharges { get; } = [];
+
         public Task<Result<IReadOnlyList<BulletinPublie>>> ListerAsync(CancellationToken ct) =>
             Task.FromResult(liste is null ? Result<IReadOnlyList<BulletinPublie>>.Echec("Le site de la BVMAC ne répond pas.") : Result<IReadOnlyList<BulletinPublie>>.Succes(liste));
 
-        public Task<Result<byte[]>> TelechargerAsync(BulletinPublie bulletin, CancellationToken ct) =>
-            Task.FromResult(Result<byte[]>.Succes([(byte)bulletin.DateSeance.Day]));
+        public Task<Result<byte[]>> TelechargerAsync(BulletinPublie bulletin, CancellationToken ct)
+        {
+            var jour = Contenus.TryGetValue(bulletin.Adresse, out var j) ? j : bulletin.DateSeance.Day;
+            Telecharges.Add(bulletin.DateSeance.Day);
+            return Task.FromResult(Result<byte[]>.Succes([(byte)jour]));
+        }
     }
 
-    private sealed class FauxMarche(DateOnly? derniere) : IMarcheAdminLecture
+    /// <summary>Les séances en base, de la plus récente à la plus ancienne, comme la vraie lecture.</summary>
+    private sealed class FauxMarche(params DateOnly[] seances) : IMarcheAdminLecture
     {
         public Task<IReadOnlyList<DateOnly>> SeancesAsync(int nombre, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyList<DateOnly>>(derniere is { } d ? [d] : []);
+            Task.FromResult<IReadOnlyList<DateOnly>>(seances.OrderDescending().Take(nombre).ToList());
         public Task<PageDto<CoursAdminLigne>> CoursAsync(ListerCoursAdminQuery q, CancellationToken ct) => throw new NotSupportedException();
         public Task<PageDto<DividendeAdminDto>> DividendesAsync(ListerDividendesAdminQuery q, CancellationToken ct) => throw new NotSupportedException();
     }
@@ -167,6 +234,7 @@ public class ImportAutomatiqueTests
     {
         public DateOnly Aujourdhui() => aujourdhui;
         public int MaximumParPassage => 5;
+        public int JoursRattrapage => 31;
     }
 
     /// <summary>Le PDF « téléchargé » contient le jour de la séance : l'analyse correspondante est rendue.</summary>

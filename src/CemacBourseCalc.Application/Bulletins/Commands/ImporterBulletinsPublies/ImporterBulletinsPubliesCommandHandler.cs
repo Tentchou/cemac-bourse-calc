@@ -13,7 +13,9 @@ namespace CemacBourseCalc.Application.Bulletins.Commands.ImporterBulletinsPublie
 /// Pour chaque séance nouvelle : téléchargement, même analyse que le dépôt manuel du PDF, puis, si la règle
 /// de <see cref="ControleBulletinAutomatique"/> est respectée, même import que le bouton « Valider »
 /// (<see cref="AjouterCoursEnMasseCommand"/>, tout ou rien). À la première séance à vérifier ou en erreur,
-/// le passage s'arrête : les séances restent importées dans l'ordre. Une action nouvellement cotée est créée
+/// le passage s'arrête : les séances restent importées dans l'ordre. Seule exception, un lien faux du site
+/// (le PDF annoncé porte une autre séance, ou c'est le PDF d'une séance déjà en base) : la séance est signalée
+/// et le passage continue, sinon un seul lien faux bloquerait toutes les séances suivantes. Une action nouvellement cotée est créée
 /// avec la séance (<see cref="EnregistrerSeanceCommand"/>), comme quand l'administrateur valide l'aperçu.
 /// </summary>
 public sealed class ImporterBulletinsPubliesCommandHandler(
@@ -43,47 +45,71 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
     private async Task<RapportImportAutomatiqueDto> PasserAsync(CancellationToken cancellationToken)
     {
         var aujourdhui = reglages.Aujourdhui();
-        var derniere = (await marche.SeancesAsync(1, cancellationToken)).Cast<DateOnly?>().FirstOrDefault();
+        var debut = aujourdhui.AddDays(-reglages.JoursRattrapage);
+        // Il y a au plus une séance par jour : JoursRattrapage + 1 dates couvrent toute la période.
+        var enBase = (await marche.SeancesAsync(reglages.JoursRattrapage + 1, cancellationToken)).ToHashSet();
+        DateOnly? derniere = enBase.Count == 0 ? null : enBase.Max();
         var liste = await source.ListerAsync(cancellationToken);
         if (!liste.Reussi) return Noter(derniere, [], liste.Message);
 
-        var aTraiter = liste.Valeur!
-            .Where(b => (derniere is null || b.DateSeance > derniere) && b.DateSeance <= aujourdhui)
+        var publies = liste.Valeur!.Where(b => b.DateSeance <= aujourdhui).ToList();
+        // Les PDF des séances déjà en base : un autre intitulé qui pointe vers l'un d'eux est un lien faux du site.
+        var pdfEnBase = new Dictionary<Uri, DateOnly>();
+        foreach (var b in publies.Where(b => enBase.Contains(b.DateSeance))) pdfEnBase.TryAdd(b.Adresse, b.DateSeance);
+        var aTraiter = publies
+            .Where(b => b.DateSeance > debut && !enBase.Contains(b.DateSeance))
+            .DistinctBy(b => b.DateSeance)
+            .OrderBy(b => b.DateSeance)
             .Take(Math.Max(1, reglages.MaximumParPassage))
             .ToList();
 
         var seances = new List<SeanceImportAutomatiqueDto>();
         foreach (var publie in aTraiter)
         {
-            var issue = await TraiterAsync(publie, cancellationToken);
+            if (pdfEnBase.TryGetValue(publie.Adresse, out var autre))
+            {
+                seances.Add(LienFaux(publie, autre));
+                continue;
+            }
+            var (issue, continuer) = await TraiterAsync(publie, cancellationToken);
             seances.Add(issue);
-            if (issue.Statut != SeanceImportAutomatiqueDto.Importee) break;
+            if (issue.Statut == SeanceImportAutomatiqueDto.Importee) pdfEnBase.TryAdd(publie.Adresse, publie.DateSeance);
+            else if (!continuer) break;
         }
         return Noter(derniere, seances, null);
     }
 
-    private async Task<SeanceImportAutomatiqueDto> TraiterAsync(BulletinPublie publie, CancellationToken ct)
+    private static SeanceImportAutomatiqueDto LienFaux(BulletinPublie publie, DateOnly seanceDuPdf) =>
+        new(publie.DateSeance, SeanceImportAutomatiqueDto.AVerifier,
+            $"Lien faux sur le site de la BVMAC : le PDF annoncé pour le {publie.DateSeance:dd/MM/yyyy} est celui du {seanceDuPdf:dd/MM/yyyy}. Déposez le bon PDF à la main.",
+            publie.Adresse.ToString());
+
+    /// <summary>L'issue de la séance, et vrai si le passage peut continuer malgré un échec (lien faux du site).</summary>
+    private async Task<(SeanceImportAutomatiqueDto Issue, bool Continuer)> TraiterAsync(BulletinPublie publie, CancellationToken ct)
     {
         SeanceImportAutomatiqueDto Issue(string statut, string detail) => new(publie.DateSeance, statut, detail, publie.Adresse.ToString());
 
         var pdf = await source.TelechargerAsync(publie, ct);
-        if (!pdf.Reussi) return Issue(SeanceImportAutomatiqueDto.Erreur, pdf.Message!);
+        if (!pdf.Reussi) return (Issue(SeanceImportAutomatiqueDto.Erreur, pdf.Message!), false);
 
         var analyse = await mediator.Send(new AnalyserBulletinQuery(pdf.Valeur!), ct);
-        if (!analyse.Reussi) return Issue(SeanceImportAutomatiqueDto.Erreur, analyse.Message!);
+        if (!analyse.Reussi) return (Issue(SeanceImportAutomatiqueDto.Erreur, analyse.Message!), false);
+
+        if (analyse.Valeur!.DateSeance != publie.DateSeance)
+            return (LienFaux(publie, analyse.Valeur.DateSeance), true);
 
         if (ControleBulletinAutomatique.Raison(analyse.Valeur!, publie.DateSeance) is { } raison)
-            return Issue(SeanceImportAutomatiqueDto.AVerifier, raison);
+            return (Issue(SeanceImportAutomatiqueDto.AVerifier, raison), false);
 
         var commande = SeanceAEnregistrer.Depuis(analyse.Valeur!);
         var import = await mediator.Send(commande, ct);
         // Tout ou rien : une ligne refusée annule l'import entier (le message dit combien).
         if (import is not { Reussi: true, Valeur.Complet: true })
-            return Issue(SeanceImportAutomatiqueDto.AVerifier, import.Message ?? "L'import a été refusé.");
+            return (Issue(SeanceImportAutomatiqueDto.AVerifier, import.Message ?? "L'import a été refusé."), false);
         var creees = commande.NouvellesActions.Count == 0
             ? ""
             : $" ; nouvelle(s) action(s) créée(s) : {string.Join(", ", commande.NouvellesActions.Select(n => n.Nom))}";
-        return Issue(SeanceImportAutomatiqueDto.Importee, $"{commande.Cours.Count} cours importés (bulletin n° {analyse.Valeur!.Numero}){creees}.");
+        return (Issue(SeanceImportAutomatiqueDto.Importee, $"{commande.Cours.Count} cours importés (bulletin n° {analyse.Valeur!.Numero}){creees}."), false);
     }
 
     private RapportImportAutomatiqueDto Noter(DateOnly? derniere, IReadOnlyList<SeanceImportAutomatiqueDto> seances, string? erreur)
