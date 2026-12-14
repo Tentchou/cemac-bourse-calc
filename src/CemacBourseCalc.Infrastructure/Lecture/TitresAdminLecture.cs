@@ -104,10 +104,10 @@ public sealed class TitresAdminLecture(NpgsqlDataSource source) : ITitresAdminLe
         var parametres = new DynamicParameters(new { Motif = Pagination.Motif(q.Recherche), q.Pays, q.Remboursement });
         return LireAsync<LigneObligation, ObligationAdminLigne>(source, $"SELECT COUNT(*) {TablesObligations} {FiltreObligations}", SqlObligations,
             q, parametres, l => new ObligationAdminLigne(
-                new ObligationAdminDto(l.Id, l.Isin, l.Nom, l.Emetteur, l.Pays, l.Nominal, l.TauxFacial, l.Periodicite,
+                new ObligationAdminDto(l.Id, l.Isin, l.Nom, l.Emetteur, l.Pays, l.Nominal!.Value, l.TauxFacial, l.Periodicite,
                     l.ModeRemboursement, l.DiffereEcheances, DateOnly.FromDateTime(l.DateJouissance),
                     DateOnly.FromDateTime(l.DateEcheance), l.CodeConvention, l.RegimeFiscal, l.Statut),
-                new CaracteristiquesObligation(l.Nom, l.Nominal, l.TauxFacial, Enum.Parse<Periodicite>(l.Periodicite),
+                new CaracteristiquesObligation(l.Nom, l.Nominal!.Value, l.TauxFacial, Enum.Parse<Periodicite>(l.Periodicite),
                     DateOnly.FromDateTime(l.DateJouissance), Date(l.DatePremierCoupon), DateOnly.FromDateTime(l.DateEcheance),
                     Enum.Parse<ModeRemboursement>(l.ModeRemboursement), l.DiffereEcheances, l.CodeConvention),
                 Date(l.DateSeance), l.CouponPublie),
@@ -142,7 +142,7 @@ public sealed class TitresAdminLecture(NpgsqlDataSource source) : ITitresAdminLe
         public string Isin { get; init; } = null!;
         public string Nom { get; init; } = null!;
         public Guid EmetteurId { get; init; }
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public DateTime? DateAdmission { get; init; }
         public string Statut { get; init; } = null!;
         public decimal? TauxFacial { get; init; }
@@ -168,7 +168,7 @@ public sealed class TitresAdminLecture(NpgsqlDataSource source) : ITitresAdminLe
         public string Emetteur { get; init; } = null!;
         public string Pays { get; init; } = null!;
         public string Statut { get; init; } = null!;
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public decimal TauxFacial { get; init; }
         public string Periodicite { get; init; } = null!;
         public string ModeRemboursement { get; init; } = null!;
@@ -190,7 +190,7 @@ public sealed class TitresAdminLecture(NpgsqlDataSource source) : ITitresAdminLe
         public string Emetteur { get; init; } = null!;
         public string Pays { get; init; } = null!;
         public string Statut { get; init; } = null!;
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public long NombreTitres { get; init; }
         public DateTime? DateAdmission { get; init; }
         public decimal? DernierCours { get; init; }

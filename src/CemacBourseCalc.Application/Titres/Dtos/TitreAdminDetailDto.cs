@@ -12,7 +12,7 @@ public sealed record TitreAdminDetailDto(
     string Isin,
     string Nom,
     Guid EmetteurId,
-    decimal Nominal,
+    decimal? Nominal,
     DateOnly? DateAdmission,
     string Statut,
     decimal? TauxFacial,

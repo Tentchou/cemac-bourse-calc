@@ -28,7 +28,7 @@ public sealed class Obligation : Titre
         ?? throw new DomainException($"La convention « {CodeConvention} » du titre {Nom} n'est pas connue.");
 
     public Calculs.CaracteristiquesObligation Caracteristiques() => new(
-        Nom, Nominal, TauxFacial, Periodicite, DateJouissance, DatePremierCoupon, DateEcheance,
+        Nom, Nominal!.Value, TauxFacial, Periodicite, DateJouissance, DatePremierCoupon, DateEcheance,
         ModeRemboursement, DiffereEcheances, CodeConvention);
 
     private Obligation() { } // EF Core

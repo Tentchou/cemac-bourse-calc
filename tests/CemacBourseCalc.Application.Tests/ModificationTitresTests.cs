@@ -84,7 +84,7 @@ public class ModificationTitresTests
         var o = Obligation();
         var (envoi, base_, _) = Monter(Admin, o);
 
-        var resultat = await envoi.Send(new ModifierObligationCommand(o.Id, o.Nom, o.EmetteurId, o.Nominal, o.DateAdmission, o.Statut,
+        var resultat = await envoi.Send(new ModifierObligationCommand(o.Id, o.Nom, o.EmetteurId, o.Nominal!.Value, o.DateAdmission, o.Statut,
             o.TauxFacial, o.Periodicite, o.DateJouissance, o.DatePremierCoupon, o.DateEcheance, o.ModeRemboursement,
             o.DiffereEcheances, o.CodeConvention, o.RegimeFiscal));
 

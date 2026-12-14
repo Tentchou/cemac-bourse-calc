@@ -133,7 +133,7 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
         public string Emetteur { get; init; } = null!;
         public string Pays { get; init; } = null!;
         public string TypeTitre { get; init; } = null!;
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public string Statut { get; init; } = null!;
         public decimal? TauxFacial { get; init; }
         public DateTime? DateEcheance { get; init; }

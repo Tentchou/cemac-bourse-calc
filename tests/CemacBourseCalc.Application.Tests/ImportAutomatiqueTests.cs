@@ -6,7 +6,7 @@ using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
 using CemacBourseCalc.Application.Common;
 using CemacBourseCalc.Application.Common.Masse;
 using CemacBourseCalc.Application.Common.Pagination;
-using CemacBourseCalc.Application.Titres.Commands.AjouterCoursEnMasse;
+using CemacBourseCalc.Application.Bulletins.Commands.EnregistrerSeance;
 using CemacBourseCalc.Application.Titres.Dtos;
 using CemacBourseCalc.Application.Titres.Interfaces;
 using CemacBourseCalc.Application.Titres.Queries.ListerCoursAdmin;
@@ -180,7 +180,7 @@ public class ImportAutomatiqueTests
             object reponse = request switch
             {
                 AnalyserBulletinQuery q => Result<BulletinAnalyseDto>.Succes(analyses[q.Contenu[0]]),
-                AjouterCoursEnMasseCommand => Importer(),
+                EnregistrerSeanceCommand => Importer(),
                 _ => throw new NotSupportedException(request.GetType().Name),
             };
             return Task.FromResult((TResponse)reponse);

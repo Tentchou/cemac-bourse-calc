@@ -13,13 +13,14 @@ public abstract class Titre
     public string Nom { get; private set; } = null!;
     public Guid EmetteurId { get; private set; }
     public TypeTitre TypeTitre { get; private set; }
-    public decimal Nominal { get; private set; }
+    /// <summary>Valeur nominale en FCFA. Toujours connue pour une obligation ; null pour une action dont elle n'est pas publiée.</summary>
+    public decimal? Nominal { get; private set; }
     public DateOnly? DateAdmission { get; private set; }
     public StatutTitre Statut { get; private set; }
 
     protected Titre() { } // EF Core
 
-    protected Titre(Isin isin, string nom, Guid emetteurId, TypeTitre typeTitre, decimal nominal, DateOnly? dateAdmission)
+    protected Titre(Isin isin, string nom, Guid emetteurId, TypeTitre typeTitre, decimal? nominal, DateOnly? dateAdmission)
     {
         VerifierCommun(nom, emetteurId, nominal, StatutTitre.Actif);
 
@@ -33,16 +34,16 @@ public abstract class Titre
     /// Les règles communes, vérifiées AVANT tout changement : une modification refusée ne laisse
     /// jamais un titre à moitié modifié.
     /// </summary>
-    protected static void VerifierCommun(string nom, Guid emetteurId, decimal nominal, StatutTitre statut)
+    protected static void VerifierCommun(string nom, Guid emetteurId, decimal? nominal, StatutTitre statut)
     {
         if (string.IsNullOrWhiteSpace(nom)) throw new DomainException("Le nom du titre est obligatoire.");
         if (emetteurId == Guid.Empty) throw new DomainException("Choisissez l'émetteur du titre.");
-        if (nominal <= 0m) throw new DomainException("La valeur nominale doit être supérieure à 0 FCFA.");
+        if (nominal is <= 0m) throw new DomainException("La valeur nominale doit être supérieure à 0 FCFA.");
         if (!Enum.IsDefined(statut)) throw new DomainException("Le statut du titre n'est pas reconnu.");
     }
 
     /// <summary>Applique les champs communs, déjà vérifiés par <see cref="VerifierCommun"/>.</summary>
-    protected void AppliquerCommun(string nom, Guid emetteurId, decimal nominal, DateOnly? dateAdmission, StatutTitre statut)
+    protected void AppliquerCommun(string nom, Guid emetteurId, decimal? nominal, DateOnly? dateAdmission, StatutTitre statut)
     {
         Nom = nom.Trim();
         EmetteurId = emetteurId;

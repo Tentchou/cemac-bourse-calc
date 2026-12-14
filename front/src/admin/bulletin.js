@@ -35,18 +35,25 @@ export function filtrerBulletin(lignes, filtre) {
   }
 }
 
+/** Les actions nouvellement cotées que l'enregistrement va créer (décrites par le bulletin seul). */
+export const nouvellesActions = (analyse) => (analyse?.lignes ?? []).filter((l) => !l.titreId && l.nouvelleAction).map((l) => l.nouvelleAction)
+
 /**
- * Les commandes de l'import en masse des cours (la même route que le fichier CSV), seulement si le bulletin
- * est importable : sinon null. Le cours de référence n'est pas lu dans le bulletin.
+ * La commande d'enregistrement de la séance, seulement si le bulletin est importable : sinon null.
+ * Les nouvelles actions d'abord, puis tous les cours (titreId null : action créée par la même commande,
+ * retrouvée par son ISIN). Le cours de référence n'est pas lu dans le bulletin.
  */
-export function commandesCours(analyse) {
+export function commandeSeance(analyse) {
   if (!analyse?.importable) return null
-  return analyse.lignes.map((l) => ({
-    titreId: l.titreId,
+  return {
     dateSeance: analyse.dateSeance,
-    coursReference: null,
-    coursCloture: l.coursCloture,
-    volume: l.volume,
-    couponCouruPublie: l.couponCouruPublie,
-  }))
+    nouvellesActions: nouvellesActions(analyse),
+    cours: analyse.lignes.map((l) => ({
+      titreId: l.titreId,
+      isin: l.isin,
+      coursCloture: l.coursCloture,
+      volume: l.volume,
+      couponCouruPublie: l.couponCouruPublie,
+    })),
+  }
 }

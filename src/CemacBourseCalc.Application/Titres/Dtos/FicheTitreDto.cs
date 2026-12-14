@@ -11,7 +11,7 @@ public sealed record FicheTitreDto(
     string Emetteur,
     string Pays,
     string TypeTitre,
-    decimal Nominal,
+    decimal? Nominal,
     string Statut,
     decimal? DernierCours,
     DateOnly? DateDernierCours,

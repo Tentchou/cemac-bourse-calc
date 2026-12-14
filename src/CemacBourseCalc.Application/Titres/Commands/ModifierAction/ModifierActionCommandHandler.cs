@@ -46,5 +46,5 @@ public sealed class ModifierActionCommandHandler(
 
     private static EtatAction Etat(Action a) => new(a.Nom, a.EmetteurId, a.Nominal, a.DateAdmission, a.Statut, a.NombreTitres);
 
-    private sealed record EtatAction(string Nom, Guid EmetteurId, decimal Nominal, DateOnly? DateAdmission, StatutTitre Statut, long NombreTitres);
+    private sealed record EtatAction(string Nom, Guid EmetteurId, decimal? Nominal, DateOnly? DateAdmission, StatutTitre Statut, long NombreTitres);
 }

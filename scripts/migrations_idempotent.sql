@@ -416,3 +416,42 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre DROP CONSTRAINT ck_titre_nominal;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre ALTER COLUMN nominal DROP NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre ADD CONSTRAINT ck_titre_nominal CHECK (nominal IS NULL OR nominal > 0);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre ADD CONSTRAINT ck_titre_nominal_obligation CHECK (type_titre <> 'Obligation' OR nominal IS NOT NULL);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261214103002_NominalActionFacultatif', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

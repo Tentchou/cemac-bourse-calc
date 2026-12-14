@@ -35,10 +35,19 @@ internal sealed class FausseBase : IUniteDeTravail
         return Task.CompletedTask;
     }
 
+    /// <summary>Comme la vraie base : une transaction ouverte dans une autre s'y joint (c'est l'englobante qui décide).</summary>
     public Task<ITransactionEcriture> CommencerTransactionAsync(CancellationToken ct)
     {
+        if (_enTransaction) return Task.FromResult<ITransactionEcriture>(new Jointe());
         _enTransaction = true;
         return Task.FromResult<ITransactionEcriture>(new Transaction(this));
+    }
+
+    private sealed class Jointe : ITransactionEcriture
+    {
+        public Task ValiderAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task AnnulerAsync(CancellationToken ct) => Task.CompletedTask;
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
     private sealed class Transaction(FausseBase base_) : ITransactionEcriture

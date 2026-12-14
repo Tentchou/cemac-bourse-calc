@@ -369,3 +369,89 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261121163418_IndexCoursDateSeance') THEN
+    CREATE INDEX ix_cours_date_seance ON cours (date_seance);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261121163418_IndexCoursDateSeance') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261121163418_IndexCoursDateSeance', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261207112333_ParametresFraisBourse') THEN
+    INSERT INTO parametre (cle, libelle, modifie_le, modifie_par_id, valeur)
+    VALUES ('PART_RETROCESSION_COSUMAF', 'Rétrocession COSUMAF, en % de la commission BVMAC (comprise dedans)', NULL, NULL, '10');
+    INSERT INTO parametre (cle, libelle, modifie_le, modifie_par_id, valeur)
+    VALUES ('TAUX_COMMISSION_BR_VENTE', 'Commission de la banque de règlement à la vente, en % du montant brut (taux non publié)', NULL, NULL, '0');
+    INSERT INTO parametre (cle, libelle, modifie_le, modifie_par_id, valeur)
+    VALUES ('TAUX_COMMISSION_BVMAC', 'Commission de courtage BVMAC, en % du montant brut (grille BVMAC)', NULL, NULL, '0.30');
+    INSERT INTO parametre (cle, libelle, modifie_le, modifie_par_id, valeur)
+    VALUES ('TAUX_COMMISSION_SDB', 'Commission de la société de bourse proposée par défaut, en % du montant brut', NULL, NULL, '0.30');
+    INSERT INTO parametre (cle, libelle, modifie_le, modifie_par_id, valeur)
+    VALUES ('TAUX_COMMISSION_SDB_MAXIMUM', 'Plafond de la commission de la société de bourse (COSUMAF 2024), en % du montant brut', NULL, NULL, '0.50');
+    INSERT INTO parametre (cle, libelle, modifie_le, modifie_par_id, valeur)
+    VALUES ('TAUX_TVA_COMMISSION_SDB', 'TVA sur la commission de la société de bourse proposée par défaut, en %', NULL, NULL, '19.25');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261207112333_ParametresFraisBourse') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261207112333_ParametresFraisBourse', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre DROP CONSTRAINT ck_titre_nominal;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre ALTER COLUMN nominal DROP NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre ADD CONSTRAINT ck_titre_nominal CHECK (nominal IS NULL OR nominal > 0);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    ALTER TABLE titre ADD CONSTRAINT ck_titre_nominal_obligation CHECK (type_titre <> 'Obligation' OR nominal IS NOT NULL);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261214103002_NominalActionFacultatif') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261214103002_NominalActionFacultatif', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

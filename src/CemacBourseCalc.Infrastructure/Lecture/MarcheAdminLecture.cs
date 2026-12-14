@@ -70,7 +70,7 @@ public sealed class MarcheAdminLecture(NpgsqlDataSource source) : IMarcheAdminLe
                 new CoursAdminDto(l.Id, l.TitreId, l.Isin, l.Nom, l.TypeTitre, DateOnly.FromDateTime(l.DateSeance),
                     l.CoursReference, l.CoursCloture, l.Volume, l.CouponCouruPublie),
                 l.TauxFacial is { } taux
-                    ? new CaracteristiquesObligation(l.Nom, l.Nominal, taux, Enum.Parse<Periodicite>(l.Periodicite!),
+                    ? new CaracteristiquesObligation(l.Nom, l.Nominal!.Value, taux, Enum.Parse<Periodicite>(l.Periodicite!),
                         DateOnly.FromDateTime(l.DateJouissance!.Value), Date(l.DatePremierCoupon),
                         DateOnly.FromDateTime(l.DateEcheance!.Value), Enum.Parse<ModeRemboursement>(l.ModeRemboursement!),
                         l.DiffereEcheances!.Value, l.CodeConvention!)
@@ -106,7 +106,7 @@ public sealed class MarcheAdminLecture(NpgsqlDataSource source) : IMarcheAdminLe
         public decimal? CoursCloture { get; init; }
         public long? Volume { get; init; }
         public decimal? CouponCouruPublie { get; init; }
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public decimal? TauxFacial { get; init; }
         public string? Periodicite { get; init; }
         public DateTime? DateJouissance { get; init; }

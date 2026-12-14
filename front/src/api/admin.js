@@ -128,6 +128,21 @@ export async function envoyerEnMasse(route, lignes) {
 }
 
 /**
+ * Enregistre un bulletin validé : les actions nouvellement cotées, puis tous les cours de la séance, tout ou rien.
+ * Même bilan que l'envoi en masse (une réponse 422 est un bilan : les numéros de ligne suivent commande.cours).
+ */
+export async function enregistrerSeance(commande) {
+  const reponse = await fetch('/api/admin/bulletins/enregistrer', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: EN_TETES,
+    body: JSON.stringify(commande),
+  })
+  if (reponse.ok || reponse.status === 422) return reponse.json()
+  throw new ErreurApi(await messageErreur(reponse), reponse.status)
+}
+
+/**
  * La récupération automatique du bulletin sur le site de la BVMAC.
  * Lecture : le compte rendu du dernier passage, ou null s'il n'y en a pas encore eu (204).
  * Lancer : un passage tout de suite (mêmes règles qu'à l'heure programmée) ; 409 si un passage tourne déjà.

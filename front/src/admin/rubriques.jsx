@@ -97,7 +97,7 @@ export const RUBRIQUES = [
       { cle: 'nom', titre: p.t('admin.col.titre'), rendu: cellTitre },
       { cle: 'emetteur', titre: p.t('admin.col.emetteur'), rendu: (a) => <span className="text-texte-2">{a.emetteur}</span> },
       { cle: 'pays', titre: p.t('admin.col.pays'), rendu: (a) => cellPays(p.t, a.pays) },
-      { cle: 'nominal', titre: p.t('admin.col.nominal'), droite: true, rendu: (a) => p.montant(a.nominal, 0) },
+      { cle: 'nominal', titre: p.t('admin.col.nominal'), droite: true, rendu: (a) => (a.nominal == null ? <span className="text-texte-2">{p.t('admin.nominal.aCompleter')}</span> : p.montant(a.nominal, 0)) },
       { cle: 'nombreTitres', titre: p.t('admin.col.nombreTitres'), droite: true, rendu: (a) => p.nombre(a.nombreTitres, 0) },
       { cle: 'admission', titre: p.t('admin.col.admission'), rendu: (a) => p.date(a.dateAdmission) },
       { cle: 'dernierCours', titre: p.t('admin.col.dernierCours'), droite: true, rendu: (a) => <span className="font-semibold">{cours(p, a.dernierCours, 'Action')}</span> },

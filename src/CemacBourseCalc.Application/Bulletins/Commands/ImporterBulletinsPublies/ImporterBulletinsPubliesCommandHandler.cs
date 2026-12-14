@@ -2,7 +2,7 @@ using CemacBourseCalc.Application.Bulletins.Common;
 using CemacBourseCalc.Application.Bulletins.Dtos;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
-using CemacBourseCalc.Application.Titres.Commands.AjouterCours;
+using CemacBourseCalc.Application.Bulletins.Commands.EnregistrerSeance;
 using CemacBourseCalc.Application.Titres.Commands.AjouterCoursEnMasse;
 using CemacBourseCalc.Application.Titres.Interfaces;
 using MediatR;
@@ -13,7 +13,8 @@ namespace CemacBourseCalc.Application.Bulletins.Commands.ImporterBulletinsPublie
 /// Pour chaque séance nouvelle : téléchargement, même analyse que le dépôt manuel du PDF, puis, si la règle
 /// de <see cref="ControleBulletinAutomatique"/> est respectée, même import que le bouton « Valider »
 /// (<see cref="AjouterCoursEnMasseCommand"/>, tout ou rien). À la première séance à vérifier ou en erreur,
-/// le passage s'arrête : les séances restent importées dans l'ordre.
+/// le passage s'arrête : les séances restent importées dans l'ordre. Une action nouvellement cotée est créée
+/// avec la séance (<see cref="EnregistrerSeanceCommand"/>), comme quand l'administrateur valide l'aperçu.
 /// </summary>
 public sealed class ImporterBulletinsPubliesCommandHandler(
     ISourceBulletins source,
@@ -74,14 +75,15 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
         if (ControleBulletinAutomatique.Raison(analyse.Valeur!, publie.DateSeance) is { } raison)
             return Issue(SeanceImportAutomatiqueDto.AVerifier, raison);
 
-        var lignes = analyse.Valeur!.Lignes
-            .Select(l => new AjouterCoursCommand(l.TitreId!.Value, analyse.Valeur.DateSeance, null, l.CoursCloture, l.Volume, l.CouponCouruPublie))
-            .ToList();
-        var import = await mediator.Send(new AjouterCoursEnMasseCommand(lignes), ct);
+        var commande = SeanceAEnregistrer.Depuis(analyse.Valeur!);
+        var import = await mediator.Send(commande, ct);
         // Tout ou rien : une ligne refusée annule l'import entier (le message dit combien).
-        return import is { Reussi: true, Valeur.Complet: true }
-            ? Issue(SeanceImportAutomatiqueDto.Importee, $"{lignes.Count} cours importés (bulletin n° {analyse.Valeur.Numero}).")
-            : Issue(SeanceImportAutomatiqueDto.AVerifier, import.Message ?? "L'import a été refusé.");
+        if (import is not { Reussi: true, Valeur.Complet: true })
+            return Issue(SeanceImportAutomatiqueDto.AVerifier, import.Message ?? "L'import a été refusé.");
+        var creees = commande.NouvellesActions.Count == 0
+            ? ""
+            : $" ; nouvelle(s) action(s) créée(s) : {string.Join(", ", commande.NouvellesActions.Select(n => n.Nom))}";
+        return Issue(SeanceImportAutomatiqueDto.Importee, $"{commande.Cours.Count} cours importés (bulletin n° {analyse.Valeur!.Numero}){creees}.");
     }
 
     private RapportImportAutomatiqueDto Noter(DateOnly? derniere, IReadOnlyList<SeanceImportAutomatiqueDto> seances, string? erreur)

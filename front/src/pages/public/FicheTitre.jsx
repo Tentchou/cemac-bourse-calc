@@ -68,7 +68,7 @@ export default function FicheTitre({ id }) {
         { icone: Receipt, libelle: t('carac.fiscal'), valeur: t(`fiscal.${o.regimeFiscal}`) },
       ]
     : [
-        { icone: Banknote, libelle: t('carac.nominal'), valeur: montant(titre.nominal, 0) },
+        { icone: Banknote, libelle: t('carac.nominal'), valeur: titre.nominal == null ? t('carac.nominalNonPublie') : montant(titre.nominal, 0) },
         { icone: Layers, libelle: t('carac.nbactions'), valeur: a?.nombreTitres ? nombre(a.nombreTitres, 0) : '—' },
         {
           icone: Coins,

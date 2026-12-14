@@ -67,7 +67,7 @@ public sealed class LectureCalculs(NpgsqlDataSource source) : ILectureCalculs
             new CommandDefinition(SqlObligation, new { TitreId = titreId }, cancellationToken: ct));
 
         return ligne is null ? null : new CaracteristiquesObligation(
-            ligne.Nom, ligne.Nominal, ligne.TauxFacial,
+            ligne.Nom, ligne.Nominal!.Value, ligne.TauxFacial,
             Enum.Parse<Periodicite>(ligne.Periodicite),
             DateOnly.FromDateTime(ligne.DateJouissance),
             ligne.DatePremierCoupon is { } p ? DateOnly.FromDateTime(p) : null,
@@ -109,7 +109,7 @@ public sealed class LectureCalculs(NpgsqlDataSource source) : ILectureCalculs
     private sealed class LigneObligation
     {
         public string Nom { get; init; } = null!;
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public decimal TauxFacial { get; init; }
         public string Periodicite { get; init; } = null!;
         public DateTime DateJouissance { get; init; }

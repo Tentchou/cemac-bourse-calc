@@ -11,7 +11,7 @@ public sealed record TitreResumeDto(
     string Emetteur,
     string Pays,
     string TypeTitre,
-    decimal Nominal,
+    decimal? Nominal,
     string Statut,
     decimal? TauxFacial,
     DateOnly? DateEcheance,

@@ -51,7 +51,7 @@ public sealed class ModifierObligationCommandHandler(
 
     /// <summary>Photographie des champs modifiables : pour le journal, et pour voir que rien n'a changé.</summary>
     private static EtatObligation Etat(Obligation o) => new(
-        o.Nom, o.EmetteurId, o.Nominal, o.DateAdmission, o.Statut, o.TauxFacial, o.Periodicite, o.DateJouissance,
+        o.Nom, o.EmetteurId, o.Nominal!.Value, o.DateAdmission, o.Statut, o.TauxFacial, o.Periodicite, o.DateJouissance,
         o.DatePremierCoupon, o.DateEcheance, o.ModeRemboursement, o.DiffereEcheances, o.CodeConvention, o.RegimeFiscal);
 
     private sealed record EtatObligation(

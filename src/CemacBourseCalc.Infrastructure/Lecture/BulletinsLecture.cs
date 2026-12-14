@@ -18,6 +18,8 @@ public sealed class BulletinsLecture(NpgsqlDataSource source) : IBulletinsLectur
         LEFT JOIN obligation o ON o.titre_id = t.id
         """;
 
+    private const string SqlEmetteurs = "SELECT id AS Id, nom AS Nom FROM emetteur";
+
     // Index ix_cours_date_seance.
     private const string SqlCoursSeance = "SELECT COUNT(*)::int FROM cours WHERE date_seance = @Date::date";
 
@@ -27,12 +29,18 @@ public sealed class BulletinsLecture(NpgsqlDataSource source) : IBulletinsLectur
         var lignes = await connexion.QueryAsync<Ligne>(new CommandDefinition(SqlTitres, cancellationToken: ct));
         return lignes.Select(l => new TitreReference(l.Id, l.Isin, l.Nom, l.TypeTitre, l.Statut,
                 l.TauxFacial is { } taux
-                    ? new CaracteristiquesObligation(l.Nom, l.Nominal, taux, Enum.Parse<Periodicite>(l.Periodicite!),
+                    ? new CaracteristiquesObligation(l.Nom, l.Nominal!.Value, taux, Enum.Parse<Periodicite>(l.Periodicite!),
                         DateOnly.FromDateTime(l.DateJouissance!.Value), LecturePaginee.Date(l.DatePremierCoupon),
                         DateOnly.FromDateTime(l.DateEcheance!.Value), Enum.Parse<ModeRemboursement>(l.ModeRemboursement!),
                         l.DiffereEcheances!.Value, l.CodeConvention!)
                     : null))
             .ToList();
+    }
+
+    public async Task<IReadOnlyList<EmetteurReference>> EmetteursAsync(CancellationToken ct)
+    {
+        await using var connexion = await source.OpenConnectionAsync(ct);
+        return (await connexion.QueryAsync<EmetteurReference>(new CommandDefinition(SqlEmetteurs, cancellationToken: ct))).ToList();
     }
 
     public async Task<int> CoursDeLaSeanceAsync(DateOnly dateSeance, CancellationToken ct)
@@ -49,7 +57,7 @@ public sealed class BulletinsLecture(NpgsqlDataSource source) : IBulletinsLectur
         public string Nom { get; init; } = null!;
         public string TypeTitre { get; init; } = null!;
         public string Statut { get; init; } = null!;
-        public decimal Nominal { get; init; }
+        public decimal? Nominal { get; init; }
         public decimal? TauxFacial { get; init; }
         public string? Periodicite { get; init; }
         public DateTime? DateJouissance { get; init; }

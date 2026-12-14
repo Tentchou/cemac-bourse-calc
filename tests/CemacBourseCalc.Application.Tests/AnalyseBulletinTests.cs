@@ -37,9 +37,10 @@ public class AnalyseBulletinTests
             Common.Result<IReadOnlyList<PageBulletin>>.Succes(Pages.Value);
     }
 
-    private sealed class Base(IReadOnlyList<TitreReference> titres, int coursDejaSaisis) : IBulletinsLecture
+    private sealed class Base(IReadOnlyList<TitreReference> titres, int coursDejaSaisis, IReadOnlyList<EmetteurReference>? emetteurs = null) : IBulletinsLecture
     {
         public Task<IReadOnlyList<TitreReference>> TitresAsync(CancellationToken ct) => Task.FromResult(titres);
+        public Task<IReadOnlyList<EmetteurReference>> EmetteursAsync(CancellationToken ct) => Task.FromResult(emetteurs ?? []);
         public Task<int> CoursDeLaSeanceAsync(DateOnly dateSeance, CancellationToken ct) => Task.FromResult(coursDejaSaisis);
     }
 

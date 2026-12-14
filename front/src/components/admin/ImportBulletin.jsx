@@ -1,7 +1,7 @@
-import { CircleAlert, CircleCheck, FileText, TriangleAlert, Upload } from 'lucide-react'
+import { CircleAlert, CircleCheck, CirclePlus, FileText, TriangleAlert, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { analyserBulletin, analyserBulletinPublie, envoyerEnMasse } from '../../api/admin'
-import { commandesCours, FILTRES_BULLETIN, filtrerBulletin, resumerBulletin } from '../../admin/bulletin'
+import { analyserBulletin, analyserBulletinPublie, enregistrerSeance } from '../../api/admin'
+import { commandeSeance, FILTRES_BULLETIN, filtrerBulletin, nouvellesActions, resumerBulletin } from '../../admin/bulletin'
 import { libelleChoix } from '../../admin/rubriques'
 import { usePreferences } from '../../contexte/Preferences'
 import Bouton from '../ui/Bouton'
@@ -88,14 +88,19 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
     }
   }, [seancePubliee])
 
-  const commandes = useMemo(() => commandesCours(analyse), [analyse])
+  const commande = useMemo(() => commandeSeance(analyse), [analyse])
+  const nouvelles = useMemo(() => nouvellesActions(analyse), [analyse])
+  const messageTermine = (n) =>
+    nouvelles.length
+      ? t('admin.bulletin.termine.nouvelles', { n, date: p.date(analyse.dateSeance), noms: nouvelles.map((a) => a.nom).join(', ') })
+      : t('admin.bulletin.termine', { n, date: p.date(analyse.dateSeance) })
 
   async function enregistrer() {
-    if (!commandes) return
+    if (!commande) return
     setEtat('envoi')
     setErreur(null)
     try {
-      const reponse = await envoyerEnMasse('cours', commandes)
+      const reponse = await enregistrerSeance(commande)
       if (reponse.bilan.erreurs.length) {
         // Les numéros de ligne de l'API suivent l'ordre d'envoi : ils désignent les lignes de l'aperçu.
         setRefus(reponse.bilan.erreurs.map((e) => ({ isin: analyse.lignes[e.ligne - 1]?.isin ?? `#${e.ligne}`, messages: e.messages })))
@@ -103,7 +108,7 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
         return
       }
       setEtat('termine')
-      onImporte(t('admin.bulletin.termine', { n: reponse.bilan.enregistrees, date: p.date(analyse.dateSeance) }))
+      onImporte(messageTermine(reponse.bilan.enregistrees))
     } catch (e) {
       if (e.statut === 401) onSessionExpiree()
       setErreur(e.message)
@@ -146,6 +151,10 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
           <Etiquette ton="erreur" point title={l.probleme}>
             {l.probleme}
           </Etiquette>
+        ) : l.nouvelleAction ? (
+          <Etiquette ton="action" point>
+            {t('admin.bulletin.nouvelle')}
+          </Etiquette>
         ) : l.typeTitre === 'Obligation' ? (
           <ControleCoupon controle={l.controle} />
         ) : (
@@ -171,8 +180,8 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
             {etat === 'termine' ? t('admin.fermer') : t('admin.annuler')}
           </Bouton>
           {etat !== 'termine' && (
-            <Bouton taille="petite" variante="action" onClick={enregistrer} disabled={!commandes || etat !== 'pret'} chargement={etat === 'envoi'}>
-              {etat === 'envoi' ? t('admin.enregistrement') : t('admin.bulletin.enregistrer', { n: commandes?.length ?? resume.lus })}
+            <Bouton taille="petite" variante="action" onClick={enregistrer} disabled={!commande || etat !== 'pret'} chargement={etat === 'envoi'}>
+              {etat === 'envoi' ? t('admin.enregistrement') : t('admin.bulletin.enregistrer', { n: commande?.cours.length ?? resume.lus })}
             </Bouton>
           )}
         </>
@@ -237,7 +246,7 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
             </dl>
 
             {etat === 'termine' && (
-              <Alerte ton="action" icone={CircleCheck} titre={t('admin.bulletin.termine', { n: commandes.length, date: p.date(analyse.dateSeance) })} />
+              <Alerte ton="action" icone={CircleCheck} titre={messageTermine(commande.cours.length)} />
             )}
             {analyse.coursDejaEnregistres > 0 && etat !== 'termine' && (
               <Alerte ton="erreur" icone={CircleAlert} titre={t('admin.bulletin.deja', { date: p.date(analyse.dateSeance), n: analyse.coursDejaEnregistres })} />
@@ -254,6 +263,18 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
             {inconnus.length > 0 && (
               <Alerte ton="erreur" icone={CircleAlert} titre={`${t('admin.bulletin.inconnus', { n: inconnus.length })} : ${inconnus.map((l) => `${l.nom} (${l.isin})`).join(', ')}`}>
                 {t('admin.bulletin.inconnus.aide')}
+              </Alerte>
+            )}
+            {nouvelles.length > 0 && etat !== 'termine' && (
+              <Alerte
+                ton="action"
+                icone={CirclePlus}
+                titre={t('admin.bulletin.nouvelles', {
+                  n: nouvelles.length,
+                  liste: nouvelles.map((a) => t('admin.bulletin.nouvelles.ligne', { nom: a.nom, emetteur: a.emetteur, titres: p.nombre(a.nombreTitres, 0) })).join(' ; '),
+                })}
+              >
+                {t('admin.bulletin.nouvelles.aide')}
               </Alerte>
             )}
             {refus.length > 0 && (

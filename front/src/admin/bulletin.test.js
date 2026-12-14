@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { commandesCours, filtrerBulletin, resumerBulletin } from './bulletin.js'
+import { commandeSeance, filtrerBulletin, nouvellesActions, resumerBulletin } from './bulletin.js'
 
 const identique = { identique: true, ecart: 0 }
 const ecart = { identique: false, ecart: 0.01 }
@@ -23,15 +23,15 @@ test('filtres du tableau', () => {
   assert.deepEqual(filtrerBulletin(lignes, 'transactions').map((l) => l.isin), ['CM0000010017'])
 })
 
-test('commandes : seulement si le bulletin est importable, au format de l’import en masse', () => {
-  assert.equal(commandesCours({ importable: false, lignes }), null)
-  const ok = lignes.slice(0, 3)
-  assert.deepEqual(commandesCours({ importable: true, dateSeance: '2026-11-20', lignes: ok })[2], {
-    titreId: 'c',
-    dateSeance: '2026-11-20',
-    coursReference: null,
-    coursCloture: 38500,
-    volume: 11,
-    couponCouruPublie: null,
-  })
+const renaprov = { isin: 'CM0000010082', nom: 'RENAPROV', emetteur: 'RENAPROV FINANCE S.A', emetteurId: null, paysCode: 'CM', nombreTitres: 558919 }
+
+test('commande de la séance : seulement si le bulletin est importable ; nouvelles actions puis tous les cours', () => {
+  assert.equal(commandeSeance({ importable: false, lignes }), null)
+  const ok = [...lignes.slice(0, 3), { isin: 'CM0000010082', titreId: null, coursCloture: 21500, volume: 27, couponCouruPublie: null, probleme: null, nouvelleAction: renaprov }]
+  const commande = commandeSeance({ importable: true, dateSeance: '2026-12-11', lignes: ok })
+  assert.equal(commande.dateSeance, '2026-12-11')
+  assert.deepEqual(commande.nouvellesActions, [renaprov])
+  assert.deepEqual(commande.cours[2], { titreId: 'c', isin: 'CM0000010017', coursCloture: 38500, volume: 11, couponCouruPublie: null })
+  assert.deepEqual(commande.cours[3], { titreId: null, isin: 'CM0000010082', coursCloture: 21500, volume: 27, couponCouruPublie: null })
+  assert.deepEqual(nouvellesActions({ lignes }), [])
 })

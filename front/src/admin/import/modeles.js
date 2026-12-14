@@ -49,6 +49,8 @@ const ISIN = { champ: 'isin', entete: 'ISIN', type: 'texte', obligatoire: true, 
 const NOM = { champ: 'nom', entete: 'Nom', type: 'texte', obligatoire: true, longueurMax: 200 }
 const EMETTEUR = { champ: 'emetteurId', entete: 'Émetteur', type: 'emetteur', obligatoire: true, aide: 'nom ou sigle d’un émetteur déjà saisi' }
 const NOMINAL = { champ: 'nominal', entete: 'Nominal', type: 'nombre', obligatoire: true, aide: 'en FCFA' }
+// Une action peut ne pas avoir de valeur nominale connue : le bulletin de la cote ne la publie pas.
+const NOMINAL_ACTION = { ...NOMINAL, obligatoire: false, aide: 'en FCFA ; facultatif (non publié au bulletin)' }
 const ADMISSION = { champ: 'dateAdmission', entete: "Date d'admission", type: 'date' }
 const TITRE = { champ: 'titreId', entete: 'ISIN', type: 'isin', obligatoire: true, aide: 'ISIN d’un titre déjà saisi' }
 
@@ -84,7 +86,7 @@ export const MODELES = {
     titre: 'Actions',
     route: 'actions',
     colonnes: [
-      ISIN, NOM, EMETTEUR, NOMINAL, ADMISSION,
+      ISIN, NOM, EMETTEUR, NOMINAL_ACTION, ADMISSION,
       { champ: 'nombreTitres', entete: 'Nombre de titres', type: 'entier', obligatoire: true, aide: 'actions composant le capital' },
     ],
   },

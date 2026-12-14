@@ -1,4 +1,5 @@
 using CemacBourseCalc.Api.Securite;
+using CemacBourseCalc.Application.Bulletins.Commands.EnregistrerSeance;
 using CemacBourseCalc.Application.Bulletins.Commands.ImporterBulletinsPublies;
 using CemacBourseCalc.Application.Bulletins.Dtos;
 using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
@@ -20,7 +21,7 @@ public sealed class BulletinsAdminController(ISender mediator) : ControleurAdmin
 
     /// <summary>
     /// POST api/admin/bulletins/analyse (multipart, champ « fichier ») — lit le PDF et rend l'aperçu.
-    /// Rien n'est enregistré : l'import se fait ensuite par api/admin/cours/masse, comme un fichier CSV.
+    /// Rien n'est enregistré : l'import se fait ensuite par api/admin/bulletins/enregistrer.
     /// </summary>
     [HttpPost("analyse")]
     [RequestSizeLimit(TailleRequeteMaximum)]
@@ -51,6 +52,14 @@ public sealed class BulletinsAdminController(ISender mediator) : ControleurAdmin
     /// POST api/admin/bulletins/automatique/lancer — un passage tout de suite, sans attendre l'heure : les séances
     /// publiées après la dernière en base, importées au nom de l'administrateur connecté (mêmes règles).
     /// </summary>
+    /// <summary>
+    /// POST api/admin/bulletins/enregistrer — enregistre un aperçu validé : les actions nouvellement cotées
+    /// (et leur émetteur s'il manque), puis tous les cours de la séance. Tout ou rien : 200, ou 422 avec les lignes à corriger.
+    /// </summary>
+    [HttpPost("enregistrer")]
+    public async Task<ActionResult> Enregistrer(EnregistrerSeanceCommand commande, CancellationToken ct) =>
+        Masse(await mediator.Send(commande, ct));
+
     [HttpPost("automatique/lancer")]
     public async Task<ActionResult<RapportImportAutomatiqueDto>> LancerAutomatique(CancellationToken ct)
     {

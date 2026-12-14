@@ -8,6 +8,6 @@ public sealed record AjouterActionCommand(
     string Isin,
     string Nom,
     Guid EmetteurId,
-    decimal Nominal,
+    decimal? Nominal,
     DateOnly? DateAdmission,
     long NombreTitres) : IRequest<Result<Guid>>;

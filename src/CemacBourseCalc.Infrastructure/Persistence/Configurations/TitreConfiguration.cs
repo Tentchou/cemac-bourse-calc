@@ -20,7 +20,9 @@ public sealed class TitreConfiguration : IEntityTypeConfiguration<Titre>
         {
             t.HasCheckConstraint("ck_titre_type_titre", Contraintes.ValeursEnum<TypeTitre>("type_titre"));
             t.HasCheckConstraint("ck_titre_statut", Contraintes.ValeursEnum<StatutTitre>("statut"));
-            t.HasCheckConstraint("ck_titre_nominal", "nominal > 0");
+            // Nominal : positif s'il est connu ; toujours connu pour une obligation (une action peut l'avoir non publié).
+            t.HasCheckConstraint("ck_titre_nominal", "nominal IS NULL OR nominal > 0");
+            t.HasCheckConstraint("ck_titre_nominal_obligation", "type_titre <> 'Obligation' OR nominal IS NOT NULL");
         });
 
         // Les clés primaires des trois tables TPT gardent le nom donné par EF Core (PK_titre,

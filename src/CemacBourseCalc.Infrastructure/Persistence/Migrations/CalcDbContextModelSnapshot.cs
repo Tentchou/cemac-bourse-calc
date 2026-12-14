@@ -557,7 +557,7 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("nom");
 
-                    b.Property<decimal>("Nominal")
+                    b.Property<decimal?>("Nominal")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("nominal");
@@ -585,7 +585,9 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
 
                     b.ToTable("titre", null, t =>
                         {
-                            t.HasCheckConstraint("ck_titre_nominal", "nominal > 0");
+                            t.HasCheckConstraint("ck_titre_nominal", "nominal IS NULL OR nominal > 0");
+
+                            t.HasCheckConstraint("ck_titre_nominal_obligation", "type_titre <> 'Obligation' OR nominal IS NOT NULL");
 
                             t.HasCheckConstraint("ck_titre_statut", "statut IN ('Actif', 'Suspendu', 'Echu', 'Radie')");
 
@@ -605,7 +607,9 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
 
                     b.ToTable("action", null, t =>
                         {
-                            t.HasCheckConstraint("ck_titre_nominal", "nominal > 0");
+                            t.HasCheckConstraint("ck_titre_nominal", "nominal IS NULL OR nominal > 0");
+
+                            t.HasCheckConstraint("ck_titre_nominal_obligation", "type_titre <> 'Obligation' OR nominal IS NOT NULL");
 
                             t.HasCheckConstraint("ck_titre_statut", "statut IN ('Actif', 'Suspendu', 'Echu', 'Radie')");
 
@@ -669,7 +673,9 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
 
                     b.ToTable("obligation", null, t =>
                         {
-                            t.HasCheckConstraint("ck_titre_nominal", "nominal > 0");
+                            t.HasCheckConstraint("ck_titre_nominal", "nominal IS NULL OR nominal > 0");
+
+                            t.HasCheckConstraint("ck_titre_nominal_obligation", "type_titre <> 'Obligation' OR nominal IS NOT NULL");
 
                             t.HasCheckConstraint("ck_titre_statut", "statut IN ('Actif', 'Suspendu', 'Echu', 'Radie')");
 

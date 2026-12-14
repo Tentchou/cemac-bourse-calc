@@ -7,7 +7,7 @@ public sealed record ActionAdminDto(
     string Nom,
     string Emetteur,
     string Pays,
-    decimal Nominal,
+    decimal? Nominal,
     long NombreTitres,
     DateOnly? DateAdmission,
     decimal? DernierCours,

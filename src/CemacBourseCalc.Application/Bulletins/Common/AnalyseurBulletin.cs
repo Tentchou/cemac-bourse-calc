@@ -104,13 +104,45 @@ public static partial class AnalyseurBulletin
             }
         }
 
+        var capitalisations = pages.Where(EstPageDeCapitalisation).SelectMany(LireCapitalisations)
+            .GroupBy(a => a.Isin).Select(g => g.First()).ToList();
+
         foreach (var doublon in cours.GroupBy(c => c.Isin).Where(g => g.Count() > 1))
             anomalies.Add($"{doublon.Key} figure {doublon.Count()} fois dans les tableaux de la séance.");
 
         if (cours.Count == 0 && anomalies.Count == 0)
             return Result<BulletinLu>.Echec("Aucun cours de séance n'a été trouvé dans ce bulletin.");
 
-        return Result<BulletinLu>.Succes(new BulletinLu(numero, dateSeance, cours, anomalies));
+        return Result<BulletinLu>.Succes(new BulletinLu(numero, dateSeance, cours, anomalies, capitalisations));
+    }
+
+    /// <summary>La page « Capitalisation boursière et encours des titres de dettes », qui suit les tableaux de la séance.</summary>
+    public static bool EstPageDeCapitalisation(PageBulletin page) => TexteNormalise(page).Contains("CAPITALISATION BOURSIERE ET ENCOURS");
+
+    /// <summary>
+    /// Les actions du tableau de capitalisation. Sur chaque ligne portant un ISIN : le nom court est le texte avant
+    /// l'ISIN, le cours est le premier nombre après, la capitalisation globale le dernier. Le nombre de titres est
+    /// celui des nombres de la ligne qui, multiplié par le cours, redonne exactement la capitalisation : rien n'est
+    /// deviné, une ligne sans cette preuve est ignorée.
+    /// </summary>
+    private static IEnumerable<ActionCapitalisee> LireCapitalisations(PageBulletin page)
+    {
+        foreach (var ligne in Lignes(page.Mots))
+        {
+            var mots = Isoler(Fusionner(ligne));
+            var position = mots.FindIndex(m => m.Texte.Length == 12 && FinIsin().IsMatch(m.Texte));
+            if (position <= 0) continue;
+            var nom = string.Join(' ', mots.Take(position).Select(m => m.Texte)).Trim();
+            var nombres = mots.Skip(position + 1).Select(m => Nombre(m.Texte)).OfType<decimal>().ToList();
+            if (nom.Length == 0 || nombres.Count < 3 || nombres[0] <= 0) continue;
+
+            var cours = nombres[0];
+            var capitalisation = nombres[^1];
+            var titres = nombres.Skip(1).Take(nombres.Count - 2)
+                .Where(n => n > 0 && n == decimal.Truncate(n) && n <= long.MaxValue && cours * n == capitalisation)
+                .Cast<decimal?>().LastOrDefault();
+            if (titres is { } n) yield return new ActionCapitalisee(mots[position].Texte, nom, (long)n);
+        }
     }
 
     private static (decimal? Cloture, long? Volume, decimal? Coupon)? LireLigne(List<MotPdf> mots, int isin, string section)

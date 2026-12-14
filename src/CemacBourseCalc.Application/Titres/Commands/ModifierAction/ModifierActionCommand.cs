@@ -12,7 +12,7 @@ public sealed record ModifierActionCommand(
     Guid Id,
     string Nom,
     Guid EmetteurId,
-    decimal Nominal,
+    decimal? Nominal,
     DateOnly? DateAdmission,
     StatutTitre Statut,
     long NombreTitres) : IRequest<Result<Guid>>;
