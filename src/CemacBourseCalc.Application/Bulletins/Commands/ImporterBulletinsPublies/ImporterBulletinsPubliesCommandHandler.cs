@@ -2,6 +2,7 @@ using CemacBourseCalc.Application.Bulletins.Common;
 using CemacBourseCalc.Application.Bulletins.Dtos;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
+using CemacBourseCalc.Application.Bulletins.Commands.CompleterSyntheseSeance;
 using CemacBourseCalc.Application.Bulletins.Commands.EnregistrerSeance;
 using CemacBourseCalc.Application.Titres.Commands.AjouterCoursEnMasse;
 using CemacBourseCalc.Application.Titres.Interfaces;
@@ -17,6 +18,8 @@ namespace CemacBourseCalc.Application.Bulletins.Commands.ImporterBulletinsPublie
 /// (le PDF annoncé porte une autre séance, ou c'est le PDF d'une séance déjà en base) : la séance est signalée
 /// et le passage continue, sinon un seul lien faux bloquerait toutes les séances suivantes. Une action nouvellement cotée est créée
 /// avec la séance (<see cref="EnregistrerSeanceCommand"/>), comme quand l'administrateur valide l'aperçu.
+/// Ensuite, les séances déjà en base sans la synthèse de leur bulletin (enregistrées avant qu'elle soit lue) la
+/// reçoivent, quelques-unes par passage (<see cref="CompleterSyntheseSeanceCommand"/>) : aucun cours n'est touché.
 /// </summary>
 public sealed class ImporterBulletinsPubliesCommandHandler(
     ISourceBulletins source,
@@ -24,7 +27,8 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
     IEtatImportAutomatique etat,
     IReglagesImportAutomatique reglages,
     ISender mediator,
-    TimeProvider horloge) : IRequestHandler<ImporterBulletinsPubliesCommand, RapportImportAutomatiqueDto>
+    TimeProvider horloge,
+    ISyntheseSeancesLecture syntheses) : IRequestHandler<ImporterBulletinsPubliesCommand, RapportImportAutomatiqueDto>
 {
     public const string MessageDejaEnCours = "Une récupération est déjà en cours : réessayez dans une minute.";
 
@@ -76,11 +80,47 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
             if (issue.Statut == SeanceImportAutomatiqueDto.Importee) pdfEnBase.TryAdd(publie.Adresse, publie.DateSeance);
             else if (!continuer) break;
         }
+        seances.AddRange(await CompleterSynthesesAsync(publies, debut, cancellationToken));
         return Noter(derniere, seances, null);
     }
 
+    /// <summary>
+    /// Les séances en base sans synthèse reçoivent celle de leur bulletin, MaximumParPassage au plus. Un PDF annoncé
+    /// pour plusieurs séances (lien faux du site) est écarté ; un PDF qui porte une autre séance aussi. Une séance
+    /// non complétée sera retentée au passage suivant ; si le site ne répond plus, on s'arrête là.
+    /// </summary>
+    private async Task<List<SeanceImportAutomatiqueDto>> CompleterSynthesesAsync(List<BulletinPublie> publies, DateOnly debut, CancellationToken ct)
+    {
+        var completees = new List<SeanceImportAutomatiqueDto>();
+        var sans = (await syntheses.SeancesSansSyntheseAsync(debut, ct)).ToHashSet();
+        if (sans.Count == 0) return completees;
+
+        var aCompleter = publies
+            .GroupBy(b => b.Adresse)
+            .Where(g => g.Select(b => b.DateSeance).Distinct().Count() == 1)
+            .Select(g => g.First())
+            .Where(b => sans.Contains(b.DateSeance))
+            .DistinctBy(b => b.DateSeance)
+            .OrderBy(b => b.DateSeance)
+            .Take(Math.Max(1, reglages.MaximumParPassage));
+        foreach (var publie in aCompleter)
+        {
+            var pdf = await source.TelechargerAsync(publie, ct);
+            if (!pdf.Reussi) break;
+            var analyse = await mediator.Send(new AnalyserBulletinQuery(pdf.Valeur!), ct);
+            if (!analyse.Reussi || analyse.Valeur!.DateSeance != publie.DateSeance) continue;
+
+            var bulletin = analyse.Valeur;
+            var ajout = await mediator.Send(new CompleterSyntheseSeanceCommand(publie.DateSeance, bulletin.Numero, bulletin.Synthese), ct);
+            if (ajout is { Reussi: true, Valeur: true })
+                completees.Add(new(publie.DateSeance, SeanceImportAutomatiqueDto.SyntheseAjoutee,
+                    $"Indice et synthèse ajoutés (bulletin n° {bulletin.Numero}).", publie.Adresse.ToString()));
+        }
+        return completees;
+    }
+
     private static SeanceImportAutomatiqueDto LienFaux(BulletinPublie publie, DateOnly seanceDuPdf) =>
-        new(publie.DateSeance, SeanceImportAutomatiqueDto.AVerifier,
+        new(publie.DateSeance, SeanceImportAutomatiqueDto.LienFaux,
             $"Lien faux sur le site de la BVMAC : le PDF annoncé pour le {publie.DateSeance:dd/MM/yyyy} est celui du {seanceDuPdf:dd/MM/yyyy}. Déposez le bon PDF à la main.",
             publie.Adresse.ToString());
 

@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IFraisBourseLecture, FraisBourseLecture>();
         services.AddScoped<ICompteursLecture, CompteursLecture>();
         services.AddScoped<IBulletinsLecture, BulletinsLecture>();
+        services.AddScoped<ISyntheseSeancesLecture, SyntheseSeancesLecture>();
         services.AddSingleton<ILecteurPdf, LecteurPdfPig>();
 
         // Compteur « en ligne » : en mémoire, une seule instance pour toute l'API.

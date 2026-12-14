@@ -123,6 +123,7 @@ export default function PageRubrique({ rubrique, onModifie, onSessionExpiree }) 
         <BulletinAutomatique
           onImporte={apresEnregistrement}
           onVerifier={(date) => setPanneau({ seancePubliee: date })}
+          onDeposer={() => setPanneau('bulletin')}
           onSessionExpiree={onSessionExpiree}
         />
       )}

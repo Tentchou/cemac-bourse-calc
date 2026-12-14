@@ -32,6 +32,19 @@ test('séances triées, la plus récente en premier ; compte des séances à vé
   assert.equal(r.rienDeNouveau, false)
 })
 
+test('un lien faux est à vérifier ; une synthèse ajoutée ne l’est pas', () => {
+  const r = resumerPassage({
+    le: '2026-12-14T16:30:00Z',
+    derniereSeanceEnBase: '2026-12-14',
+    erreur: null,
+    seances: [
+      { dateSeance: '2026-12-04', statut: 'LienFaux', detail: 'Lien faux' },
+      { dateSeance: '2026-12-02', statut: 'SyntheseAjoutee', detail: 'Indice ajouté' },
+    ],
+  })
+  assert.equal(r.aVerifier, 1)
+})
+
 test('rien de nouveau, ou erreur de lecture du site', () => {
   const vide = resumerPassage({ le: '2026-12-06T07:00:00Z', derniereSeanceEnBase: '2026-12-04', erreur: null, seances: [] }, new Date('2026-12-07T10:00:00Z'))
   assert.equal(vide.rienDeNouveau, true)

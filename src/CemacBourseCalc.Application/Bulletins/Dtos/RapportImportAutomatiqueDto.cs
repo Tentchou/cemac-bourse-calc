@@ -6,6 +6,10 @@ public sealed record SeanceImportAutomatiqueDto(DateOnly DateSeance, string Stat
     public const string Importee = "Importee";
     public const string AVerifier = "AVerifier";
     public const string Erreur = "Erreur";
+    /// <summary>Le PDF annoncé par le site est celui d'une autre séance : à déposer à la main.</summary>
+    public const string LienFaux = "LienFaux";
+    /// <summary>Séance déjà en base : l'indice et la synthèse de son bulletin ont été ajoutés.</summary>
+    public const string SyntheseAjoutee = "SyntheseAjoutee";
 }
 
 /// <summary>

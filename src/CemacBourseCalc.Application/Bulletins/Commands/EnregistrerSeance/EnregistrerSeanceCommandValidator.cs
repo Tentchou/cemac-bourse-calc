@@ -1,3 +1,4 @@
+using CemacBourseCalc.Application.Bulletins.Common;
 using CemacBourseCalc.Application.Common.Masse;
 using CemacBourseCalc.Domain.Communs;
 using FluentValidation;
@@ -28,13 +29,6 @@ public sealed class EnregistrerSeanceCommandValidator : AbstractValidator<Enregi
             .WithMessage("Le numéro du bulletin est invalide.");
         RuleFor(c => c.Synthese).Null().When(c => !c.NumeroBulletin.HasValue)
             .WithMessage("La synthèse d'une séance accompagne le numéro de son bulletin.");
-        RuleFor(c => c.Synthese!).ChildRules(s =>
-        {
-            s.RuleFor(x => x.Indice).InclusiveBetween(0.01m, 1_000_000m).When(x => x.Indice.HasValue);
-            s.RuleFor(x => x.VariationIndice).ExclusiveBetween(-100m, 1_000m).When(x => x.VariationIndice.HasValue);
-            s.RuleFor(x => x.NombreTransactions).InclusiveBetween(0, 10_000_000).When(x => x.NombreTransactions.HasValue);
-            s.RuleFor(x => x.ValeurActions).InclusiveBetween(0m, 1e15m).When(x => x.ValeurActions.HasValue);
-            s.RuleFor(x => x.ValeurObligations).InclusiveBetween(0m, 1e15m).When(x => x.ValeurObligations.HasValue);
-        }).When(c => c.Synthese is not null);
+        RuleFor(c => c.Synthese!).SetValidator(new SyntheseSeanceValidator()).When(c => c.Synthese is not null);
     }
 }

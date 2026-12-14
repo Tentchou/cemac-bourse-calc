@@ -1,7 +1,7 @@
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { lancerImportAutomatique, lireImportAutomatique } from '../../api/admin'
-import { resumerPassage, STATUTS_SEANCE } from '../../admin/bulletinAuto'
+import { estReussie, resumerPassage, STATUTS_SEANCE } from '../../admin/bulletinAuto'
 import { usePreferences } from '../../contexte/Preferences'
 import Bouton from '../ui/Bouton'
 import Carte from '../ui/Carte'
@@ -10,9 +10,10 @@ import Etiquette from '../ui/Etiquette'
 /**
  * Encadré « Bulletin du site BVMAC » de la page Cours : l'état du dernier passage automatique, et
  * « Lancer maintenant » pour un passage sans attendre l'heure (mêmes règles côté API, 5 séances au plus).
- * Une séance « à vérifier » s'ouvre, déjà analysée, dans l'import manuel (onVerifier).
+ * Une séance « à vérifier » s'ouvre, déjà analysée, dans l'import manuel (onVerifier). Une séance au lien faux
+ * (le site annonce le PDF d'une autre séance) ne se récupère pas : on dépose le bon PDF (onDeposer).
  */
-export default function BulletinAutomatique({ onImporte, onVerifier, onSessionExpiree }) {
+export default function BulletinAutomatique({ onImporte, onVerifier, onDeposer, onSessionExpiree }) {
   const p = usePreferences()
   const { t } = p
   const [rapport, setRapport] = useState(undefined) // undefined : lecture · null : aucun passage
@@ -42,8 +43,11 @@ export default function BulletinAutomatique({ onImporte, onVerifier, onSessionEx
     try {
       const nouveau = await lancerImportAutomatique()
       setRapport(nouveau)
-      const importees = nouveau.seances.filter((s) => s.statut === STATUTS_SEANCE.importee).length
-      if (importees) onImporte(t('admin.auto.importees', { n: importees }))
+      const compter = (statut) => nouveau.seances.filter((s) => s.statut === statut).length
+      const importees = compter(STATUTS_SEANCE.importee)
+      const syntheses = compter(STATUTS_SEANCE.syntheseAjoutee)
+      const messages = [importees && t('admin.auto.importees', { n: importees }), syntheses && t('admin.auto.syntheses', { n: syntheses })].filter(Boolean)
+      if (messages.length) onImporte(messages.join(' '))
     } catch (e) {
       if (e.statut === 401) onSessionExpiree()
       setErreur(e.message)
@@ -92,19 +96,27 @@ export default function BulletinAutomatique({ onImporte, onVerifier, onSessionEx
       {resume?.seances.length > 0 && (
         <ul className="mt-3 flex flex-col divide-y divide-bordure border-t border-bordure">
           {resume.seances.map((s) => {
-            const ok = s.statut === STATUTS_SEANCE.importee
+            const ok = estReussie(s.statut)
+            const lienFaux = s.statut === STATUTS_SEANCE.lienFaux
+            const etiquette = s.statut === STATUTS_SEANCE.syntheseAjoutee ? 'admin.auto.synthese' : ok ? 'admin.auto.importee' : lienFaux ? 'admin.auto.lienFaux' : 'admin.auto.averifier'
             return (
               <li key={s.dateSeance} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-sm">
                 <span className="font-medium">{t('admin.auto.seance', { date: p.date(s.dateSeance) })}</span>
                 <Etiquette ton={ok ? 'action' : 'orange'} point>
-                  {ok ? t('admin.auto.importee') : t('admin.auto.averifier')}
+                  {t(etiquette)}
                 </Etiquette>
                 {!ok && (
                   <>
                     {s.detail && <span className="basis-full text-texte-2">{s.detail}</span>}
-                    <Bouton taille="petite" onClick={() => onVerifier(s.dateSeance)}>
-                      {t('admin.auto.verifier')}
-                    </Bouton>
+                    {lienFaux ? (
+                      <Bouton taille="petite" icone={Upload} onClick={onDeposer}>
+                        {t('admin.auto.deposer')}
+                      </Bouton>
+                    ) : (
+                      <Bouton taille="petite" onClick={() => onVerifier(s.dateSeance)}>
+                        {t('admin.auto.verifier')}
+                      </Bouton>
+                    )}
                   </>
                 )}
               </li>

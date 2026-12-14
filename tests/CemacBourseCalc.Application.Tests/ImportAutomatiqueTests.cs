@@ -6,7 +6,9 @@ using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
 using CemacBourseCalc.Application.Common;
 using CemacBourseCalc.Application.Common.Masse;
 using CemacBourseCalc.Application.Common.Pagination;
+using CemacBourseCalc.Application.Bulletins.Commands.CompleterSyntheseSeance;
 using CemacBourseCalc.Application.Bulletins.Commands.EnregistrerSeance;
+using CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletinPublie;
 using CemacBourseCalc.Application.Titres.Dtos;
 using CemacBourseCalc.Application.Titres.Interfaces;
 using CemacBourseCalc.Application.Titres.Queries.ListerCoursAdmin;
@@ -92,7 +94,7 @@ public class ImportAutomatiqueTests
         };
         var envoyes = new FauxEnvoi(analyses);
         var etat = new FauxEtat();
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(bulletins), new FauxMarche(new DateOnly(2026, 11, 20)), etat, new FauxReglages(new DateOnly(2026, 12, 7)), envoyes, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(bulletins), new FauxMarche(new DateOnly(2026, 11, 20)), etat, new FauxReglages(new DateOnly(2026, 12, 7)), envoyes, TimeProvider.System, new FaussesSyntheses());
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
@@ -115,12 +117,12 @@ public class ImportAutomatiqueTests
         var enBase = new[] { 1, 2, 3, 8, 9, 10, 11 }.Select(j => new DateOnly(2026, 12, j)).ToArray();
         var source = new FausseSource(liste);
         var envoi = new FauxEnvoi(new() { [7] = Analyse(new DateOnly(2026, 12, 7)) });
-        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(enBase), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 14)), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(enBase), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 14)), envoi, TimeProvider.System, new FaussesSyntheses());
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
         Assert.Equal([new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 7)], rapport.Seances.Select(s => s.DateSeance));
-        Assert.Equal(SeanceImportAutomatiqueDto.AVerifier, rapport.Seances[0].Statut);
+        Assert.Equal(SeanceImportAutomatiqueDto.LienFaux, rapport.Seances[0].Statut);
         Assert.Contains("Lien faux", rapport.Seances[0].Detail);
         Assert.Contains("08/12/2026", rapport.Seances[0].Detail);
         Assert.Equal(SeanceImportAutomatiqueDto.Importee, rapport.Seances[1].Statut);
@@ -136,11 +138,11 @@ public class ImportAutomatiqueTests
         // Le PDF annoncé pour le 04/12 porte la séance du 05/12 ; celui du 07/12 est bon.
         var source = new FausseSource(liste) { Contenus = { [liste[0].Adresse] = 5 } };
         var envoi = new FauxEnvoi(new() { [5] = Analyse(new DateOnly(2026, 12, 5)), [7] = Analyse(new DateOnly(2026, 12, 7)) });
-        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 8)), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 8)), envoi, TimeProvider.System, new FaussesSyntheses());
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
-        Assert.Equal([SeanceImportAutomatiqueDto.AVerifier, SeanceImportAutomatiqueDto.Importee], rapport.Seances.Select(s => s.Statut));
+        Assert.Equal([SeanceImportAutomatiqueDto.LienFaux, SeanceImportAutomatiqueDto.Importee], rapport.Seances.Select(s => s.Statut));
         Assert.Contains("05/12/2026", rapport.Seances[0].Detail);
         Assert.Equal(1, envoi.Imports); // le PDF du 05/12 n'est pas importé sous une autre date
     }
@@ -152,7 +154,7 @@ public class ImportAutomatiqueTests
             .Select(d => new BulletinPublie(d, new Uri($"https://{Hote}/BOC-{d:yyyyMMdd}.pdf"))).ToList();
         var source = new FausseSource(liste);
         var envoi = new FauxEnvoi(new() { [7] = Analyse(new DateOnly(2026, 12, 7)) });
-        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 4)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 8)), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 4)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 8)), envoi, TimeProvider.System, new FaussesSyntheses());
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
@@ -165,7 +167,7 @@ public class ImportAutomatiqueTests
     {
         var publie = new BulletinPublie(Seance, new Uri($"https://{Hote}/BOC-20261204.pdf"));
         var envoi = new FauxEnvoi(new() { [4] = Analyse() }) { Refuser = true };
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource([publie]), new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), new FauxReglages(Seance), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource([publie]), new FauxMarche(new DateOnly(2026, 12, 3)), new FauxEtat(), new FauxReglages(Seance), envoi, TimeProvider.System, new FaussesSyntheses());
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
@@ -177,7 +179,7 @@ public class ImportAutomatiqueTests
     {
         var etat = new FauxEtat { EnCours = true };
         var envoi = new FauxEnvoi([]);
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(), etat, new FauxReglages(Seance), envoi, TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(), etat, new FauxReglages(Seance), envoi, TimeProvider.System, new FaussesSyntheses());
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
@@ -189,10 +191,70 @@ public class ImportAutomatiqueTests
     [Fact]
     public async Task Site_injoignable_rien_n_est_importe_et_le_rapport_le_dit()
     {
-        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 7)), new FauxEnvoi([]), TimeProvider.System);
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(null), new FauxMarche(), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 7)), new FauxEnvoi([]), TimeProvider.System, new FaussesSyntheses());
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
         Assert.Empty(rapport.Seances);
         Assert.NotNull(rapport.Erreur);
+    }
+
+    /// <summary>
+    /// Les séances enregistrées avant la lecture de la synthèse la reçoivent au passage suivant, sans toucher aux cours.
+    /// Le 04/12 annoncé avec le PDF du 08/12 (lien faux) : ce PDF n'est pris pour aucune des deux séances.
+    /// </summary>
+    [Fact]
+    public async Task Les_seances_deja_en_base_recoivent_la_synthese_de_leur_bulletin()
+    {
+        static BulletinPublie Publie(int jour, int pdf) => new(new DateOnly(2026, 12, jour), new Uri($"https://{Hote}/BOC-202612{pdf:00}.pdf"));
+        var liste = new[] { Publie(1, 1), Publie(2, 2), Publie(3, 3), Publie(4, 8), Publie(8, 8) };
+        var enBase = new[] { 1, 2, 3, 4, 8 }.Select(j => new DateOnly(2026, 12, j)).ToArray();
+        var source = new FausseSource(liste);
+        var envoi = new FauxEnvoi(new() { [2] = Analyse(new DateOnly(2026, 12, 2)), [3] = Analyse(new DateOnly(2026, 12, 3)) });
+        var syntheses = new FaussesSyntheses(new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3), new DateOnly(2026, 12, 8));
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(enBase), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 9)), envoi, TimeProvider.System, syntheses);
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal([new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3)], rapport.Seances.Select(s => s.DateSeance));
+        Assert.All(rapport.Seances, s => Assert.Equal(SeanceImportAutomatiqueDto.SyntheseAjoutee, s.Statut));
+        Assert.Contains("n° 2650", rapport.Seances[0].Detail);
+        Assert.Equal([new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3)], envoi.Completees);
+        Assert.Equal(0, envoi.Imports);
+        Assert.Equal([2, 3], source.Telecharges); // le PDF du 08/12, annoncé aussi pour le 04/12, n'est pas pris
+    }
+
+    [Fact]
+    public async Task Un_PDF_qui_porte_une_autre_seance_ne_complete_rien()
+    {
+        var liste = new[] { new BulletinPublie(new DateOnly(2026, 12, 2), new Uri($"https://{Hote}/a.pdf")) };
+        var source = new FausseSource(liste) { Contenus = { [liste[0].Adresse] = 5 } };
+        var envoi = new FauxEnvoi(new() { [5] = Analyse(new DateOnly(2026, 12, 5)) });
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 2)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 9)), envoi, TimeProvider.System, new FaussesSyntheses(new DateOnly(2026, 12, 2)));
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Empty(rapport.Seances);
+        Assert.Empty(envoi.Completees);
+    }
+
+    [Fact]
+    public async Task Recuperer_une_seance_au_lien_faux_dit_de_deposer_le_bon_PDF()
+    {
+        var liste = new[] { new BulletinPublie(new DateOnly(2026, 12, 4), new Uri($"https://{Hote}/BOC-20261208.pdf")) };
+        var source = new FausseSource(liste) { Contenus = { [liste[0].Adresse] = 8 } };
+        var handler = new AnalyserBulletinPublieQueryHandler(source, new FauxEnvoi(new() { [8] = Analyse(new DateOnly(2026, 12, 8)) }));
+
+        var analyse = await handler.Handle(new AnalyserBulletinPublieQuery(new DateOnly(2026, 12, 4)), default);
+
+        Assert.False(analyse.Reussi);
+        Assert.Contains("Lien faux", analyse.Message);
+        Assert.Contains("08/12/2026", analyse.Message);
+    }
+
+    /// <summary>Les séances en base sans synthèse (après la date demandée).</summary>
+    private sealed class FaussesSyntheses(params DateOnly[] sans) : ISyntheseSeancesLecture
+    {
+        public Task<IReadOnlyList<DateOnly>> SeancesSansSyntheseAsync(DateOnly depuis, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<DateOnly>>(sans.Where(d => d > depuis).Order().ToList());
     }
 
     /// <summary>Le PDF « téléchargé » contient un jour : celui de la séance, ou celui fixé pour son adresse.</summary>
@@ -241,6 +303,7 @@ public class ImportAutomatiqueTests
     private sealed class FauxEnvoi(Dictionary<int, BulletinAnalyseDto> analyses) : ISender
     {
         public int Imports { get; private set; }
+        public List<DateOnly> Completees { get; } = [];
         public bool Refuser { get; init; }
 
         public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
@@ -249,9 +312,16 @@ public class ImportAutomatiqueTests
             {
                 AnalyserBulletinQuery q => Result<BulletinAnalyseDto>.Succes(analyses[q.Contenu[0]]),
                 EnregistrerSeanceCommand => Importer(),
+                CompleterSyntheseSeanceCommand c => Completer(c.DateSeance),
                 _ => throw new NotSupportedException(request.GetType().Name),
             };
             return Task.FromResult((TResponse)reponse);
+        }
+
+        private Result<bool> Completer(DateOnly date)
+        {
+            Completees.Add(date);
+            return Result<bool>.Succes(true);
         }
 
         private Result<ResultatMasseDto> Importer()
