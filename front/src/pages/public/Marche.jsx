@@ -10,6 +10,7 @@ import { useInfoBulle } from '../../components/ui/InfoBulle'
 import { Forme, SqueletteStatistiques } from '../../components/ui/Squelettes'
 import Variation from '../../components/ui/Variation'
 import { usePreferences } from '../../contexte/Preferences'
+import { useReferencement } from '../../referencement/useReferencement'
 import { Lien, useRoute } from '../../routeur/Routeur'
 import { marcheService, useRequete } from '../../services'
 
@@ -60,6 +61,7 @@ function LigneTitre({ id, nom, sous, droite }) {
 export default function Marche() {
   const preferences = usePreferences()
   const { t, montant, nombre, dateLongue } = preferences
+  useReferencement({ titre: t('seo.marche.titre'), description: t('seo.marche.description') })
   const { parametres, naviguer } = useRoute()
   const demandee = parametres.get('date')
   const date = demandee && DATE_ISO.test(demandee) ? demandee : null

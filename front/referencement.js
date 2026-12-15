@@ -1,12 +1,13 @@
 // Référencement et aperçu des liens, ajoutés au build (plugin Vite).
-//  - Site public : adresse canonique, balises Open Graph et Twitter (image public/apercu.png),
-//    robots.txt qui autorise tout et sitemap.xml des pages fixes. Google trouve les fiches des
-//    titres par les liens de l'accueil.
+//  - Site public : balises Open Graph et Twitter (image public/apercu.png), robots.txt qui autorise
+//    tout et sitemap.xml des pages fixes. Google trouve les fiches des titres par les liens de l'accueil.
+//    L'adresse canonique, le titre et la description de chaque page sont posés par la page elle-même
+//    (src/referencement/useReferencement.js) : une balise fixe ici ferait de chaque page un double de l'accueil.
 //  - Site de l'administration (VITE_ESPACE=admin) : « noindex » et robots.txt qui interdit tout.
 // L'adresse vient de VITE_SITE_URL (.env.production) ; sans elle (développement), rien n'est ajouté.
 
 /** Pages publiques fixes, dans l'ordre du menu. */
-export const PAGES_FIXES = ['/', '/methodes']
+export const PAGES_FIXES = ['/', '/marche', '/debuter', '/methodes']
 
 const echapper = (texte) => texte.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -17,12 +18,10 @@ export function balises({ url, admin, titre, description }) {
   const image = `${url}/apercu.png`
   const meta = (attrs) => ({ tag: 'meta', attrs })
   return [
-    { tag: 'link', attrs: { rel: 'canonical', href: `${url}/` } },
     meta({ property: 'og:type', content: 'website' }),
     meta({ property: 'og:site_name', content: titre }),
     meta({ property: 'og:title', content: titre }),
     meta({ property: 'og:description', content: description }),
-    meta({ property: 'og:url', content: `${url}/` }),
     meta({ property: 'og:locale', content: 'fr_FR' }),
     meta({ property: 'og:locale:alternate', content: 'en_US' }),
     meta({ property: 'og:image', content: image }),

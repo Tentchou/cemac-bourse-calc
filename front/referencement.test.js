@@ -11,7 +11,8 @@ test("le site public annonce son image d'aperçu en adresse complète", () => {
   assert.equal(valeur('og:image'), 'https://site.pages.dev/apercu.png')
   assert.equal(valeur('og:title'), 'CEMAC Bourse Calc')
   assert.equal(valeur('twitter:card'), 'summary_large_image')
-  assert.equal(b.find((x) => x.attrs.rel === 'canonical').attrs.href, 'https://site.pages.dev/')
+  // Pas d'adresse canonique ni d'og:url fixes : la même page HTML sert toutes les adresses.
+  assert.equal(b.some((x) => x.attrs.rel === 'canonical' || x.attrs.property === 'og:url'), false)
   assert.equal(b.some((x) => x.attrs.name === 'robots'), false)
 })
 
@@ -34,5 +35,5 @@ test('robots.txt du public : tout autorisé sauf /api, avec le sitemap', () => {
 test('le sitemap liste les pages fixes en adresses complètes', () => {
   const s = sitemap(URL_SITE)
   assert.match(s, /<loc>https:\/\/site\.pages\.dev\/<\/loc>/)
-  assert.match(s, /<loc>https:\/\/site\.pages\.dev\/methodes<\/loc>/)
+  for (const page of ['methodes', 'marche', 'debuter']) assert.match(s, new RegExp(`<loc>https://site\\.pages\\.dev/${page}</loc>`))
 })

@@ -20,6 +20,7 @@ import { EtatVide, MessageErreur } from '../../components/ui/Etats'
 import Pilules from '../../components/ui/Pilules'
 import { SqueletteTableau } from '../../components/ui/Squelettes'
 import { usePreferences } from '../../contexte/Preferences'
+import { useReferencement } from '../../referencement/useReferencement'
 import { useRoute } from '../../routeur/Routeur'
 
 // Nombre de lignes choisi par le visiteur : simple confort, mémorisé si le stockage le permet.
@@ -41,6 +42,7 @@ function tailleMemorisee() {
 export default function Accueil() {
   const preferences = usePreferences()
   const { t } = preferences
+  useReferencement({ titre: t('seo.accueil.titre'), description: t('seo.accueil.description') })
   const { donnees: titres, erreur, chargement, recharger } = useRequete((signal) => titresService.lister(signal), [])
   const [texte, setTexte] = useState('')
   const [type, setType] = useState('tous')

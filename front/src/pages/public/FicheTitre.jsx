@@ -16,6 +16,7 @@ import {
   SqueletteResultat,
 } from '../../components/ui/Squelettes'
 import { usePreferences } from '../../contexte/Preferences'
+import { useReferencement } from '../../referencement/useReferencement'
 
 /**
  * La fiche d'un titre. Pendant le chargement, chaque bloc a son skeleton à sa place (en-tête,
@@ -24,6 +25,11 @@ import { usePreferences } from '../../contexte/Preferences'
 export default function FicheTitre({ id }) {
   const { t, montant, nombre, pourcent, date } = usePreferences()
   const { donnees: titre, erreur, recharger } = useRequete((signal) => titresService.obtenir(id, signal), [id])
+  useReferencement({
+    titre: titre?.nom ?? null,
+    description: titre ? t(titre.typeTitre === 'Action' ? 'seo.fiche.action' : 'seo.fiche.obligation', { nom: titre.nom, isin: titre.isin }) : null,
+    indexer: erreur?.type !== TYPES_ERREUR.introuvable,
+  })
 
   if (erreur) {
     return (

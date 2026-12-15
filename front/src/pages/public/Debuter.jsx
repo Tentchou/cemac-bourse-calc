@@ -23,6 +23,7 @@ import Carte from '../../components/ui/Carte'
 import { Forme } from '../../components/ui/Squelettes'
 import { usePreferences } from '../../contexte/Preferences'
 import { LEXIQUE } from '../../i18n/debuter'
+import { useReferencement } from '../../referencement/useReferencement'
 import { useRoute } from '../../routeur/Routeur'
 import { calculsService, titresService, useRequete } from '../../services'
 
@@ -83,6 +84,7 @@ function Chiffre({ libelle, valeur, detail }) {
 export default function Debuter() {
   const { t, langue, montant, pourcent, date } = usePreferences()
   const { naviguer } = useRoute()
+  useReferencement({ titre: t('seo.debuter.titre'), description: t('seo.debuter.description') })
   const { donnees: titres } = useRequete((signal) => titresService.lister(signal), [])
   const { donnees: frais } = useRequete((signal) => calculsService.fraisBourse(signal), [])
   const [recherche, setRecherche] = useState('')

@@ -20,6 +20,7 @@ import Carte from '../../components/ui/Carte'
 import Pastille from '../../components/ui/Pastille'
 import Tableau from '../../components/ui/Tableau'
 import { usePreferences } from '../../contexte/Preferences'
+import { useReferencement } from '../../referencement/useReferencement'
 
 /** Une méthode : formule(s) et variables à gauche, exemple à droite, points d'attention dessous. */
 function CarteMethode({ formules, variables, exemple, notes }) {
@@ -57,6 +58,7 @@ function CarteMethode({ formules, variables, exemple, notes }) {
 /** Toutes les formules du site, expliquées pas à pas, avec un sommaire qui suit la lecture. */
 export default function Methodes() {
   const { t, nombre, montant, pourcent, date } = usePreferences()
+  useReferencement({ titre: t('seo.methodes.titre'), description: t('seo.methodes.description') })
   const o = OBLIGATION
   const n = (v, d = 2) => nombre(v, d)
   const fcfa = (v, d = 2) => montant(v, d)
