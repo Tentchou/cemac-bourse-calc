@@ -85,9 +85,10 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
     }
 
     /// <summary>
-    /// Les séances en base sans synthèse reçoivent celle de leur bulletin, MaximumParPassage au plus. Un PDF annoncé
-    /// pour plusieurs séances (lien faux du site) est écarté ; un PDF qui porte une autre séance aussi. Une séance
-    /// non complétée sera retentée au passage suivant ; si le site ne répond plus, on s'arrête là.
+    /// Les séances en base sans synthèse reçoivent celle de leur bulletin, MaximumParPassage PDF au plus. Chaque PDF est
+    /// téléchargé une seule fois, même s'il est annoncé pour plusieurs séances (lien faux du site) : la date écrite
+    /// dans le PDF dit à quelle séance il appartient, et seule celle-là est complétée. Une séance non complétée sera
+    /// retentée au passage suivant ; si le site ne répond plus, on s'arrête là.
     /// </summary>
     private async Task<List<SeanceImportAutomatiqueDto>> CompleterSynthesesAsync(List<BulletinPublie> publies, DateOnly debut, CancellationToken ct)
     {
@@ -95,26 +96,27 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
         var sans = (await syntheses.SeancesSansSyntheseAsync(debut, ct)).ToHashSet();
         if (sans.Count == 0) return completees;
 
-        var aCompleter = publies
+        // Un PDF par adresse : celle annoncée pour le 04/12 et le 08/12 n'est téléchargée qu'une fois.
+        var aTelecharger = publies
             .GroupBy(b => b.Adresse)
-            .Where(g => g.Select(b => b.DateSeance).Distinct().Count() == 1)
-            .Select(g => g.First())
-            .Where(b => sans.Contains(b.DateSeance))
-            .DistinctBy(b => b.DateSeance)
-            .OrderBy(b => b.DateSeance)
+            .Select(g => (Annonces: g.Select(b => b.DateSeance).ToHashSet(), Premier: g.Where(b => sans.Contains(b.DateSeance)).MinBy(b => b.DateSeance)))
+            .Where(p => p.Premier is not null)
+            .OrderBy(p => p.Premier!.DateSeance)
             .Take(Math.Max(1, reglages.MaximumParPassage));
-        foreach (var publie in aCompleter)
+        foreach (var (annonces, publie) in aTelecharger)
         {
-            var pdf = await source.TelechargerAsync(publie, ct);
+            var pdf = await source.TelechargerAsync(publie!, ct);
             if (!pdf.Reussi) break;
             var analyse = await mediator.Send(new AnalyserBulletinQuery(pdf.Valeur!), ct);
-            if (!analyse.Reussi || analyse.Valeur!.DateSeance != publie.DateSeance) continue;
+            if (!analyse.Reussi) continue;
 
-            var bulletin = analyse.Valeur;
-            var ajout = await mediator.Send(new CompleterSyntheseSeanceCommand(publie.DateSeance, bulletin.Numero, bulletin.Synthese), ct);
+            // La date écrite dans le PDF décide : elle doit être l'une des séances annoncées et manquer de synthèse.
+            var bulletin = analyse.Valeur!;
+            if (!annonces.Contains(bulletin.DateSeance) || !sans.Contains(bulletin.DateSeance)) continue;
+            var ajout = await mediator.Send(new CompleterSyntheseSeanceCommand(bulletin.DateSeance, bulletin.Numero, bulletin.Synthese), ct);
             if (ajout is { Reussi: true, Valeur: true })
-                completees.Add(new(publie.DateSeance, SeanceImportAutomatiqueDto.SyntheseAjoutee,
-                    $"Indice et synthèse ajoutés (bulletin n° {bulletin.Numero}).", publie.Adresse.ToString()));
+                completees.Add(new(bulletin.DateSeance, SeanceImportAutomatiqueDto.SyntheseAjoutee,
+                    $"Indice et synthèse ajoutés (bulletin n° {bulletin.Numero}).", publie!.Adresse.ToString()));
         }
         return completees;
     }

@@ -199,7 +199,7 @@ public class ImportAutomatiqueTests
 
     /// <summary>
     /// Les séances enregistrées avant la lecture de la synthèse la reçoivent au passage suivant, sans toucher aux cours.
-    /// Le 04/12 annoncé avec le PDF du 08/12 (lien faux) : ce PDF n'est pris pour aucune des deux séances.
+    /// Le 04/12 annoncé avec le PDF du 08/12 (lien faux) : ce PDF, téléchargé une fois, complète le 08/12, la date qu'il porte.
     /// </summary>
     [Fact]
     public async Task Les_seances_deja_en_base_recoivent_la_synthese_de_leur_bulletin()
@@ -208,18 +208,36 @@ public class ImportAutomatiqueTests
         var liste = new[] { Publie(1, 1), Publie(2, 2), Publie(3, 3), Publie(4, 8), Publie(8, 8) };
         var enBase = new[] { 1, 2, 3, 4, 8 }.Select(j => new DateOnly(2026, 12, j)).ToArray();
         var source = new FausseSource(liste);
-        var envoi = new FauxEnvoi(new() { [2] = Analyse(new DateOnly(2026, 12, 2)), [3] = Analyse(new DateOnly(2026, 12, 3)) });
+        var envoi = new FauxEnvoi(new() { [2] = Analyse(new DateOnly(2026, 12, 2)), [3] = Analyse(new DateOnly(2026, 12, 3)), [8] = Analyse(new DateOnly(2026, 12, 8)) });
         var syntheses = new FaussesSyntheses(new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3), new DateOnly(2026, 12, 8));
         var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(enBase), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 9)), envoi, TimeProvider.System, syntheses);
 
         var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
 
-        Assert.Equal([new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3)], rapport.Seances.Select(s => s.DateSeance));
+        Assert.Equal([new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3), new DateOnly(2026, 12, 8)], rapport.Seances.Select(s => s.DateSeance));
         Assert.All(rapport.Seances, s => Assert.Equal(SeanceImportAutomatiqueDto.SyntheseAjoutee, s.Statut));
         Assert.Contains("n° 2650", rapport.Seances[0].Detail);
-        Assert.Equal([new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3)], envoi.Completees);
+        Assert.Equal([new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 3), new DateOnly(2026, 12, 8)], envoi.Completees);
         Assert.Equal(0, envoi.Imports);
-        Assert.Equal([2, 3], source.Telecharges); // le PDF du 08/12, annoncé aussi pour le 04/12, n'est pas pris
+        Assert.Equal([2, 3, 8], source.Telecharges); // le PDF du 08/12, annoncé aussi pour le 04/12, n'est téléchargé qu'une fois
+    }
+
+    /// <summary>Le 04/12 et le 08/12 sans synthèse, un seul PDF annoncé pour les deux : seul le 08/12, sa vraie date, est complété.</summary>
+    [Fact]
+    public async Task Un_PDF_annonce_pour_deux_seances_ne_complete_que_la_sienne()
+    {
+        var pdf08 = new Uri($"https://{Hote}/BOC-20261208.pdf");
+        var liste = new[] { new BulletinPublie(new DateOnly(2026, 12, 4), pdf08), new BulletinPublie(new DateOnly(2026, 12, 8), pdf08) };
+        var source = new FausseSource(liste) { Contenus = { [pdf08] = 8 } };
+        var envoi = new FauxEnvoi(new() { [8] = Analyse(new DateOnly(2026, 12, 8)) });
+        var syntheses = new FaussesSyntheses(new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 8));
+        var handler = new ImporterBulletinsPubliesCommandHandler(source, new FauxMarche(new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 8)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 9)), envoi, TimeProvider.System, syntheses);
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal([new DateOnly(2026, 12, 8)], envoi.Completees);
+        Assert.Single(source.Telecharges);
+        Assert.Equal(new DateOnly(2026, 12, 8), Assert.Single(rapport.Seances).DateSeance);
     }
 
     [Fact]
