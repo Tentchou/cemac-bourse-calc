@@ -13,17 +13,18 @@ public static class ContexteWouri
 {
     public static string Construire(IReadOnlyList<TitreResumeDto> titres, ResumeSeanceDto? seance)
     {
-        var c = CultureInfo.InvariantCulture;
+        var c = new NumberFormatInfo { NumberDecimalSeparator = ".", NumberGroupSeparator = "" };
+        var d = CultureInfo.InvariantCulture;
         var t = new StringBuilder();
         t.AppendLine("TITRES (nom | type | pays | dernier cours | date du cours | nominal | taux | échéance | page)");
         foreach (var x in titres.OrderBy(x => x.TypeTitre).ThenBy(x => x.Nom))
             t.AppendLine(string.Join(" | ",
                 x.Nom, x.TypeTitre, x.Pays,
-                x.DernierCours?.ToString(c) ?? "-",
-                x.DateDernierCours?.ToString("yyyy-MM-dd", c) ?? "-",
-                x.Nominal?.ToString(c) ?? "-",
-                x.TauxFacial is { } taux ? taux.ToString(c) + " %" : "-",
-                x.DateEcheance?.ToString("yyyy-MM-dd", c) ?? "-",
+                x.DernierCours?.ToString("0.####", c) ?? "-",
+                x.DateDernierCours?.ToString("yyyy-MM-dd", d) ?? "-",
+                x.Nominal?.ToString("0.####", c) ?? "-",
+                x.TauxFacial is { } taux ? taux.ToString("0.####", c) + " %" : "-",
+                x.DateEcheance?.ToString("yyyy-MM-dd", d) ?? "-",
                 $"/titres/{x.Id}"));
 
         if (seance is null)
@@ -32,13 +33,13 @@ public static class ContexteWouri
             return t.ToString();
         }
 
-        t.AppendLine($"DERNIÈRE SÉANCE : {seance.DateSeance.ToString("yyyy-MM-dd", c)} (page /marche)");
-        t.AppendLine($"Bulletin n° {seance.NumeroBulletin?.ToString(c) ?? "-"} ; indice {seance.Indice?.ToString(c) ?? "-"} ; variation {seance.VariationIndice?.ToString(c) ?? "-"} % ; transactions {seance.NombreTransactions?.ToString(c) ?? "-"}");
-        t.AppendLine($"Montant actions {seance.MontantActions?.ToString(c) ?? "-"} FCFA ; montant obligations {seance.MontantObligations?.ToString(c) ?? "-"} FCFA ; hausses {seance.Hausses} ; baisses {seance.Baisses}");
+        t.AppendLine($"DERNIÈRE SÉANCE : {seance.DateSeance.ToString("yyyy-MM-dd", d)} (page /marche)");
+        t.AppendLine($"Bulletin n° {seance.NumeroBulletin?.ToString("0.####", c) ?? "-"} ; indice {seance.Indice?.ToString("0.####", c) ?? "-"} ; variation {seance.VariationIndice?.ToString("0.####", c) ?? "-"} % ; transactions {seance.NombreTransactions?.ToString("0.####", c) ?? "-"}");
+        t.AppendLine($"Montant actions {seance.MontantActions?.ToString("0.####", c) ?? "-"} FCFA ; montant obligations {seance.MontantObligations?.ToString("0.####", c) ?? "-"} FCFA ; hausses {seance.Hausses} ; baisses {seance.Baisses}");
         foreach (var m in seance.Mouvements)
-            t.AppendLine($"Mouvement : {m.Nom} de {m.Avant.ToString(c)} à {m.Apres.ToString(c)} ({m.Variation.ToString(c)} %)");
+            t.AppendLine($"Mouvement : {m.Nom} de {m.Avant.ToString("0.####", c)} à {m.Apres.ToString("0.####", c)} ({m.Variation.ToString("0.####", c)} %)");
         foreach (var e in seance.Echanges)
-            t.AppendLine($"Échange : {e.Nom}, {e.Volume.ToString(c)} titres, {e.Montant?.ToString(c) ?? "-"} FCFA");
+            t.AppendLine($"Échange : {e.Nom}, {e.Volume.ToString("0.####", c)} titres, {e.Montant?.ToString("0.####", c) ?? "-"} FCFA");
         return t.ToString();
     }
 }

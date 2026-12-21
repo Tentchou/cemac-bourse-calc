@@ -77,12 +77,15 @@ public static class DependencyInjection
         services.AddSingleton<IEtatImportAutomatique, EtatImportAutomatiqueMemoire>();
         services.AddSingleton<IReglagesImportAutomatique, ReglagesImportAutomatique>();
 
-        // Wouri : quota du jour en mémoire ; réglages dans la table parametre. Pour l'instant la fausse IA
-        // (aucun appel, aucun coût) : le vrai modèle viendra à l'étape 4.
+        // Wouri : quota du jour en mémoire ; réglages dans la table parametre. L'IA de Google (Gemini, offre gratuite)
+        // si sa clé est configurée (secret Wouri:Gemini:CleApi) ; sinon la fausse IA d'essai (aucun appel, aucun coût).
         services.Configure<OptionsWouri>(configuration.GetSection(OptionsWouri.Section));
         services.AddSingleton<IQuotaWouri, QuotaWouriMemoire>();
         services.AddScoped<IReglagesWouriLecture, ReglagesWouriLecture>();
-        services.AddSingleton<IAssistantIa, WouriEssai>();
+        if (string.IsNullOrWhiteSpace(configuration[$"{OptionsWouri.Section}:Gemini:CleApi"]))
+            services.AddSingleton<IAssistantIa, WouriEssai>();
+        else
+            services.AddSingleton<IAssistantIa, WouriGemini>();
         return services;
     }
 }
