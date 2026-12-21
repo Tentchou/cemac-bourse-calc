@@ -7,8 +7,11 @@ export const CHAMPS_WOURI = [
   { champ: 'questionsTotal', min: 1, max: 100000 },
 ]
 
-/** Coût estimé d'une question avec Claude Haiku 5.5 (environ 1 000 mots lus, 150 écrits), en FCFA, arrondi au-dessus. */
-export const COUT_QUESTION_FCFA = 1
+/**
+ * Questions gratuites par jour chez Google (offre gratuite, au 21/12/2026) : 500 pour gemini-3.5-flash-lite et
+ * 500 pour le modèle de secours gemini-3.1-flash-lite. Au-delà, Google refuse : Wouri répond « indisponible ».
+ */
+export const QUESTIONS_GRATUITES_GOOGLE = 1000
 
 /** La saisie de départ, depuis la réponse de l'API. */
 export function saisieWouri(reglages) {
@@ -36,9 +39,9 @@ export function verifierWouri(saisie) {
   return Object.keys(erreurs).length ? { erreurs } : { commande }
 }
 
-/** Dépense maximale par jour et par mois (30 jours) si le plafond du site est atteint chaque jour. */
-export function depenseMaximale(saisie) {
+/** Le plafond du site dépasse-t-il ce que Google donne gratuitement par jour ? null si le plafond n'est pas lisible. */
+export function depasseGratuit(saisie) {
   const total = Number(String(saisie.questionsTotal ?? '').replace(/[\s  ]/g, ''))
   if (!Number.isInteger(total) || total <= 0) return null
-  return { jour: total * COUT_QUESTION_FCFA, mois: total * COUT_QUESTION_FCFA * 30 }
+  return total > QUESTIONS_GRATUITES_GOOGLE
 }

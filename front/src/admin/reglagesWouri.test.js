@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { depenseMaximale, saisieWouri, verifierWouri } from './reglagesWouri.js'
+import { depasseGratuit, saisieWouri, verifierWouri } from './reglagesWouri.js'
 
 const bonne = { actif: true, questionsParVisiteur: '5', questionsParAdresse: '30', questionsTotal: '300' }
 
@@ -28,7 +28,9 @@ test('une adresse ne peut pas avoir moins de questions qu’un visiteur', () => 
   assert.equal(verifierWouri({ ...bonne, questionsParVisiteur: '10', questionsParAdresse: '5' }).erreurs.questionsParAdresse, 'adresse')
 })
 
-test('la dépense maximale suit le plafond du site', () => {
-  assert.deepEqual(depenseMaximale(bonne), { jour: 300, mois: 9000 })
-  assert.equal(depenseMaximale({ ...bonne, questionsTotal: '' }), null)
+test('un plafond au-dessus de l’offre gratuite de Google est signalé', () => {
+  assert.equal(depasseGratuit({ ...bonne, questionsTotal: '450' }), false)
+  assert.equal(depasseGratuit({ ...bonne, questionsTotal: '1 000' }), false)
+  assert.equal(depasseGratuit({ ...bonne, questionsTotal: '1001' }), true)
+  assert.equal(depasseGratuit({ ...bonne, questionsTotal: '' }), null)
 })

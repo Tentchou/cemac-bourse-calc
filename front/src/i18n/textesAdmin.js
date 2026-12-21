@@ -343,8 +343,8 @@ export const frAdmin = {
   'admin.wouri.err.vide': 'Saisissez un nombre.',
   'admin.wouri.err.borne': 'Un nombre entier de {min} à {max}.',
   'admin.wouri.err.adresse': 'Au moins autant que par visiteur.',
-  'admin.wouri.depense': 'Dépense maximale avec Claude Haiku (environ 1 FCFA par question) : {jour} par jour, {mois} par mois.',
-  'admin.wouri.depense.vide': 'Saisissez le plafond du site pour voir la dépense maximale.',
+  'admin.wouri.gratuit': 'Wouri utilise l’offre gratuite de Google (Gemini) : 0 FCFA. Google donne environ {n} questions par jour ; gardez le plafond du site en dessous.',
+  'admin.wouri.gratuit.depasse': 'Attention : au-delà d’environ {n} questions par jour, Google refuse et Wouri répond « indisponible ». Baissez le plafond du site.',
   'admin.wouri.jamaisModifie': 'Réglages d’origine : Wouri est en pause tant qu’on ne l’allume pas ici.',
   'admin.wouri.enregistrer': 'Enregistrer',
 }
@@ -691,8 +691,8 @@ export const enAdmin = {
   'admin.wouri.err.vide': 'Enter a number.',
   'admin.wouri.err.borne': 'A whole number from {min} to {max}.',
   'admin.wouri.err.adresse': 'At least as many as per visitor.',
-  'admin.wouri.depense': 'Maximum spend with Claude Haiku (about 1 FCFA per question): {jour} per day, {mois} per month.',
-  'admin.wouri.depense.vide': 'Enter the site cap to see the maximum spend.',
+  'admin.wouri.gratuit': 'Wouri uses Google’s free tier (Gemini): 0 FCFA. Google gives about {n} questions per day; keep the site cap below it.',
+  'admin.wouri.gratuit.depasse': 'Warning: beyond about {n} questions per day, Google refuses and Wouri answers “unavailable”. Lower the site cap.',
   'admin.wouri.jamaisModifie': 'Original settings: Wouri stays paused until turned on here.',
   'admin.wouri.enregistrer': 'Save',
 }

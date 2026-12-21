@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, Save } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { lireReglagesWouri, modifierReglagesWouri } from '../../api/admin'
 import { heureDouala, jourDouala } from '../../admin/bulletinAuto'
-import { CHAMPS_WOURI, depenseMaximale, saisieWouri, verifierWouri } from '../../admin/reglagesWouri'
+import { CHAMPS_WOURI, depasseGratuit, QUESTIONS_GRATUITES_GOOGLE, saisieWouri, verifierWouri } from '../../admin/reglagesWouri'
 import { usePreferences } from '../../contexte/Preferences'
 import Bascule from '../ui/Bascule'
 import Bouton from '../ui/Bouton'
@@ -13,8 +13,8 @@ import { SqueletteFormulaire } from '../ui/Squelettes'
 
 /**
  * Rubrique « Wouri » (comptes Admin seulement) : allumer ou mettre en pause l'assistante, et ses trois limites
- * par jour (par visiteur, par adresse internet, pour tout le site). La dépense maximale est recalculée pendant
- * la saisie. Tout s'enregistre ensemble ; l'API ne change que ce qui a bougé et le note au journal.
+ * par jour (par visiteur, par adresse internet, pour tout le site). Un plafond au-delà de l'offre gratuite de Google
+ * est signalé pendant la saisie. Tout s'enregistre ensemble ; l'API ne change que ce qui a bougé et le note au journal.
  */
 export default function ReglagesWouri({ onSessionExpiree }) {
   const p = usePreferences()
@@ -107,7 +107,7 @@ export default function ReglagesWouri({ onSessionExpiree }) {
     if (e === 'adresse') return t('admin.wouri.err.adresse')
     return e === 'vide' ? t('admin.wouri.err.vide') : t('admin.wouri.err.borne', { min: p.nombre(min, 0), max: p.nombre(max, 0) })
   }
-  const depense = depenseMaximale(saisie)
+  const trop = depasseGratuit(saisie)
 
   return (
     <form noValidate onSubmit={enregistrer}>
@@ -155,9 +155,7 @@ export default function ReglagesWouri({ onSessionExpiree }) {
             ))}
           </div>
           <p className="mt-4 text-sm leading-6" aria-live="polite">
-            {depense
-              ? t('admin.wouri.depense', { jour: p.montant(depense.jour, 0), mois: p.montant(depense.mois, 0) })
-              : t('admin.wouri.depense.vide')}
+            {t(trop ? 'admin.wouri.gratuit.depasse' : 'admin.wouri.gratuit', { n: p.nombre(QUESTIONS_GRATUITES_GOOGLE, 0) })}
           </p>
           <p className="mt-3 text-xs text-texte-2">
             {lu.modifieLe
