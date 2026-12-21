@@ -1,4 +1,5 @@
 using CemacBourseCalc.Application.Administration.Interfaces;
+using CemacBourseCalc.Application.Assistant.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Calculs.Interfaces;
 using CemacBourseCalc.Application.Common.Interfaces;
@@ -7,6 +8,7 @@ using CemacBourseCalc.Application.Place.Interfaces;
 using CemacBourseCalc.Application.Presence.Interfaces;
 using CemacBourseCalc.Application.Referentiel.Interfaces;
 using CemacBourseCalc.Application.Titres.Interfaces;
+using CemacBourseCalc.Infrastructure.Assistant;
 using CemacBourseCalc.Infrastructure.Bulletins;
 using CemacBourseCalc.Infrastructure.Ecriture;
 using CemacBourseCalc.Infrastructure.Lecture;
@@ -74,6 +76,13 @@ public static class DependencyInjection
         services.AddSingleton<ISourceBulletins, SourceBulletinsBvmac>();
         services.AddSingleton<IEtatImportAutomatique, EtatImportAutomatiqueMemoire>();
         services.AddSingleton<IReglagesImportAutomatique, ReglagesImportAutomatique>();
+
+        // Wouri : quota du jour en mémoire ; réglages dans la table parametre. Pour l'instant la fausse IA
+        // (aucun appel, aucun coût) : le vrai modèle viendra à l'étape 4.
+        services.Configure<OptionsWouri>(configuration.GetSection(OptionsWouri.Section));
+        services.AddSingleton<IQuotaWouri, QuotaWouriMemoire>();
+        services.AddScoped<IReglagesWouriLecture, ReglagesWouriLecture>();
+        services.AddSingleton<IAssistantIa, WouriEssai>();
         return services;
     }
 }

@@ -18,6 +18,7 @@ public static class Journal
     public const string EntiteDividende = "dividende";
     public const string EntiteJourNonOuvre = "jour_non_ouvre";
     public const string EntiteFraisBourse = "frais_bourse";
+    public const string EntiteWouri = "wouri";
 
     public const string MessageSessionRequise = "Votre session a expiré : reconnectez-vous.";
 }

@@ -46,6 +46,9 @@ builder.Services.AddRateLimiter(options =>
             return ParMinute("connexion:" + ip, builder.Configuration.GetValue("LimiteRequetes:ConnexionsParMinute", 5));
         if (contexte.Request.Path.Equals("/api/presence", StringComparison.OrdinalIgnoreCase))
             return ParMinute("presence:" + ip, builder.Configuration.GetValue("LimiteRequetes:PresenceParMinute", 10));
+        // Wouri : une personne qui lit les réponses ne pose pas plus de quelques questions par minute.
+        if (contexte.Request.Path.Equals("/api/wouri/questions", StringComparison.OrdinalIgnoreCase))
+            return ParMinute("wouri:" + ip, builder.Configuration.GetValue("LimiteRequetes:WouriParMinute", 6));
         return RateLimitPartition.GetNoLimiter("libre");
     });
 
