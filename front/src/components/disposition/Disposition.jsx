@@ -5,9 +5,10 @@ import { suiviPresence } from '../../services'
 import AvisDemarrage from '../ui/AvisDemarrage'
 import BarreChargement from '../ui/BarreChargement'
 import EnTete from './EnTete'
+import Wouri from '../wouri/Wouri'
 import PiedDePage from './PiedDePage'
 
-/** Le cadre de toutes les pages publiques : en-tête, mention éducative, contenu, pied de page. */
+/** Le cadre de toutes les pages publiques : en-tête, mention éducative, contenu, pied de page, Wouri. */
 export default function Disposition({ children }) {
   const { t } = usePreferences()
   // Toutes les pages publiques comptent dans « en ligne » (le nombre s'affiche sur l'accueil).
@@ -37,6 +38,7 @@ export default function Disposition({ children }) {
 
       <PiedDePage />
       <AvisDemarrage />
+      <Wouri />
     </div>
   )
 }

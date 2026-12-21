@@ -1,4 +1,4 @@
-import { Activity, Banknote, CalendarX, ChartNoAxesCombined, HandCoins, Landmark, Percent } from 'lucide-react'
+import { Activity, Banknote, CalendarX, ChartNoAxesCombined, HandCoins, Landmark, MessageCircle, Percent } from 'lucide-react'
 import Drapeau from '../components/carte/Drapeau'
 import { PAYS_CEMAC } from '../components/carte/drapeaux'
 import Etiquette from '../components/ui/Etiquette'
@@ -192,6 +192,14 @@ export const RUBRIQUES = [
     groupe: 'referentiel',
     icone: Percent,
     page: 'frais',
+    role: 'Admin',
+  },
+  {
+    // Pas une liste : l'interrupteur et les limites de Wouri, l'assistante du site (ReglagesWouri), comptes Admin.
+    cle: 'wouri',
+    groupe: 'referentiel',
+    icone: MessageCircle,
+    page: 'wouri',
     role: 'Admin',
   },
 ]

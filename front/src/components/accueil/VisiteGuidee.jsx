@@ -2,7 +2,7 @@ import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
 import Bouton from '../ui/Bouton'
-import { ETAPES_VISITE, marquerVisiteVue, visiteAMontrer } from './visite'
+import { ETAPES_VISITE, marquerVisiteVue, signalerVisite, visiteAMontrer } from './visite'
 
 /**
  * La visite guidée de l'accueil, à la première visite : 3 bulles qui montrent chacune un endroit de la page
@@ -28,6 +28,14 @@ export default function VisiteGuidee({ pret }) {
     cible.scrollIntoView({ behavior: 'smooth', block: 'center' })
     return () => cible.classList.remove('visite-cible')
   }, [etape, pret])
+
+  // Wouri attend la fin de la visite pour montrer sa bulle (elles occupent le même coin de l'écran).
+  const affichee = etape !== null && pret
+  useEffect(() => {
+    if (!affichee) return undefined
+    signalerVisite(true)
+    return () => signalerVisite(false)
+  }, [affichee])
 
   useEffect(() => {
     if (etape === null || !pret) return undefined

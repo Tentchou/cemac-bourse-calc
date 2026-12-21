@@ -10,6 +10,7 @@
 //     suiviPresence.js         compteur « en ligne » (signal toutes les 60 s, onglet visible) ; presenceService.js le branche
 //     calculsService.js        coupon couru, rendements, échéancier, dividende
 //     marcheService.js         résumé d'une séance (« Le marché aujourd'hui »)
+//     wouriService.js          Wouri, l'assistante : état du jour et questions
 //     useRequete.js            état d'une requête dans un écran (chargement, erreur, recharger, annulation)
 
 export { calculsService } from './calculsService'
@@ -20,3 +21,4 @@ export { suiviChargement, suiviLenteur } from './http/suiviChargement'
 export { suiviPresence } from './presenceService'
 export { titresService } from './titresService'
 export { useRequete } from './useRequete'
+export { wouriService } from './wouriService'

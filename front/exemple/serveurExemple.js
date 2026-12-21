@@ -116,6 +116,9 @@ const historiques = Object.fromEntries(titres.map((titre, i) => [titre.id, histo
 function repondre(chemin) {
   if (chemin === '/api/titres') return titres
   if (chemin === '/api/presence') return { enLigne: 3 }
+  if (chemin === '/api/wouri/etat') return { actif: true, questionsParJour: 5, questionsRestantes: 5 }
+  if (chemin === '/api/wouri/questions')
+    return { statut: 'Repondu', texte: '(Mode exemple) Je suis Wouri. Ici, je ne réponds pas vraiment : c’est une réponse fixe pour voir l’écran.', liens: [{ libelle: 'Le marché', chemin: '/marche' }], questionsRestantes: 4 }
   const fiche = /^\/api\/titres\/([0-9a-f-]{36})$/.exec(chemin)
   if (fiche) return fiches[fiche[1]] ?? null
   const historique = /^\/api\/titres\/([0-9a-f-]{36})\/cours$/.exec(chemin)

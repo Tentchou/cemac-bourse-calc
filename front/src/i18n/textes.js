@@ -5,12 +5,14 @@ import { debuterEn, debuterFr } from './debuter.js'
 import { marcheEn, marcheFr } from './marche.js'
 import { methodesEn, methodesFr } from './methodes.js'
 import { seoEn, seoFr } from './seo.js'
+import { wouriEn, wouriFr } from './wouri.js'
 
 export const fr = {
   ...methodesFr,
   ...marcheFr,
   ...debuterFr,
   ...seoFr,
+  ...wouriFr,
   'site.nom': 'CEMAC Bourse Calc',
   'site.avertissement': 'Outil éducatif, pas un conseil en investissement.',
   'site.exemple': 'Données d’exemple',
@@ -337,6 +339,7 @@ export const en = {
   ...marcheEn,
   ...debuterEn,
   ...seoEn,
+  ...wouriEn,
   'site.nom': 'CEMAC Bourse Calc',
   'site.avertissement': 'Educational tool, not investment advice.',
   'site.exemple': 'Sample data',

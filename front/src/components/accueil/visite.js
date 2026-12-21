@@ -4,6 +4,20 @@
 export const CLE_VISITE = 'cbc-visite-vue'
 export const EVENEMENT_VISITE = 'cbc-visite'
 
+/**
+ * Signale à la page que la visite est ouverte ou fermée (Wouri attend sa fin pour montrer sa bulle) : un attribut
+ * sur <html>, lisible à tout moment, et un évènement pour ceux qui attendent le changement.
+ */
+export function signalerVisite(ouverte, page = globalThis.document) {
+  if (!page) return
+  if (ouverte) page.documentElement.dataset.visite = 'ouverte'
+  else delete page.documentElement.dataset.visite
+  page.dispatchEvent(new Event(EVENEMENT_VISITE))
+}
+
+/** Vrai pendant que la visite guidée est à l'écran. */
+export const visiteOuverte = (page = globalThis.document) => page?.documentElement.dataset.visite === 'ouverte'
+
 /** Les étapes : le texte et l'élément de la page à montrer. */
 export const ETAPES_VISITE = [
   { cle: 'visite.1', cible: '[data-visite="debuter"]' },

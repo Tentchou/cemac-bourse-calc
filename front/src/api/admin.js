@@ -155,3 +155,7 @@ export const analyserBulletinPublie = (date) => appeler(`bulletins/publies/${enc
 // Frais de bourse (Admin seulement) : les six taux de la simulation, lus et enregistrés ensemble.
 export const lireFraisBourse = (signal) => appeler('frais-bourse', { signal })
 export const modifierFraisBourse = (commande) => appeler('frais-bourse', { methode: 'PUT', corps: commande })
+
+// Wouri, l'assistante : interrupteur et limites par jour (comptes Admin seulement).
+export const lireReglagesWouri = (signal) => appeler('wouri', { signal })
+export const modifierReglagesWouri = (commande) => appeler('wouri', { methode: 'PUT', corps: commande })

@@ -7,6 +7,7 @@ import { Lien, useRoute } from '../../routeur/Routeur'
 import Reglages from '../disposition/Reglages'
 import { Logo } from '../icones/Icones'
 import FraisBourse from './FraisBourse'
+import ReglagesWouri from './ReglagesWouri'
 import PageRubrique from './PageRubrique'
 
 /**
@@ -127,6 +128,7 @@ export default function CadreAdmin({ compte, onDeconnecter, onSessionExpiree }) 
 
         <main id="contenu-admin" className="min-w-0 scroll-mt-28 pt-2 min-[900px]:pt-0">
           {rubrique?.page === 'frais' && <FraisBourse onSessionExpiree={onSessionExpiree} />}
+          {rubrique?.page === 'wouri' && <ReglagesWouri onSessionExpiree={onSessionExpiree} />}
           {rubrique && !rubrique.page && (
             <PageRubrique key={rubrique.cle} rubrique={rubrique} onModifie={relireCompteurs} onSessionExpiree={onSessionExpiree} />
           )}
