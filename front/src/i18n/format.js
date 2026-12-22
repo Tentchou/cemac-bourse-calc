@@ -55,3 +55,15 @@ export function lireNombreSaisi(texte) {
   if (!/^\d+(\.\d+)?$/.test(propre)) return null
   return Number(propre)
 }
+
+/** Le mois court d'une date, sans point : « déc » / « Dec ». */
+export function moisCourt(langue, iso) {
+  const [a, m, j] = iso.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, j)).toLocaleDateString(LOCALES[langue], { timeZone: 'UTC', month: 'short' }).replace('.', '')
+}
+
+/** Le mois et l'année d'un « AAAA-MM » : « décembre 2026 » / « December 2026 ». */
+export function moisAnnee(langue, mois) {
+  const [a, m] = mois.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString(LOCALES[langue], { timeZone: 'UTC', month: 'long', year: 'numeric' })
+}

@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<ITitresLecture, TitresLecture>();
         services.AddScoped<IHistoriqueCoursLecture, HistoriqueCoursLecture>();
         services.AddScoped<ILectureCalculs, LectureCalculs>();
+        services.AddScoped<ILectureCalendrier, CalendrierLecture>();
         services.AddScoped<ITitresAdminLecture, TitresAdminLecture>();
         services.AddScoped<IMarcheAdminLecture, MarcheAdminLecture>();
         services.AddScoped<IJoursNonOuvresLecture, JoursNonOuvresLecture>();

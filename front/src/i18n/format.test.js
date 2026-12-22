@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { date, lireNombreSaisi, montant, pourcent, remplir } from './format.js'
+import { date, lireNombreSaisi, moisAnnee, moisCourt, montant, pourcent, remplir } from './format.js'
 import { en, fr } from './textes.js'
 
 const espaces = (s) => s.replace(/[  ]/g, ' ')
@@ -40,4 +40,11 @@ test('remplir les variables', () => {
 test('chaque texte français a sa traduction anglaise, et inversement', () => {
   assert.deepEqual(Object.keys(fr).filter((k) => !(k in en)), [])
   assert.deepEqual(Object.keys(en).filter((k) => !(k in fr)), [])
+})
+
+test('mois court et mois avec l’année, pour le calendrier', () => {
+  assert.equal(moisCourt('fr', '2026-12-30'), 'déc')
+  assert.equal(moisCourt('en', '2026-12-30'), 'Dec')
+  assert.equal(moisAnnee('fr', '2027-03'), 'mars 2027')
+  assert.equal(moisAnnee('en', '2027-03'), 'March 2027')
 })

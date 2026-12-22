@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import Disposition from './components/disposition/Disposition'
 import { PreferencesProvider } from './contexte/Preferences'
 import Accueil from './pages/public/Accueil'
+import Calendrier from './pages/public/Calendrier'
 import FicheTitre from './pages/public/FicheTitre'
 import Debuter from './pages/public/Debuter'
 import Introuvable from './pages/public/Introuvable'
@@ -28,6 +29,8 @@ function PagePublique() {
       return <Methodes />
     case 'marche':
       return <Marche />
+    case 'calendrier':
+      return <Calendrier />
     case 'debuter':
       return <Debuter />
     case 'vitrine':

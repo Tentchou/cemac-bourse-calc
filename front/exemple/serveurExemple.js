@@ -113,9 +113,32 @@ function historiqueExemple(titre, graine) {
 
 const historiques = Object.fromEntries(titres.map((titre, i) => [titre.id, historiqueExemple(titre, 7919 * (i + 1))]))
 
+/** Calendrier d'exemple : des paiements placés autour de la date du jour, pour voir tous les cas à l'écran. */
+function calendrier() {
+  const jour = (decalage) => {
+    const d = new Date()
+    d.setDate(d.getDate() + decalage)
+    return d.toISOString().slice(0, 10)
+  }
+  const debutMois = `${jour(0).slice(0, 7)}-01`
+  const ligne = (titre, datePaiement, coupon, capital, dernier = false) => ({
+    titreId: titre.id, titre: titre.nom, pays: titre.pays, datePaiement,
+    couponParTitre: coupon, capitalParTitre: capital, totalParTitre: coupon + capital, dernierPaiement: dernier,
+  })
+  const paiements = [
+    ligne(titres[1], debutMois, 360, 2000),
+    ligne(titres[0], jour(8), 650, 0),
+    ligne(titres[1], jour(8), 480, 2000),
+    ligne(titres[2], jour(45), 254.17, 0),
+    ligne(titres[2], jour(150), 250, 10000, true),
+  ].sort((a, b) => a.datePaiement.localeCompare(b.datePaiement))
+  return { du: debutMois, au: jour(365), paiements }
+}
+
 function repondre(chemin) {
   if (chemin === '/api/titres') return titres
   if (chemin === '/api/presence') return { enLigne: 3 }
+  if (chemin === '/api/calendrier') return calendrier()
   if (chemin === '/api/wouri/etat') return { actif: true, questionsParJour: 5, questionsRestantes: 5 }
   if (chemin === '/api/wouri/questions')
     return { statut: 'Repondu', texte: '(Mode exemple) Je suis Wouri. Ici, je ne réponds pas vraiment : c’est une réponse fixe pour voir l’écran.', liens: [{ libelle: 'Le marché', chemin: '/marche' }], questionsRestantes: 4 }

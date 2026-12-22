@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : calendrier des paiements</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7;--orange:#f08a24;--orange-texte:#a9520b;--vert:#1a7f4b;--vert-fond:#e3f4ea}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66;--orange:#f08a24;--orange-texte:#f08a24;--vert:#4ade80;--vert-fond:#16392c}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.45}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1.m{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:16px}
+
+.cadre{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;padding:28px;margin:0 auto 0 0;max-width:1000px}
+.cadre.tel{width:360px;padding:16px}
+.chiffres{font-variant-numeric:tabular-nums}
+
+/* En-tête de page */
+.tete{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.tete .ic{width:40px;height:40px;border-radius:999px;background:color-mix(in srgb,var(--action) 14%,transparent);color:var(--action);display:grid;place-items:center}
+.tete h2{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.tel .tete h2{font-size:22px}
+.intro{color:var(--texte-2);margin-bottom:20px;max-width:640px}
+
+/* Prochain paiement */
+.prochain{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--action) 16%,var(--surface)),var(--surface));border:1px solid var(--bordure);border-radius:18px;padding:18px 20px;margin-bottom:18px}
+.tel .prochain{flex-direction:column;align-items:flex-start;gap:10px}
+.calj{flex:none;width:72px;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--bordure);text-align:center;box-shadow:0 6px 16px -10px rgba(20,33,61,.4)}
+.calj small{display:block;background:var(--action);color:var(--sur-action);font-size:12px;font-weight:700;text-transform:uppercase;padding:3px 0}
+.calj b{display:block;font-size:28px;font-weight:800;padding:4px 0 6px}
+.prochain .lab{font-size:12px;font-weight:700;color:var(--action);text-transform:uppercase;letter-spacing:.05em}
+.prochain h3{font-size:19px;margin:2px 0}
+.prochain p{color:var(--texte-2);font-size:14px}
+
+/* Réglages : quantité + période */
+.reglages{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.qte{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--texte-2)}
+.qte input{width:96px;height:44px;border:1px solid var(--bordure);border-radius:12px;background:var(--surface);color:var(--texte);font:600 15px Inter,system-ui,sans-serif;padding:0 12px;text-align:right}
+.pilules{display:flex;gap:6px;flex-wrap:wrap}
+.pilules button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);color:var(--texte-2);font:500 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.pilules button[aria-pressed=true]{background:var(--texte);color:var(--fond);border-color:var(--texte)}
+
+/* Mois */
+.mois{margin-bottom:22px}
+.mois-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px 8px;border-bottom:1px solid var(--bordure);margin-bottom:10px}
+.mois-tete h4{font-size:16px;text-transform:capitalize}
+.mois-tete span{font-size:13px;color:var(--texte-2)}
+.liste{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0}
+
+/* Une ligne de paiement */
+.paie{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--bordure);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.paie:hover{border-color:var(--action);transform:translateY(-1px)}
+.tel .paie{grid-template-columns:48px 1fr;gap:10px}
+.jour{text-align:center;border-radius:10px;background:var(--voile);padding:6px 0}
+.jour b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.jour small{font-size:11px;font-weight:700;color:var(--texte-2);text-transform:uppercase}
+.nom{font-weight:700;font-size:14.5px}.nom .drap{display:inline-block;vertical-align:-2px;margin-right:6px}.nom .verse{margin-left:6px;white-space:nowrap}
+.drap{flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.detail{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.pt{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--voile);color:var(--texte-2);font-weight:600}
+.pt.coupon{background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action)}
+.pt.capital{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange-texte)}
+.pt.fin{background:var(--vert-fond);color:var(--vert)}
+.total{text-align:right}
+.total b{display:block;font-size:17px;font-weight:800}
+.total small{font-size:12px;color:var(--texte-2)}
+.tel .total{grid-column:2;text-align:left;display:flex;gap:6px;align-items:baseline}
+.paie.passe{opacity:.55}
+.paie.passe .jour{background:transparent;border:1px dashed var(--bordure)}
+.verse{font-size:11px;font-weight:700;color:var(--vert)}
+
+.aide{font-size:13px;color:var(--texte-2);background:var(--voile);border-radius:12px;padding:12px 14px;margin-top:6px}
+.aide b{color:var(--texte)}
+.lien-menu{display:inline-flex;gap:6px;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action);font-weight:600;font-size:14px;padding:6px 12px}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button>
+  <button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-langue="fr" aria-pressed="true">FR</button>
+  <button data-langue="en" aria-pressed="false">EN</button>
+  <button data-largeur="large" aria-pressed="true">Ordinateur</button>
+  <button data-largeur="tel" aria-pressed="false">Téléphone 360 px</button>
+</div>
+
+<h1 class="m">Maquette : calendrier des paiements</h1>
+<p class="note">Vraies données du site (échéanciers des 33 obligations), du 01/12/2026 au 30/06/2027, vues le 22/12/2026. Nouvelle page « Calendrier » dans le menu, à côté de « Le marché ». Chaque ligne ouvre la fiche du titre. Changez la quantité : tous les montants se recalculent.</p>
+
+<div class="cadre" id="cadre"></div>
+
+<script>
+const AUJ = '2026-12-22'
+const DATA = [
+{nom:"BDEAC 5,6% NET 2021-2028",pays:"CG",date:"2026-12-08",coupon:336,capital:2000,derniere:false},
+{nom:"ACEP 7% BRUT 2024-2027",pays:"CM",date:"2026-12-30",coupon:210,capital:2000,derniere:false},
+{nom:"BDEAC 6% NET 2022-2029",pays:"CG",date:"2026-12-30",coupon:480,capital:2000,derniere:false},
+{nom:"EOG MT 6,6% NET 2024-2027-II",pays:"GA",date:"2026-12-30",coupon:660,capital:5000,derniere:false},
+{nom:"EOG MT 6,75% NET 2024-2028-II",pays:"GA",date:"2026-12-30",coupon:675,capital:0,derniere:false},
+{nom:"EOG MT 7,00% NET 2024-2030-II",pays:"GA",date:"2026-12-30",coupon:700,capital:0,derniere:false},
+{nom:"EOTD 6,5% NET 2022-2027",pays:"TD",date:"2026-12-30",coupon:325,capital:2500,derniere:false},
+{nom:"BDEAC 5,45% NET 2020-2027",pays:"CG",date:"2026-12-31",coupon:218,capital:2000,derniere:false},
+{nom:"SNPC 6,5% NET 2024-2029",pays:"CG",date:"2026-12-31",coupon:520,capital:2000,derniere:false},
+{nom:"ALIOS-05 6% BRUT 2025-2028",pays:"CM",date:"2027-02-08",coupon:105,capital:1000,derniere:false},
+{nom:"ALIOS-06 7% BRUT 2025-2030",pays:"CM",date:"2027-02-08",coupon:145.83,capital:555.56,derniere:false},
+{nom:"ALIOS 6,5% BRUT 2023-2028",pays:"CM",date:"2027-02-16",coupon:162.5,capital:1250,derniere:false},
+{nom:"EOG 6,00% NET 2026-2029",pays:"GA",date:"2027-03-10",coupon:600,capital:0,derniere:false},
+{nom:"EOG 6,50% NET 2026-2030",pays:"GA",date:"2027-03-10",coupon:650,capital:0,derniere:false},
+{nom:"BDEAC 4,70% NET 2024-2027",pays:"CG",date:"2027-03-22",coupon:470,capital:10000,derniere:true},
+{nom:"BDEAC 5,95% NET 2024-2029",pays:"CG",date:"2027-03-22",coupon:595,capital:3333.33,derniere:false},
+{nom:"BDEAC 6,20% NET 2024-2031",pays:"CG",date:"2027-03-22",coupon:620,capital:2000,derniere:false},
+{nom:"EOG 6% NET 2024-2027",pays:"GA",date:"2027-03-29",coupon:600,capital:10000,derniere:true},
+{nom:"EOG 6,5% NET 2024-2029",pays:"GA",date:"2027-03-29",coupon:650,capital:3333.33,derniere:false},
+{nom:"EOG 7,5% NET 2024-2031",pays:"GA",date:"2027-03-29",coupon:750,capital:2000,derniere:false},
+{nom:"EOG 5,6% NET 2025-2027",pays:"GA",date:"2027-04-05",coupon:560,capital:10000,derniere:true},
+{nom:"EOG 6% NET 2025-2028",pays:"GA",date:"2027-04-05",coupon:600,capital:0,derniere:false},
+{nom:"ALIOS-05 6% BRUT 2025-2028",pays:"CM",date:"2027-05-07",coupon:90,capital:1000,derniere:false},
+{nom:"ALIOS-06 7% BRUT 2025-2030",pays:"CM",date:"2027-05-07",coupon:136.11,capital:555.56,derniere:false},
+{nom:"ECMR 6,25% NET 2022-2029",pays:"CM",date:"2027-05-27",coupon:375,capital:2000,derniere:false},
+{nom:"ECMR 6,00% NET 2023-2027",pays:"CM",date:"2027-06-23",coupon:300,capital:5000,derniere:true},
+{nom:"ECMR 6,75% NET 2023-2029",pays:"CM",date:"2027-06-23",coupon:675,capital:3333.33,derniere:false},
+{nom:"ECMR 7,25% NET 2023-2031",pays:"CM",date:"2027-06-23",coupon:725,capital:2000,derniere:false},
+{nom:"ACEP 7% BRUT 2024-2027",pays:"CM",date:"2027-06-30",coupon:140,capital:2000,derniere:false},
+]
+const sv=(c)=>`<svg class="drap" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true">${c}</svg>`
+const DRAPEAU = {
+  CM: sv('<rect width="10" height="20" fill="#007a5e"/><rect x="10" width="10" height="20" fill="#ce1126"/><rect x="20" width="10" height="20" fill="#fcd116"/><path d="M15 6.5l1 3h3l-2.5 1.8 1 3-2.5-1.8-2.5 1.8 1-3L11 9.5h3z" fill="#fcd116"/>'),
+  CG: sv('<rect width="30" height="20" fill="#fbde4a"/><path d="M0 0h20L0 20z" fill="#009543"/><path d="M30 0v20H10z" fill="#dc241f"/>'),
+  GA: sv('<rect width="30" height="7" fill="#009e60"/><rect y="7" width="30" height="6" fill="#fcd116"/><rect y="13" width="30" height="7" fill="#3a75c4"/>'),
+  TD: sv('<rect width="10" height="20" fill="#002664"/><rect x="10" width="10" height="20" fill="#fecb00"/><rect x="20" width="10" height="20" fill="#c60c30"/>'),
+}
+const T = {
+  fr:{loc:'fr-FR', titre:'Calendrier des paiements', intro:'Les prochains paiements des obligations de la BVMAC : les intérêts (coupon) et le remboursement du capital, date par date.',
+      prochain:'Prochain paiement', dans:n=>n===0?'aujourd’hui':n===1?'demain':`dans ${n} jours`, nb:n=>n===1?'1 obligation paie ce jour-là':`${n} obligations paient ce jour-là`,
+      pour:'Montants pour', titres:'titre(s)', p:{tous:'Tout', m1:'Ce mois', m3:'3 mois', m6:'6 mois'},
+      paiements:n=>n===1?'1 paiement':`${n} paiements`, coupon:'Coupon', capital:'Remboursement', fin:'Dernier paiement', verse:'Versé',
+      total:'au total', fcfa:'FCFA', menu:'Calendrier',
+      aide:'<b>Coupon</b> : les intérêts versés. <b>Remboursement</b> : une partie de votre argent qui vous revient. Montants avant impôt pour les obligations « BRUT ». Dates prévues par l’émetteur. Outil éducatif, pas un conseil.'},
+  en:{loc:'en-GB', titre:'Payment calendar', intro:'Upcoming BVMAC bond payments: interest (coupon) and capital repayment, date by date.',
+      prochain:'Next payment', dans:n=>n===0?'today':n===1?'tomorrow':`in ${n} days`, nb:n=>n===1?'1 bond pays that day':`${n} bonds pay that day`,
+      pour:'Amounts for', titres:'unit(s)', p:{tous:'All', m1:'This month', m3:'3 months', m6:'6 months'},
+      paiements:n=>n===1?'1 payment':`${n} payments`, coupon:'Coupon', capital:'Repayment', fin:'Final payment', verse:'Paid',
+      total:'in total', fcfa:'XAF', menu:'Calendar',
+      aide:'<b>Coupon</b>: the interest paid. <b>Repayment</b>: part of your money coming back to you. Amounts before tax for “BRUT” bonds. Dates as planned by the issuer. Educational tool, not advice.'}
+}
+const etat = {langue:'fr', theme:'clair', largeur:'large', qte:1, periode:'m6'}
+const jours = (a,b)=>Math.round((new Date(b)-new Date(a))/864e5)
+function f(v,t){const d = Number.isInteger(v)?0:2; return v.toLocaleString(t.loc,{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\u202f/g,'\u00a0')+'\u00a0'+t.fcfa}
+function limite(){const d=new Date(AUJ); const m={m1:0,m3:2,m6:5,tous:99}[etat.periode]; const fin=new Date(d.getFullYear(), d.getMonth()+m+1, 0); return fin.toISOString().slice(0,10)}
+function rendre(){
+  const t=T[etat.langue], q=Math.max(1,Number(etat.qte)||1)
+  const fin=limite()
+  const lignes=DATA.filter(l=>l.date<=fin)
+  const avenir=DATA.filter(l=>l.date>=AUJ)
+  const p=avenir[0], memeJour=avenir.filter(l=>l.date===p.date)
+  const dp=new Date(p.date)
+  const groupes={}
+  lignes.forEach(l=>{const k=l.date.slice(0,7);(groupes[k]??=[]).push(l)})
+  const ic='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+  let h=`<div class="tete"><span class="ic">${ic}</span><h2>${t.titre}</h2></div><p class="intro">${t.intro}</p>
+  <div class="prochain"><div class="calj"><small>${dp.toLocaleDateString(t.loc,{month:'short'}).replace('.','')}</small><b class="chiffres">${dp.getDate()}</b></div>
+    <div><div class="lab">${t.prochain} · ${t.dans(jours(AUJ,p.date))}</div><h3>${dp.toLocaleDateString(t.loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>
+    <p>${t.nb(memeJour.length)}</p></div></div>
+  <div class="reglages"><label class="qte">${t.pour} <input type="number" min="1" value="${q}" id="qte" class="chiffres"> ${t.titres}</label>
+    <div class="pilules">${['m1','m3','m6','tous'].map(k=>`<button data-periode="${k}" aria-pressed="${etat.periode===k}">${t.p[k]}</button>`).join('')}</div></div>`
+  for(const [k,ls] of Object.entries(groupes)){
+    const dm=new Date(k+'-01')
+    h+=`<section class="mois"><div class="mois-tete"><h4>${dm.toLocaleDateString(t.loc,{month:'long',year:'numeric'})}</h4><span>${t.paiements(ls.length)}</span></div><ul class="liste">`
+    for(const l of ls){
+      const d=new Date(l.date), passe=l.date<AUJ
+      h+=`<li><a class="paie ${passe?'passe':''}" href="#"><div class="jour"><b class="chiffres">${d.getDate()}</b><small>${d.toLocaleDateString(t.loc,{month:'short'}).replace('.','')}</small></div>
+        <div><div class="nom">${DRAPEAU[l.pays]}${l.nom}${passe?` <span class="verse">✓ ${t.verse}</span>`:''}</div>
+        <div class="detail"><span class="pt coupon chiffres">${t.coupon} ${f(l.coupon*q,t)}</span>${l.capital?`<span class="pt capital chiffres">${t.capital} ${f(l.capital*q,t)}</span>`:''}${l.derniere?`<span class="pt fin">${t.fin}</span>`:''}</div></div>
+        <div class="total"><b class="chiffres">${f((l.coupon+l.capital)*q,t)}</b><small>${t.total}</small></div></a></li>`
+    }
+    h+='</ul></section>'
+  }
+  h+=`<p class="aide">${t.aide}</p>`
+  const c=document.getElementById('cadre'); c.innerHTML=h; c.dataset.theme=etat.theme; c.className='cadre'+(etat.largeur==='tel'?' tel':'')
+  document.getElementById('qte').oninput=e=>{etat.qte=e.target.value; const pos=e.target.selectionStart; rendre(); const i=document.getElementById('qte'); i.focus()}
+  c.querySelectorAll('[data-periode]').forEach(b=>b.onclick=()=>{etat.periode=b.dataset.periode;rendre()})
+}
+const bascule=(attr,cle)=>document.querySelectorAll(`[${attr}]`).forEach(b=>b.onclick=()=>{etat[cle]=b.getAttribute(attr);document.querySelectorAll(`[${attr}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));rendre()})
+bascule('data-theme-btn','theme');bascule('data-langue','langue');bascule('data-largeur','largeur')
+rendre()
+</script>
+</body>
+</html>
