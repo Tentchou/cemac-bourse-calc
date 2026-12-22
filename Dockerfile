@@ -11,7 +11,7 @@ COPY front/ ./
 RUN npm run build
 
 # 2. L'API (les .csproj d'abord : la restauration NuGet reste en cache tant qu'ils ne changent pas)
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS api
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS api
 WORKDIR /src
 COPY src/CemacBourseCalc.Domain/CemacBourseCalc.Domain.csproj src/CemacBourseCalc.Domain/
 COPY src/CemacBourseCalc.Application/CemacBourseCalc.Application.csproj src/CemacBourseCalc.Application/
@@ -22,7 +22,7 @@ COPY src/ src/
 RUN dotnet publish src/CemacBourseCalc.Api/CemacBourseCalc.Api.csproj -c Release -o /app --no-restore
 
 # 3. L'image finale : le runtime seul, sans SDK ni Node, exécutée sans droits root
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 COPY --from=api /app ./
 COPY --from=front /front/dist ./wwwroot
