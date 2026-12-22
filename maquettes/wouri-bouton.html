@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : bouton Wouri plus visible</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--action-fort:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7;--vert:#16a34a}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--action-fort:#3b82f6;--sur-action:#14213d;--bordure:#2e3f66;--vert:#4ade80}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.45}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:6px}
+ul.note{padding-left:20px;margin-bottom:18px}
+.cadres{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.leg{font-size:12px;font-weight:600;color:#4a5568;margin:0 0 6px 4px}
+
+/* Téléphone 360 × 640 avec une page derrière */
+.ecran{position:relative;background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;width:360px;height:640px;overflow:hidden}
+.page{padding:16px}
+.page .barre{font-weight:800;font-size:15px;margin-bottom:14px}
+.page .carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:14px;margin-bottom:10px}
+.page .ligne{height:11px;border-radius:6px;background:var(--voile);margin:8px 0}
+.page .ligne.c{width:60%}
+.coin{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+
+/* Avatar robot */
+.av{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--surface);color:var(--action-fort)}
+[data-theme=sombre] .av{color:#3b82f6}
+.av svg{width:66%;height:66%}
+.oeil{transform-box:fill-box;transform-origin:center;animation:cligne 5s infinite}
+@keyframes cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+
+/* AVANT : bouton actuel */
+.bouton-avant{display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 8px;border:0;border-radius:999px;background:var(--action);color:var(--sur-action);font:600 16px Inter,system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.amorce-avant{position:relative;max-width:240px;background:var(--surface);border:1px solid var(--bordure);border-radius:16px 16px 4px 16px;padding:10px 32px 10px 12px;font-size:14px}
+
+/* APRÈS : (1) vrai bouton */
+.bouton{display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 8px;border:2px solid rgba(255,255,255,.35);border-radius:999px;cursor:pointer;
+  background:var(--action-fort);color:#fff;font:700 16px Inter,system-ui,sans-serif;
+  box-shadow:0 10px 24px -6px rgba(31,91,214,.55),0 4px 10px rgba(0,0,0,.18);
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.bouton:hover,.bouton.survol{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 16px 30px -8px rgba(31,91,214,.65),0 6px 14px rgba(0,0,0,.2)}
+.bouton:active{transform:scale(.97)}
+[data-theme=sombre] .bouton{box-shadow:0 10px 26px -6px rgba(59,130,246,.7),0 4px 12px rgba(0,0,0,.45)}
+/* (2) point vert « en ligne » */
+.enligne{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:999px;background:var(--vert);border:2.5px solid var(--action-fort)}
+.enligne::after{content:"";position:absolute;inset:-2.5px;border-radius:999px;background:var(--vert);opacity:.6;animation:respire 2.4s ease-out infinite}
+@keyframes respire{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.oeil,.enligne::after{animation:none}}
+
+/* (4) amorce avec questions prêtes */
+.amorce{position:relative;width:268px;background:var(--surface);color:var(--texte);border:1px solid var(--bordure);border-radius:16px 16px 4px 16px;padding:12px;font-size:14px;box-shadow:0 12px 28px -8px rgba(20,33,61,.3)}
+.amorce .tete{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:4px;padding-right:22px}
+.amorce p{color:var(--texte-2);font-size:13.5px;margin-bottom:10px}
+.amorce .fermer{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:999px;background:none;color:var(--texte-2);font-size:16px;cursor:pointer}
+.idee{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:1px solid var(--bordure);background:var(--fond);color:var(--texte);border-radius:12px;padding:9px 11px;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer;margin-top:6px;transition:border-color .15s,background .15s}
+.idee:hover{border-color:var(--action-fort);background:var(--voile)}
+.idee span:last-child{color:var(--action-fort);flex:none}
+[data-theme=sombre] .idee span:last-child{color:#7fa7f5}
+.amorce small{display:block;margin-top:8px;font-size:11.5px;color:var(--texte-2)}
+
+/* (4) Bulles de verre : une bulle par message, chacune avec sa croix */
+.bulles{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.verre{position:relative;max-width:272px;padding:11px 36px 11px 14px;border-radius:18px 18px 6px 18px;
+  background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.75);color:#14213d;font:600 14px/1.4 Inter,system-ui,sans-serif;text-align:left;
+  box-shadow:0 10px 30px -8px rgba(20,33,61,.35),inset 0 1px 0 rgba(255,255,255,.9);
+  opacity:0;transform:translateY(18px) scale(.85);transform-origin:bottom right;
+  animation:entree .55s cubic-bezier(.34,1.56,.64,1) forwards, flotte 4s ease-in-out infinite;
+  animation-delay:var(--d),calc(var(--d) + .6s)}
+[data-theme=sombre] .verre{background:rgba(31,46,82,.52);border-color:rgba(255,255,255,.2);color:#f7f5ef;
+  box-shadow:0 10px 30px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.verre.question{cursor:pointer;transition:background .15s,border-color .15s}
+.verre.question:hover{background:rgba(255,255,255,.75);border-color:#1f5bd6}
+[data-theme=sombre] .verre.question:hover{background:rgba(31,46,82,.75);border-color:#7fa7f5}
+.verre .petit{display:block;font-weight:500;font-size:13px;color:#4a5568;margin-top:2px}
+[data-theme=sombre] .verre .petit{color:#bfd0ea}
+.verre .fleche{color:#1f5bd6;margin-left:4px}
+[data-theme=sombre] .verre .fleche{color:#7fa7f5}
+.verre .croix{position:absolute;top:7px;right:7px;width:22px;height:22px;display:grid;place-items:center;border:0;border-radius:999px;
+  background:rgba(20,33,61,.08);color:inherit;font-size:11px;cursor:pointer;opacity:.75}
+[data-theme=sombre] .verre .croix{background:rgba(255,255,255,.12)}
+.verre .croix:hover{opacity:1;background:rgba(20,33,61,.16)}
+.verre.sortie{animation:sortie .3s ease-in forwards}
+@keyframes entree{to{opacity:1;transform:none}}
+@keyframes flotte{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes sortie{from{opacity:1;transform:none}to{opacity:0;transform:translateX(24px) scale(.9)}}
+.bouton.arrive{animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.verre,.bouton.arrive{animation:none;opacity:1;transform:none}.verre.sortie{display:none}}
+/* Page derrière, avec de la couleur pour voir l'effet de verre */
+.page .bleu{background:linear-gradient(135deg,#1f5bd6,#3b82f6);color:#fff;border:0}
+.page .bleu b{font-size:22px;display:block}
+.page .pastilles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.page .pastilles span{background:#f59e0b;color:#14213d;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.page .pastilles span:nth-child(2n){background:#16a34a;color:#fff}
+.rejouer{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="false">Clair</button>
+  <button data-theme-btn="sombre" aria-pressed="true">Sombre</button>
+  <button data-langue="fr" aria-pressed="true">FR</button>
+  <button data-langue="en" aria-pressed="false">EN</button>
+</div>
+
+<h1>Maquette : le bouton Wouri, plus visible</h1>
+<p class="note">À gauche, le bouton d'aujourd'hui. À droite, avec les 3 changements :</p>
+<ul class="note">
+  <li><b>1. Un vrai bouton</b> : bleu vif, ombre qui le fait flotter, il monte un peu au survol (3ᵉ écran).</li>
+  <li><b>2. Le point vert « en ligne »</b> sur le robot, qui respire doucement.</li>
+  <li><b>4. Des bulles de verre</b> : le bonjour et chaque question dans sa propre bulle, avec sa petite croix. On voit la page à travers (flou), mais le texte reste foncé et bien lisible. Elles arrivent l'une après l'autre avec un petit rebond, puis flottent doucement. Une croix fait partir sa bulle vers la droite. Un clic sur une question ouvre Wouri et la pose (elle compte dans les questions du jour). Seulement à la 1ʳᵉ visite.</li>
+</ul>
+
+<div class="cadres">
+  <div><p class="leg">Avant (aujourd'hui)</p>
+    <div class="ecran" data-ecran="avant"></div></div>
+  <div><p class="leg">Après : 1ʳᵉ visite <button class="rejouer" onclick="rendre();theme(themeActuel())">↻ Rejouer l'animation</button></p>
+    <div class="ecran" data-ecran="apres"></div></div>
+  <div><p class="leg">Après : bulle fermée, souris sur le bouton</p>
+    <div class="ecran" data-ecran="survol"></div></div>
+</div>
+
+<script>
+const T = {
+  fr:{demander:'Demander à Wouri', amorceAvant:'Une question sur la bourse\u00a0? Demandez-moi, je vous réponds simplement.',
+      bonjour:'Bonjour, je suis Wouri', amorce:'Je réponds à vos questions sur la bourse, simplement.',
+      q1:'Comment acheter une action à la BVMAC\u00a0?', q2:'Que s’est-il passé à la dernière séance\u00a0?',
+      enligne:'en ligne', fermer:'Fermer', ecrire:'Ou écrivez votre propre question', site:'CEMAC Bourse Calc'},
+  en:{demander:'Ask Wouri', amorceAvant:'A question about the stock exchange? Ask me, I’ll answer simply.',
+      bonjour:'Hi, I’m Wouri', amorce:'I answer your questions about the stock exchange, simply.',
+      q1:'How do I buy a share on the BVMAC?', q2:'What happened at the last session?',
+      enligne:'online', fermer:'Close', ecrire:'Or type your own question', site:'CEMAC Bourse Calc'}
+}
+const ROBOT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2.7"/><circle cx="12" cy="2.5" r="1.1" fill="currentColor"/><rect x="3.5" y="5.5" width="17" height="14" rx="6"/><ellipse class="oeil" cx="9" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none"/><ellipse class="oeil" cx="15" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none"/><path d="M7.5 15.3c1.1-1 2.1-1 3 0s2 1 3 0 2-1 3 0"/></svg>'
+let langue='fr'
+const page = t => `<div class="page"><div class="barre">${t.site}</div><div class="carte bleu"><small>${langue==='fr'?'Vous payez':'You pay'}</small><b>618 698,63 FCFA</b></div>${'<div class="carte"><div class="ligne"></div><div class="ligne c"></div><div class="pastilles"><span>SOCAPALM</span><span>+2,1 %</span><span>SEMC</span><span>Action</span></div></div>'.repeat(3)}</div>`
+const avatar = (t, point) => `<span class="av">${ROBOT}${point?`<span class="enligne" title="${t.enligne}"></span>`:''}</span>`
+function rendre(){
+  const t=T[langue]
+  document.querySelectorAll('[data-ecran]').forEach(e=>{
+    const k=e.dataset.ecran
+    let coin=''
+    if(k==='avant') coin=`<p class="amorce-avant">${t.amorceAvant}</p><button class="bouton-avant">${avatar(t,false)}${t.demander}</button>`
+    if(k==='apres') coin=`<div class="bulles">
+        <div class="verre" style="--d:.5s"><button class="croix" aria-label="${t.fermer}">✕</button>${t.bonjour} 👋<span class="petit">${t.amorce}</span></div>
+        <button class="verre question" style="--d:.75s"><span class="croix" role="button" aria-label="${t.fermer}">✕</span>${t.q1}<span class="fleche">→</span></button>
+        <button class="verre question" style="--d:1s"><span class="croix" role="button" aria-label="${t.fermer}">✕</span>${t.q2}<span class="fleche">→</span></button>
+      </div>
+      <button class="bouton arrive">${avatar(t,true)}${t.demander}</button>`
+    if(k==='survol') coin=`<button class="bouton survol">${avatar(t,true)}${t.demander}</button>`
+    e.innerHTML=page(t)+`<div class="coin">${coin}</div>`
+  })
+}
+function theme(v){document.querySelectorAll('.ecran').forEach(e=>e.dataset.theme=v);document.querySelectorAll('[data-theme-btn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeBtn===v))}
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.onclick=()=>theme(b.dataset.themeBtn))
+document.querySelectorAll('[data-langue]').forEach(b=>b.onclick=()=>{langue=b.dataset.langue;rendre();theme(document.querySelector('[data-theme-btn][aria-pressed=true]').dataset.themeBtn);document.querySelectorAll('[data-langue]').forEach(x=>x.setAttribute('aria-pressed',x===b))})
+function themeActuel(){return document.querySelector('[data-theme-btn][aria-pressed=true]').dataset.themeBtn}
+document.addEventListener('click',e=>{const c=e.target.closest('.croix'); if(!c) return; e.stopPropagation(); e.preventDefault(); const v=c.closest('.verre'); v.classList.add('sortie'); setTimeout(()=>v.remove(),300)})
+rendre();theme('sombre')
+</script>
+</body>
+</html>

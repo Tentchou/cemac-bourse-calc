@@ -1,10 +1,10 @@
 /**
  * L'image de Wouri : une tête de robot qui cligne des yeux, avec une vague pour bouche (le fleuve de Douala).
- * taille : classe Tailwind du rond (size-10…).
+ * taille : classe Tailwind du rond (size-10…). enLigne : ajoute le point vert « en ligne » (sur la bulle d'accueil).
  */
-export default function AvatarWouri({ taille = 'size-10', className = '' }) {
+export default function AvatarWouri({ taille = 'size-10', enLigne = false, className = '' }) {
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-surface text-action ${taille} ${className}`}>
+    <span aria-hidden="true" className={`relative grid shrink-0 place-items-center rounded-full bg-surface text-action ${taille} ${className}`}>
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -21,6 +21,7 @@ export default function AvatarWouri({ taille = 'size-10', className = '' }) {
         <ellipse className="wouri-oeil" cx="15" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none" />
         <path d="M7.5 15.3c1.1-1 2.1-1 3 0s2 1 3 0 2-1 3 0" />
       </svg>
+      {enLigne && <span className="wouri-en-ligne" />}
     </span>
   )
 }

@@ -3,7 +3,8 @@
 
 export const wouriFr = {
   'wouri.demander': 'Demander à Wouri',
-  'wouri.amorce': 'Une question sur la bourse ? Demandez-moi, je vous réponds simplement.',
+  'wouri.amorce': 'Je réponds à vos questions sur la bourse, simplement.',
+  'wouri.amorce.poser': 'Poser la question : {question}',
   'wouri.amorce.fermer': 'Fermer ce message',
   'wouri.sous': 'Votre aide pour comprendre la bourse',
   'wouri.fermer': 'Fermer Wouri',
@@ -35,7 +36,8 @@ export const wouriFr = {
 
 export const wouriEn = {
   'wouri.demander': 'Ask Wouri',
-  'wouri.amorce': 'A question about the stock exchange? Ask me, I’ll answer simply.',
+  'wouri.amorce': 'I answer your questions about the stock exchange, simply.',
+  'wouri.amorce.poser': 'Ask the question: {question}',
   'wouri.amorce.fermer': 'Close this message',
   'wouri.sous': 'Your help to understand the stock exchange',
   'wouri.fermer': 'Close Wouri',

@@ -10,6 +10,16 @@ import { ROLES, STATUTS, amorceAMontrer, historiquePourApi, identifiantVisiteur,
 /** Wouri demande son état un peu après l'affichage de la page : la page d'abord, l'assistante ensuite. */
 const DELAI_ETAT = 2_000
 
+/** Bulles d'accueil (1re visite) : le bonjour, puis deux questions prêtes ; un clic sur une question la pose. */
+const BULLES_AMORCE = [
+  { id: 'bonjour' },
+  { id: 'acheter', question: 'wouri.idee.3' },
+  { id: 'seance', question: 'wouri.idee.1' },
+]
+
+/** Durée de l'animation de sortie d'une bulle (cbc-wouri-sortie). */
+const DUREE_SORTIE = 300
+
 const stockageLocal = () => {
   try {
     return globalThis.localStorage
@@ -27,7 +37,8 @@ export default function Wouri() {
   const { t, langue } = usePreferences()
   const [etat, setEtat] = useState(null)
   const [ouvert, setOuvert] = useState(false)
-  const [amorce, setAmorce] = useState(false)
+  const [amorces, setAmorces] = useState([])
+  const [sorties, setSorties] = useState([])
   const [messages, setMessages] = useState([])
   const [attente, setAttente] = useState(false)
   const [visite, setVisite] = useState(visiteOuverte)
@@ -44,7 +55,7 @@ export default function Wouri() {
         const lu = await wouriService.etat(identifiant(), controleur.signal)
         setEtat(lu)
         const s = stockageLocal()
-        if (lu?.actif && amorceAMontrer(s)) setAmorce(true)
+        if (lu?.actif && amorceAMontrer(s)) setAmorces(BULLES_AMORCE.map((b) => b.id))
       } catch {
         setEtat(null) // API absente : pas de bulle, sans message.
       }
@@ -65,12 +76,31 @@ export default function Wouri() {
 
   const fermerAmorce = () => {
     marquerAmorceVue(stockageLocal())
-    setAmorce(false)
+    setAmorces([])
+  }
+
+  // Une croix ne ferme que sa bulle (après son animation de sortie) ; la dernière fermée, l'accueil ne revient plus.
+  const fermerBulle = (id) => {
+    setSorties((s) => [...s, id])
+    setTimeout(() => {
+      setSorties((s) => s.filter((x) => x !== id))
+      setAmorces((a) => {
+        const reste = a.filter((x) => x !== id)
+        if (reste.length === 0) marquerAmorceVue(stockageLocal())
+        return reste
+      })
+    }, DUREE_SORTIE)
   }
 
   const ouvrir = () => {
     fermerAmorce()
     setOuvert(true)
+  }
+
+  // Une question prête : Wouri s'ouvre et la pose (elle compte dans les questions du jour, s'il en reste).
+  const poserIdee = (question) => {
+    ouvrir()
+    if (etat?.questionsRestantes !== 0) envoyer(question)
   }
 
   const fermer = useCallback(() => {
@@ -106,18 +136,45 @@ export default function Wouri() {
     <>
       {!ouvert && !visite && (
         <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-2.5">
-          {amorce && (
-            <p role="status" className="apparition relative max-w-60 rounded-2xl rounded-br-sm bg-surface py-2.5 pr-8 pl-3 text-sm leading-snug shadow-haute bordure-fine">
-              {t('wouri.amorce')}
-              <button type="button" onClick={fermerAmorce} aria-label={t('wouri.amorce.fermer')}
-                className="absolute top-1 right-1 grid size-7 place-items-center rounded-full text-texte-2 hover:bg-voile focus-visible:ring-2 focus-visible:ring-action focus-visible:outline-none">
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </p>
+          {amorces.length > 0 && (
+            <div role="status" className="flex flex-col items-end gap-2">
+              {BULLES_AMORCE.filter((b) => amorces.includes(b.id)).map(({ id, question }, rang) => (
+                <div
+                  key={id}
+                  style={{ '--rang': rang }}
+                  className={`wouri-verre relative max-w-68 rounded-2xl rounded-br-md text-sm leading-snug text-texte ${question ? 'wouri-question' : ''} ${sorties.includes(id) ? 'wouri-sortie' : ''}`}
+                >
+                  {question ? (
+                    <button
+                      type="button"
+                      onClick={() => poserIdee(t(question))}
+                      aria-label={t('wouri.amorce.poser', { question: t(question) })}
+                      className="block w-full rounded-2xl rounded-br-md py-2.5 pr-10 pl-3.5 text-left font-semibold focus-visible:ring-2 focus-visible:ring-action focus-visible:outline-none"
+                    >
+                      {t(question)}
+                      <span aria-hidden="true" className="ml-1 text-action">→</span>
+                    </button>
+                  ) : (
+                    <p className="py-2.5 pr-10 pl-3.5">
+                      <span className="block font-semibold">{t('wouri.bonjour')} 👋</span>
+                      <span className="mt-0.5 block text-[0.8125rem] text-texte-2">{t('wouri.amorce')}</span>
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => fermerBulle(id)}
+                    aria-label={t('wouri.amorce.fermer')}
+                    className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-texte/10 text-texte-2 hover:bg-texte/20 hover:text-texte focus-visible:ring-2 focus-visible:ring-action focus-visible:outline-none"
+                  >
+                    <X aria-hidden="true" className="size-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
           <button ref={bulle} type="button" onClick={ouvrir} aria-haspopup="dialog"
-            className="flex h-14 items-center gap-2 rounded-full bg-action pr-5 pl-2 font-semibold text-sur-action shadow-haute transition-transform duration-150 hover:brightness-110 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:outline-none">
-            <AvatarWouri />
+            className="wouri-bouton flex h-14 items-center gap-2 rounded-full bg-action pr-5 pl-2 font-semibold text-sur-action focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:outline-none">
+            <AvatarWouri enLigne />
             {t('wouri.demander')}
           </button>
         </div>

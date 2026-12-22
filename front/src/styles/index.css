@@ -202,6 +202,145 @@
   animation: cbc-wouri-cligne 5s infinite;
 }
 
+/* Le bouton « Demander à Wouri » : couleur d'action du site, ombre de la même couleur, fin contour clair,
+   il monte un peu au survol. Il arrive avec un petit rebond. */
+.wouri-bouton {
+  border: 2px solid color-mix(in srgb, var(--cbc-surface) 35%, transparent);
+  box-shadow:
+    0 10px 24px -6px color-mix(in srgb, var(--cbc-action) 55%, transparent),
+    0 4px 10px rgb(0 0 0 / 0.18);
+  transition: transform 150ms var(--ease-douce), box-shadow 150ms var(--ease-douce), filter 150ms var(--ease-douce);
+  animation: cbc-wouri-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.wouri-bouton:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 16px 30px -8px color-mix(in srgb, var(--cbc-action) 65%, transparent),
+    0 6px 14px rgb(0 0 0 / 0.2);
+}
+
+.wouri-bouton:active {
+  transform: scale(0.97);
+}
+
+@keyframes cbc-wouri-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Le point vert « en ligne » sur le robot, qui respire doucement. */
+.wouri-en-ligne {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--cbc-whatsapp);
+  border: 2.5px solid var(--cbc-action);
+}
+
+.wouri-en-ligne::after {
+  content: '';
+  position: absolute;
+  inset: -2.5px;
+  border-radius: 999px;
+  background: var(--cbc-whatsapp);
+  animation: cbc-wouri-respire 2.4s ease-out infinite;
+}
+
+@keyframes cbc-wouri-respire {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Les bulles d'accueil, en verre : on voit la page floutée à travers, le texte reste bien lisible.
+   Elles montent l'une après l'autre (--rang) avec un rebond, puis flottent ; la croix les fait partir à droite. */
+.wouri-verre {
+  background: color-mix(in srgb, var(--cbc-surface) 60%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--cbc-surface) 75%, transparent);
+  box-shadow:
+    var(--cbc-ombre-haute),
+    inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+  transform-origin: bottom right;
+  opacity: 0;
+  animation:
+    cbc-wouri-entree 550ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    cbc-wouri-flotte 4s ease-in-out infinite;
+  animation-delay: calc(250ms + var(--rang, 0) * 250ms), calc(850ms + var(--rang, 0) * 250ms);
+}
+
+[data-theme='sombre'] .wouri-verre {
+  border-color: color-mix(in srgb, white 18%, transparent);
+  box-shadow:
+    var(--cbc-ombre-haute),
+    inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+}
+
+.wouri-verre.wouri-question:hover {
+  background: color-mix(in srgb, var(--cbc-surface) 80%, transparent);
+  border-color: var(--cbc-action);
+}
+
+.wouri-verre.wouri-sortie {
+  animation: cbc-wouri-sortie 300ms ease-in forwards;
+}
+
+@keyframes cbc-wouri-entree {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cbc-wouri-flotte {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes cbc-wouri-sortie {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wouri-verre {
+    opacity: 1;
+    animation: none;
+  }
+  .wouri-bouton,
+  .wouri-en-ligne::after {
+    animation: none;
+  }
+}
+
 /* ---------- Panneau latéral : glisse depuis la droite, le voile s'assombrit. ---------- */
 @keyframes cbc-glisser {
   from {
