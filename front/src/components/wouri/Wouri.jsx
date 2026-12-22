@@ -22,7 +22,7 @@ const BULLES_AMORCE = [
  * Pages où les bulles d'accueil restent cachées : elles couvriraient les montants à droite des lignes.
  * Rien n'est marqué « vu » : le visiteur les verra sur une autre page.
  */
-const PAGES_SANS_BULLES = ['calendrier']
+const PAGES_SANS_BULLES = ['calendrier', 'portefeuille']
 
 /** Durée de l'animation de sortie d'une bulle (cbc-wouri-sortie). */
 const DUREE_SORTIE = 300
