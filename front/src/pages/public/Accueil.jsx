@@ -21,7 +21,7 @@ import Pilules from '../../components/ui/Pilules'
 import { SqueletteTableau } from '../../components/ui/Squelettes'
 import { usePreferences } from '../../contexte/Preferences'
 import { useReferencement } from '../../referencement/useReferencement'
-import { useRoute } from '../../routeur/Routeur'
+import { Lien, useRoute } from '../../routeur/Routeur'
 
 // Nombre de lignes choisi par le visiteur : simple confort, mémorisé si le stockage le permet.
 const CLE_LIGNES = 'cbc-lignes-titres'
@@ -175,6 +175,12 @@ export default function Accueil() {
           <>
             <ListeTitres titres={pagination.lignes} className="apparition" />
             <Pagination etat={pagination} taille={taille} onPage={changerPage} onTaille={changerTaille} />
+            <p className="mt-4 text-sm leading-6 text-texte-2">
+              {t('liste.differe')}{' '}
+              <Lien vers="/debuter#mots" className="font-semibold text-action underline-offset-4 hover:underline">
+                {t('liste.differe.lien')}
+              </Lien>
+            </p>
           </>
         )}
       </Section>

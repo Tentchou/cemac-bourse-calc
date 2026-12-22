@@ -36,6 +36,9 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
                t.statut        AS Statut,
                o.taux_facial   AS TauxFacial,
                o.date_echeance AS DateEcheance,
+               o.periodicite   AS Periodicite,
+               o.mode_remboursement AS ModeRemboursement,
+               o.differe_echeances  AS DiffereEcheances,
                dc.cours        AS DernierCours,
                dc.date_seance  AS DateDernierCours
         FROM titre t
@@ -93,7 +96,8 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
         var lignes = await connexion.QueryAsync<LigneTitre>(new CommandDefinition(SqlListe, cancellationToken: ct));
         return lignes.Select(l => new TitreResumeDto(
                 l.Id, l.Isin, l.Nom, l.Emetteur, l.Pays, l.TypeTitre, l.Nominal, l.Statut,
-                l.TauxFacial, Date(l.DateEcheance), l.DernierCours, Date(l.DateDernierCours)))
+                l.TauxFacial, Date(l.DateEcheance), l.DernierCours, Date(l.DateDernierCours),
+                l.ModeRemboursement, DiffereMois(l.Periodicite, l.DiffereEcheances)))
             .ToList();
     }
 
@@ -123,6 +127,10 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
             l.DernierCours, Date(l.DateDernierCours), obligation, action);
     }
 
+    /// <summary>Le différé en mois : nombre d'échéances × mois entre deux échéances (la valeur de Periodicite).</summary>
+    private static int? DiffereMois(string? periodicite, int? echeances) =>
+        periodicite is null || echeances is null ? null : echeances * (int)Enum.Parse<Periodicite>(periodicite);
+
     private static DateOnly? Date(DateTime? date) => date is { } d ? DateOnly.FromDateTime(d) : null;
 
     private class LigneTitre
@@ -137,14 +145,15 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
         public string Statut { get; init; } = null!;
         public decimal? TauxFacial { get; init; }
         public DateTime? DateEcheance { get; init; }
+        public string? Periodicite { get; init; }
+        public string? ModeRemboursement { get; init; }
+        public int? DiffereEcheances { get; init; }
         public decimal? DernierCours { get; init; }
         public DateTime? DateDernierCours { get; init; }
     }
 
     private sealed class LigneFiche : LigneTitre
     {
-        public string? Periodicite { get; init; }
-        public string? ModeRemboursement { get; init; }
         public DateTime? DateJouissance { get; init; }
         public DateTime? DatePremierCoupon { get; init; }
         public string? CodeConvention { get; init; }

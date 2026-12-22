@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using CemacBourseCalc.Application.Marche.Dtos;
 using CemacBourseCalc.Application.Titres.Dtos;
+using CemacBourseCalc.Domain.Communs;
 
 namespace CemacBourseCalc.Application.Assistant.Common;
 
@@ -16,7 +17,7 @@ public static class ContexteWouri
         var c = new NumberFormatInfo { NumberDecimalSeparator = ".", NumberGroupSeparator = "" };
         var d = CultureInfo.InvariantCulture;
         var t = new StringBuilder();
-        t.AppendLine("TITRES (nom | type | pays | dernier cours | date du cours | nominal | taux | échéance | page)");
+        t.AppendLine("TITRES (nom | type | pays | dernier cours | date du cours | nominal | taux | échéance | remboursement | page)");
         foreach (var x in titres.OrderBy(x => x.TypeTitre).ThenBy(x => x.Nom))
             t.AppendLine(string.Join(" | ",
                 x.Nom, x.TypeTitre, x.Pays,
@@ -25,6 +26,7 @@ public static class ContexteWouri
                 x.Nominal?.ToString("0.####", c) ?? "-",
                 x.TauxFacial is { } taux ? taux.ToString("0.####", c) + " %" : "-",
                 x.DateEcheance?.ToString("yyyy-MM-dd", d) ?? "-",
+                Remboursement(x),
                 $"/titres/{x.Id}"));
 
         if (seance is null)
@@ -42,4 +44,12 @@ public static class ContexteWouri
             t.AppendLine($"Échange : {e.Nom}, {e.Volume.ToString("0.####", c)} titres, {e.Montant?.ToString("0.####", c) ?? "-"} FCFA");
         return t.ToString();
     }
+
+    private static string Remboursement(TitreResumeDto x) => (x.ModeRemboursement, x.DiffereMois) switch
+    {
+        (nameof(ModeRemboursement.InFine), _) => "in fine",
+        (nameof(ModeRemboursement.AmortissementConstant), > 0 and var mois) => $"amortissable, différé {mois} mois",
+        (nameof(ModeRemboursement.AmortissementConstant), _) => "amortissable, sans différé",
+        _ => "-",
+    };
 }

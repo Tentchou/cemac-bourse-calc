@@ -3,6 +3,12 @@ import { usePreferences } from '../../contexte/Preferences'
 import Drapeau from '../carte/Drapeau'
 import Etiquette from '../ui/Etiquette'
 import Tableau from '../ui/Tableau'
+import { libelleRemboursement } from './remboursement'
+
+function Remboursement({ titre, t }) {
+  const r = libelleRemboursement(titre)
+  return r ? t(r.cle, { n: r.n }) : '—'
+}
 
 /** Colonnes de la liste des titres (servent aussi au skeleton, pour qu'il ait la même forme). */
 export function colonnesTitres({ t, pourcent, montant, date }) {
@@ -17,6 +23,7 @@ export function colonnesTitres({ t, pourcent, montant, date }) {
         </span>
       ),
     },
+    { cle: 'remboursement', titre: t('col.remboursement'), rendu: (titre) => <Remboursement titre={titre} t={t} /> },
     { cle: 'emetteur', titre: t('col.emetteur'), rendu: (titre) => <span className="text-texte-2">{titre.emetteur}</span> },
     {
       cle: 'type',

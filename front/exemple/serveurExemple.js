@@ -9,10 +9,10 @@ const ID_SEMESTRIEL = '0193f6a0-0000-7000-8000-000000000038'
 const ID_ACTION = '0193f6a0-0000-7000-8000-000000000045'
 
 const titres = [
-  { id: ID_IN_FINE, isin: 'CM0000000011', nom: 'Exemple in fine 6,50 % 2025-2030', emetteur: 'Émetteur A', pays: 'CM', typeTitre: 'Obligation', nominal: 10000, statut: 'Actif', tauxFacial: 6.5, dateEcheance: '2030-06-30', dernierCours: 98.5, dateDernierCours: '2026-01-12' },
-  { id: ID_AMORTI, isin: 'GA0000000020', nom: 'Exemple amortissable 6,00 % 2024-2029', emetteur: 'Émetteur B', pays: 'GA', typeTitre: 'Obligation', nominal: 10000, statut: 'Actif', tauxFacial: 6, dateEcheance: '2029-09-30', dernierCours: 101, dateDernierCours: '2026-01-12' },
-  { id: ID_SEMESTRIEL, isin: 'CG0000000038', nom: 'Exemple semestriel 5,00 % 2026-2028', emetteur: 'Émetteur C', pays: 'CG', typeTitre: 'Obligation', nominal: 10000, statut: 'Actif', tauxFacial: 5, dateEcheance: '2028-09-30', dernierCours: 99.75, dateDernierCours: '2026-01-12' },
-  { id: ID_ACTION, isin: 'CM0000000045', nom: 'Société Exemple SA', emetteur: 'Société Exemple', pays: 'CM', typeTitre: 'Action', nominal: 10000, statut: 'Actif', tauxFacial: null, dateEcheance: null, dernierCours: 32000, dateDernierCours: '2026-01-12' },
+  { id: ID_IN_FINE, isin: 'CM0000000011', nom: 'Exemple in fine 6,50 % 2025-2030', emetteur: 'Émetteur A', pays: 'CM', typeTitre: 'Obligation', nominal: 10000, statut: 'Actif', tauxFacial: 6.5, dateEcheance: '2030-06-30', modeRemboursement: 'InFine', differeMois: 0, dernierCours: 98.5, dateDernierCours: '2026-01-12' },
+  { id: ID_AMORTI, isin: 'GA0000000020', nom: 'Exemple amortissable 6,00 % 2024-2029', emetteur: 'Émetteur B', pays: 'GA', typeTitre: 'Obligation', nominal: 10000, statut: 'Actif', tauxFacial: 6, dateEcheance: '2029-09-30', modeRemboursement: 'AmortissementConstant', differeMois: 12, dernierCours: 101, dateDernierCours: '2026-01-12' },
+  { id: ID_SEMESTRIEL, isin: 'CG0000000038', nom: 'Exemple semestriel 5,00 % 2026-2028', emetteur: 'Émetteur C', pays: 'CG', typeTitre: 'Obligation', nominal: 10000, statut: 'Actif', tauxFacial: 5, dateEcheance: '2028-09-30', modeRemboursement: 'InFine', differeMois: 0, dernierCours: 99.75, dateDernierCours: '2026-01-12' },
+  { id: ID_ACTION, isin: 'CM0000000045', nom: 'Société Exemple SA', emetteur: 'Société Exemple', pays: 'CM', typeTitre: 'Action', nominal: 10000, statut: 'Actif', tauxFacial: null, dateEcheance: null, modeRemboursement: null, differeMois: null, dernierCours: 32000, dateDernierCours: '2026-01-12' },
 ]
 
 const obligation = (titre, o) => ({ ...titre, obligation: { datePremierCoupon: null, ...o }, action: null })

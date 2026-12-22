@@ -14,7 +14,7 @@ import {
   ShieldAlert,
   Signpost,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { relancerVisite } from '../../components/accueil/visite'
 import { actionLaMoinsChere, filtrerLexique, fraisAchat, nominalCourant } from '../../components/debuter/guide'
 import { Page, Section } from '../../components/mise-en-page/MiseEnPage'
@@ -95,6 +95,11 @@ export default function Debuter() {
   const mots = useMemo(() => filtrerLexique(LEXIQUE[langue], recherche), [langue, recherche])
 
   const allerA = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // Arrivée avec une ancre (« /debuter#mots ») : on descend à cette partie.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (SOMMAIRE.some((x) => x.id === id)) document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [])
   const revoirVisite = () => {
     relancerVisite(window.localStorage)
     naviguer('/')

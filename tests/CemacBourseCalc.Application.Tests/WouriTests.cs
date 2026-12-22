@@ -74,6 +74,9 @@ public class WouriTests
                 ListerTitresQuery => (IReadOnlyList<TitreResumeDto>)
                 [
                     new(Socapalm, "CM0000010033", "SOCAPALM", "Société Camerounaise de Palmeraies", "CM", "Action", null, "Actif", null, null, 48_500m, new DateOnly(2026, 12, 15)),
+                    Emprunt("DIFFERE", "AmortissementConstant", 24),
+                    Emprunt("SANS DIFFERE", "AmortissementConstant", 0),
+                    Emprunt("A LA FIN", "InFine", 0),
                 ],
                 ObtenirResumeSeanceQuery => new ResumeSeanceDto(new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 14), null, true, 2660,
                     1113.72m, 0m, 4, 20, 1_122_250m, 0m, 0, 0, [], [new(Socapalm, "SOCAPALM", "Action", 10, 485_000m)], []),
@@ -90,6 +93,10 @@ public class WouriTests
 
     private static PoserQuestionWouriCommand Question(Guid? visiteur = null, string ip = Ip, string texte = "Que s'est-il passé hier ?") =>
         new(visiteur ?? Ami, ip, texte, "fr", []);
+
+    private static TitreResumeDto Emprunt(string nom, string mode, int differeMois) => new(
+        Guid.NewGuid(), "CM0000000011", nom, "Émetteur A", "CM", "Obligation", 10_000m, "Actif", 6m,
+        new DateOnly(2030, 6, 30), 100m, new DateOnly(2026, 12, 15), mode, differeMois);
 
     [Fact]
     public async Task Wouri_est_eteint_tant_que_l_administration_ne_l_a_pas_allume()
@@ -126,6 +133,9 @@ public class WouriTests
         Assert.Contains("SOCAPALM | Action | CM | 48500", contexte);
         Assert.Contains($"/titres/{Socapalm}", contexte);
         Assert.Contains("indice 1113.72", contexte);
+        Assert.Contains("2030-06-30 | amortissable, différé 24 mois | /titres/", contexte);
+        Assert.Contains("2030-06-30 | amortissable, sans différé | /titres/", contexte);
+        Assert.Contains("2030-06-30 | in fine | /titres/", contexte);
     }
 
     [Fact]
