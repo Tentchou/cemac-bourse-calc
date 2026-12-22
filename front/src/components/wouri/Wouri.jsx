@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
+import { useRoute } from '../../routeur/Routeur'
 import { wouriService } from '../../services'
 import { EVENEMENT_VISITE, visiteOuverte } from '../accueil/visite'
 import AvatarWouri from './AvatarWouri'
@@ -16,6 +17,12 @@ const BULLES_AMORCE = [
   { id: 'acheter', question: 'wouri.idee.3' },
   { id: 'seance', question: 'wouri.idee.1' },
 ]
+
+/**
+ * Pages où les bulles d'accueil restent cachées : elles couvriraient les montants à droite des lignes.
+ * Rien n'est marqué « vu » : le visiteur les verra sur une autre page.
+ */
+const PAGES_SANS_BULLES = ['calendrier']
 
 /** Durée de l'animation de sortie d'une bulle (cbc-wouri-sortie). */
 const DUREE_SORTIE = 300
@@ -35,6 +42,8 @@ const stockageLocal = () => {
  */
 export default function Wouri() {
   const { t, langue } = usePreferences()
+  const { route } = useRoute()
+  const bullesPermises = !PAGES_SANS_BULLES.includes(route.page)
   const [etat, setEtat] = useState(null)
   const [ouvert, setOuvert] = useState(false)
   const [amorces, setAmorces] = useState([])
@@ -136,7 +145,7 @@ export default function Wouri() {
     <>
       {!ouvert && !visite && (
         <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-2.5">
-          {amorces.length > 0 && (
+          {bullesPermises && amorces.length > 0 && (
             <div role="status" className="flex flex-col items-end gap-2">
               {BULLES_AMORCE.filter((b) => amorces.includes(b.id)).map(({ id, question }, rang) => (
                 <div
