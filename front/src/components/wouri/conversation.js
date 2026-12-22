@@ -11,7 +11,8 @@ export const ROLES = Object.freeze({ visiteur: 'visiteur', wouri: 'wouri' })
 export const STATUTS = Object.freeze({ repondu: 'Repondu', quota: 'QuotaAtteint', pause: 'EnPause', indisponible: 'Indisponible' })
 
 const CLE_VISITEUR = 'cbc-wouri-visiteur'
-const CLE_AMORCE = 'cbc-wouri-amorce'
+// v2 : les bulles d'accueil en verre (12/2026) ; nouvelle clé pour que les anciens visiteurs les voient une fois.
+const CLE_AMORCE = 'cbc-wouri-accueil-v2'
 const FORME_GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** L'identifiant du visiteur : tiré au hasard et gardé dans le navigateur (le compteur du jour en dépend). */
