@@ -18,11 +18,21 @@ const INSTITUTIONS = {
     teinte: 'border-cosumaf/45 bg-cosumaf/10 text-cosumaf-texte hover:bg-cosumaf/20 hover:border-cosumaf',
     point: 'bg-cosumaf',
   },
+  // Institutions de la zone (couleurs non relevées : teinte neutre de la charte).
+  cemac: { sigle: 'CEMAC', url: 'https://www.cemac.int/', teinte: 'border-bordure bg-surface text-texte hover:bg-voile hover:border-bordure-champ', point: 'bg-texte-2' },
+  beac: { sigle: 'BEAC', url: 'https://www.beac.int/', teinte: 'border-bordure bg-surface text-texte hover:bg-voile hover:border-bordure-champ', point: 'bg-texte-2' },
+  // La COBAC n'a pas de site à elle : sa page officielle est sur le site de la BEAC.
+  cobac: {
+    sigle: 'COBAC',
+    url: 'https://www.beac.int/supervision-bancaire/la-commission-bancaire/',
+    teinte: 'border-bordure bg-surface text-texte hover:bg-voile hover:border-bordure-champ',
+    point: 'bg-texte-2',
+  },
 }
 
 /**
- * Lien pilule vers le site officiel de la BVMAC ou de la COSUMAF, dans leurs couleurs.
- * code : 'bvmac' | 'cosumaf'. role : affiche le rôle après le sigle (« Bourse », « Régulateur »).
+ * Lien pilule vers le site officiel d'une institution (BVMAC et COSUMAF dans leurs couleurs).
+ * code : 'bvmac' | 'cosumaf' | 'cemac' | 'beac' | 'cobac'. role : affiche le rôle après le sigle (« Bourse », « Régulateur »…).
  * S'ouvre dans un nouvel onglet ; le nom complet est donné en info-bulle et aux lecteurs d'écran.
  */
 export default function LienInstitution({ code, role = false, className = '' }) {

@@ -8,13 +8,13 @@ import { LIENS } from './liens'
 const ANNEE = new Date().getFullYear()
 
 /** Titre d'une colonne du pied. */
-function TitreColonne({ children }) {
-  return <h2 className="mb-4 text-xs font-semibold tracking-wide text-texte uppercase">{children}</h2>
+function TitreColonne({ className = '', children }) {
+  return <h2 className={`mb-4 text-xs font-semibold tracking-wide text-texte uppercase ${className}`}>{children}</h2>
 }
 
 /**
  * Pied de page en 3 colonnes (empilées sur mobile) : la marque et sa mention, les pages du site,
- * les sources officielles. Dessous : © et « Haut de page ».
+ * les sources officielles (le marché, puis la zone CEMAC). Dessous : © et « Haut de page ».
  */
 export default function PiedDePage() {
   const { t } = usePreferences()
@@ -70,6 +70,14 @@ export default function PiedDePage() {
             <li>
               <LienInstitution code="cosumaf" role />
             </li>
+          </ul>
+          <TitreColonne className="mt-6">{t('pied.zone')}</TitreColonne>
+          <ul className="flex flex-col items-start gap-2">
+            {['cemac', 'beac', 'cobac'].map((code) => (
+              <li key={code}>
+                <LienInstitution code={code} role />
+              </li>
+            ))}
           </ul>
         </div>
       </div>
