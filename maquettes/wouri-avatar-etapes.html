@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : visage de Wouri et section « En 3 étapes »</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--bordure:#d8d3c7;--orange:#f59e0b;--vert:#1a7f4b;--vert-fond:#e3f4ea}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--bordure:#2e3f66;--vert:#4ade80;--vert-fond:#16392c}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.45}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}
+h2.partie{font-size:18px;margin:34px 0 6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:14px}
+.zone{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;padding:24px}
+
+/* ---------- Partie 1 : visages ---------- */
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.option{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:18px}
+.option h3{font-size:15px;margin-bottom:4px}
+.option p{font-size:13px;color:var(--texte-2);margin-bottom:14px}
+.reco{display:inline-block;font-size:11px;font-weight:700;background:var(--vert-fond);color:var(--vert);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.tailles{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.av{flex:none;display:grid;place-items:center;border-radius:999px;background:var(--surface);color:var(--action);border:1px solid var(--bordure)}
+.av svg{width:66%;height:66%}
+.av.g{width:72px;height:72px}.av.m{width:40px;height:40px}.av.p{width:32px;height:32px}
+.bulle{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 6px;border-radius:999px;background:var(--action);color:#fff;font-weight:700;font-size:15px}
+[data-theme=sombre] .bulle{color:#14213d}
+.bulle .av{width:40px;height:40px;border:0}
+/* clignement des yeux, discret, toutes les 5 s */
+.oeil{transform-box:fill-box;transform-origin:center;animation:cligne 5s infinite}
+@keyframes cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.oeil{animation:none}}
+
+/* ---------- Partie 2 : étapes ---------- */
+.titre-section{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;margin-bottom:6px}
+.sous{color:var(--texte-2);margin-bottom:22px;font-size:15px}
+.etapes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative}
+.etape{background:var(--surface);border:1px solid var(--bordure);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.scene{background:var(--voile);padding:18px;height:200px;display:flex;align-items:center;justify-content:center}
+.ecranmini{width:100%;max-width:280px;background:var(--surface);border:1px solid var(--bordure);border-radius:12px;padding:12px;font-size:12.5px;box-shadow:0 6px 18px rgba(20,33,61,.08)}
+.ecranmini .lab{font-size:11px;color:var(--texte-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;font-weight:600}
+.ligne-titre{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px}
+.ligne-titre+.ligne-titre{margin-top:2px}
+.ligne-titre.sel{background:color-mix(in srgb,var(--action) 12%,transparent);outline:2px solid var(--action)}
+.ligne-titre b{font-size:13px}
+.type{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--voile);color:var(--texte-2)}
+.champ{display:flex;justify-content:space-between;border:1px solid var(--bordure);border-radius:8px;padding:6px 9px;margin-bottom:6px}
+.champ span{color:var(--texte-2)}
+.champ b{font-variant-numeric:tabular-nums}
+.champ.actif{border-color:var(--action);outline:2px solid color-mix(in srgb,var(--action) 30%,transparent)}
+.bouton{background:var(--action);color:#fff;text-align:center;border-radius:8px;padding:7px;font-weight:700}
+[data-theme=sombre] .bouton,[data-theme=sombre] .cta{color:#14213d}
+.res .total{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.res .calc{display:flex;justify-content:space-between;color:var(--texte-2);padding:3px 0;border-top:1px dashed var(--bordure);font-variant-numeric:tabular-nums}
+.exemple{float:right;font-size:10px;font-weight:700;color:var(--texte-2);border:1px solid var(--bordure);border-radius:999px;padding:0 6px;text-transform:none;letter-spacing:0}
+.corps{display:flex;gap:14px;padding:18px 20px 20px}
+.num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--orange);color:#14213d;font-weight:800}
+.corps h3{font-size:16px;margin-bottom:4px}
+.corps p{font-size:14px;color:var(--texte-2)}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:var(--action);color:#fff;font-weight:700;border-radius:999px;padding:12px 22px;text-decoration:none}
+
+/* Option B : frise */
+.frise{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative}
+.frise::before{content:"";position:absolute;top:28px;left:16%;right:16%;border-top:2px dashed var(--bordure)}
+.pas{text-align:center;position:relative}
+.rond{width:56px;height:56px;margin:0 auto 12px;border-radius:999px;background:var(--surface);border:2px solid var(--action);color:var(--action);display:grid;place-items:center;position:relative}
+.rond svg{width:26px;height:26px}
+.rond i{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:999px;background:var(--orange);color:#14213d;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center}
+.pas h3{font-size:16px;margin-bottom:4px}
+.pas p{font-size:14px;color:var(--texte-2);max-width:260px;margin:0 auto}
+
+/* Téléphone 360 px */
+.tel{width:360px;padding:16px}
+.tel .titre-section{font-size:22px}
+.tel .etapes,.tel .frise{grid-template-columns:1fr;gap:14px}
+.tel .scene{height:auto;min-height:150px}
+.tel .frise::before{top:28px;bottom:28px;left:43px;right:auto;border-top:0;border-left:2px dashed var(--bordure)}
+.tel .pas{text-align:left;display:flex;gap:14px;align-items:flex-start}
+.tel .rond{margin:0;flex:none}
+.tel .pas p{margin:0}
+.tel .cta{display:flex;justify-content:center}
+.cadres{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.leg{font-size:12px;font-weight:600;color:#4a5568;margin:0 0 6px 4px}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button>
+  <button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-langue="fr" aria-pressed="true">FR</button>
+  <button data-langue="en" aria-pressed="false">EN</button>
+</div>
+
+<h1>Maquette : visage de Wouri et section « En 3 étapes »</h1>
+<p class="note">Deux questions à valider. Rien n'est codé dans le site. Les chiffres des petits écrans sont un exemple marqué « Exemple ».</p>
+
+<!-- ================= PARTIE 1 ================= -->
+<h2 class="partie">1. Le visage de Wouri</h2>
+<p class="note">Aujourd'hui : deux vagues. C'est joli, mais on ne comprend pas que c'est une assistante. Trois choix :</p>
+<div class="zone">
+  <div class="choix">
+    <div class="option">
+      <h3>A. Les vagues (actuel)</h3>
+      <p data-fr="Rappelle le fleuve Wouri. Mais on ne voit pas qu'on peut lui parler." data-en="Recalls the Wouri river. But nothing says you can talk to it.">Rappelle le fleuve Wouri. Mais on ne voit pas qu'on peut lui parler.</p>
+      <div class="tailles">
+        <span class="av g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6-1"/><path d="M2 15c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6-1"/></svg></span>
+        <span class="av m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6-1"/><path d="M2 15c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6-1"/></svg></span>
+      </div>
+      <span class="bulle"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6-1"/><path d="M2 15c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6-1"/></svg></span><span data-fr="Demander à Wouri" data-en="Ask Wouri">Demander à Wouri</span></span>
+    </div>
+
+    <div class="option">
+      <h3>B. Tête de robot classique</h3>
+      <p data-fr="Tout le monde comprend : c'est une IA. Mais c'est le visage de tous les sites." data-en="Everyone gets it: it's an AI. But every site uses this face.">Tout le monde comprend : c'est une IA. Mais c'est le visage de tous les sites.</p>
+      <div class="tailles">
+        <span class="av g" data-robot="b"></span><span class="av m" data-robot="b"></span><span class="av p" data-robot="b"></span>
+      </div>
+      <span class="bulle"><span class="av" data-robot="b"></span><span data-fr="Demander à Wouri" data-en="Ask Wouri">Demander à Wouri</span></span>
+    </div>
+
+    <div class="option">
+      <h3>C. Robot du Wouri <span class="reco">Conseillé</span></h3>
+      <p data-fr="Une tête de robot qui cligne des yeux, avec une vague pour bouche : on voit l'assistante ET le fleuve." data-en="A robot head that blinks, with a wave for a mouth: you see the assistant AND the river.">Une tête de robot qui cligne des yeux, avec une vague pour bouche : on voit l'assistante ET le fleuve.</p>
+      <div class="tailles">
+        <span class="av g" data-robot="c"></span><span class="av m" data-robot="c"></span><span class="av p" data-robot="c"></span>
+      </div>
+      <span class="bulle"><span class="av" data-robot="c"></span><span data-fr="Demander à Wouri" data-en="Ask Wouri">Demander à Wouri</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PARTIE 2 ================= -->
+<h2 class="partie">2. La section « En 3 étapes »</h2>
+<p class="note">Aujourd'hui : des barres grises sans texte, et « T+3 jours ouvrés » qu'un débutant ne comprend pas. Deux choix, avec des textes plus simples et un bouton pour commencer.</p>
+
+<p class="leg">Option A : petits écrans lisibles (vrais libellés) <span class="reco">Conseillé</span></p>
+<div class="cadres">
+  <div class="zone" style="flex:1;min-width:820px" data-etapes="a"></div>
+  <div class="zone tel" data-etapes="a"></div>
+</div>
+
+<p class="leg" style="margin-top:24px">Option B : frise simple avec icônes (plus sobre, sans image)</p>
+<div class="cadres">
+  <div class="zone" style="flex:1;min-width:820px" data-etapes="b"></div>
+  <div class="zone tel" data-etapes="b"></div>
+</div>
+
+<template id="robot-b">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5v3"/><circle cx="12" cy="2.5" r="1" fill="currentColor"/>
+    <rect x="4" y="5.5" width="16" height="13" rx="4"/>
+    <path d="M2 11v3M22 11v3"/>
+    <circle class="oeil" cx="9" cy="11" r="1.6" fill="currentColor" stroke="none"/>
+    <circle class="oeil" cx="15" cy="11" r="1.6" fill="currentColor" stroke="none"/>
+    <path d="M9.5 15h5"/>
+  </svg>
+</template>
+<template id="robot-c">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.8v2.7"/><circle cx="12" cy="2.5" r="1.1" fill="currentColor"/>
+    <rect x="3.5" y="5.5" width="17" height="14" rx="6"/>
+    <ellipse class="oeil" cx="9" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none"/>
+    <ellipse class="oeil" cx="15" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none"/>
+    <path d="M7.5 15.3c1.1-1 2.1-1 3 0s2 1 3 0 2-1 3 0"/>
+  </svg>
+</template>
+
+<script>
+const T = {
+  fr: {
+    titre: 'En 3 étapes', sous: 'Un calcul complet en moins d’une minute.',
+    e1: 'Choisissez un titre', e1t: 'Une action ou une obligation de la BVMAC, dans la liste.',
+    e2: 'Entrez votre ordre', e2t: 'La date, la quantité et le cours. Nous trouvons la date de règlement pour vous.',
+    e3: 'Lisez le résultat', e3t: 'Le montant total, puis chaque frais avec son calcul.',
+    cta: 'Faire mon premier calcul', liste: 'Titres', action: 'Action', oblig: 'Obligation',
+    ordre: 'Votre ordre', date: 'Date', qte: 'Quantité', cours: 'Cours', calc: 'Calculer',
+    res: 'Montant à payer', brut: '100 × 1 000', frais: 'Frais', ex: 'Exemple'
+  },
+  en: {
+    titre: 'In 3 steps', sous: 'A full calculation in under a minute.',
+    e1: 'Pick a security', e1t: 'A BVMAC share or bond, from the list.',
+    e2: 'Enter your order', e2t: 'Date, quantity and price. We find the settlement date for you.',
+    e3: 'Read the result', e3t: 'The total amount, then each fee with its calculation.',
+    cta: 'Start my first calculation', liste: 'Securities', action: 'Share', oblig: 'Bond',
+    ordre: 'Your order', date: 'Date', qte: 'Quantity', cours: 'Price', calc: 'Calculate',
+    res: 'Amount to pay', brut: '100 × 1,000', frais: 'Fees', ex: 'Example'
+  }
+}
+const ICONES = {
+  liste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
+  stylo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8"/></svg>',
+  ampoule: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>'
+}
+let langue = 'fr'
+function etapesA(t){
+  return `<div class="titre-section">${t.titre}</div><p class="sous">${t.sous}</p>
+  <ol class="etapes">
+    <li class="etape"><div class="scene"><div class="ecranmini"><div class="lab">${t.liste}</div>
+      <div class="ligne-titre"><b>SEMC</b><span class="type">${t.action}</span></div>
+      <div class="ligne-titre sel"><b>SOCAPALM</b><span class="type">${t.action}</span></div>
+      <div class="ligne-titre"><b>${t.oblig} …</b><span class="type">${t.oblig}</span></div></div></div>
+      <div class="corps"><span class="num">1</span><div><h3>${t.e1}</h3><p>${t.e1t}</p></div></div></li>
+    <li class="etape"><div class="scene"><div class="ecranmini"><div class="lab">${t.ordre} <span class="exemple">${t.ex}</span></div>
+      <div class="champ"><span>${t.date}</span><b>22/12/2026</b></div>
+      <div class="champ actif"><span>${t.qte}</span><b>100</b></div>
+      <div class="champ"><span>${t.cours}</span><b>1 000 FCFA</b></div>
+      <div class="bouton">${t.calc}</div></div></div>
+      <div class="corps"><span class="num">2</span><div><h3>${t.e2}</h3><p>${t.e2t}</p></div></div></li>
+    <li class="etape"><div class="scene"><div class="ecranmini res"><div class="lab">${t.res} <span class="exemple">${t.ex}</span></div>
+      <div class="total">100 000 FCFA + ${t.frais.toLowerCase()}</div>
+      <div class="calc"><span>${t.brut}</span><b>100 000</b></div>
+      <div class="calc"><span>${t.frais}</span><b>…</b></div></div></div>
+      <div class="corps"><span class="num">3</span><div><h3>${t.e3}</h3><p>${t.e3t}</p></div></div></li>
+  </ol><a class="cta" href="#">${t.cta} →</a>`
+}
+function etapesB(t){
+  const pas = [[ICONES.liste,t.e1,t.e1t],[ICONES.stylo,t.e2,t.e2t],[ICONES.calc,t.e3,t.e3t]]
+  return `<div class="titre-section">${t.titre}</div><p class="sous">${t.sous}</p><ol class="frise">${
+    pas.map(([ic,h,p],i)=>`<li class="pas"><span class="rond">${ic}<i>${i+1}</i></span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')
+  }</ol><a class="cta" href="#">${t.cta} →</a>`
+}
+function rendre(){
+  const t = T[langue]
+  document.querySelectorAll('[data-etapes=a]').forEach(z=>z.innerHTML=etapesA(t))
+  document.querySelectorAll('[data-etapes=b]').forEach(z=>z.innerHTML=etapesB(t))
+  document.querySelectorAll('[data-fr]').forEach(e=>e.textContent=e.dataset[langue])
+}
+document.querySelectorAll('[data-robot]').forEach(e=>e.innerHTML=document.getElementById('robot-'+e.dataset.robot).innerHTML)
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.zone').forEach(z=>z.dataset.theme=b.dataset.themeBtn)
+  document.querySelectorAll('[data-theme-btn]').forEach(x=>x.setAttribute('aria-pressed',x===b))
+})
+document.querySelectorAll('[data-langue]').forEach(b=>b.onclick=()=>{
+  langue=b.dataset.langue; rendre()
+  document.querySelectorAll('[data-langue]').forEach(x=>x.setAttribute('aria-pressed',x===b))
+})
+rendre()
+</script>
+</body>
+</html>

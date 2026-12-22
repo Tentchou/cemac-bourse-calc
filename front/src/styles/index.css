@@ -186,6 +186,22 @@
   animation: cbc-wouri-point 1s ease-in-out infinite;
 }
 
+/* Wouri cligne des yeux, discrètement, toutes les 5 secondes. */
+@keyframes cbc-wouri-cligne {
+  0%, 94%, 100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+.wouri-oeil {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cbc-wouri-cligne 5s infinite;
+}
+
 /* ---------- Panneau latéral : glisse depuis la droite, le voile s'assombrit. ---------- */
 @keyframes cbc-glisser {
   from {
