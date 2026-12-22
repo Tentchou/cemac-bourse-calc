@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
 import { Lien, useRoute } from '../../routeur/Routeur'
 import { Logo } from '../icones/Icones'
-import { LIENS } from './liens'
+import { LIENS, LIENS_COMPLETS } from './liens'
 import Reglages from './Reglages'
 
 /**
@@ -96,7 +96,7 @@ export default function EnTete() {
         <div>
           <div className="mx-auto max-w-6xl px-4 pb-4">
             <nav aria-label={t('nav.principale')} className="flex flex-col gap-1 border-t border-bordure/70 pt-3">
-              {LIENS.map(({ vers, cle, icone: Icone, pages }) => {
+              {LIENS_COMPLETS.map(({ vers, cle, icone: Icone, pages }) => {
                 const actif = pages.includes(route.page)
                 return (
                   <Lien key={vers} vers={vers} aria-current={actif ? 'page' : undefined} className={`${lienClasses(actif)} h-12`} onClick={() => setMenuOuvert(false)}>

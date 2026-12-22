@@ -1,6 +1,7 @@
-import { Info } from 'lucide-react'
+import { Info, Mail } from 'lucide-react'
 import { useEffect } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
+import { Lien, useRoute } from '../../routeur/Routeur'
 import { suiviPresence } from '../../services'
 import AvisDemarrage from '../ui/AvisDemarrage'
 import BarreChargement from '../ui/BarreChargement'
@@ -8,9 +9,10 @@ import EnTete from './EnTete'
 import Wouri from '../wouri/Wouri'
 import PiedDePage from './PiedDePage'
 
-/** Le cadre de toutes les pages publiques : en-tête, mention éducative, contenu, pied de page, Wouri. */
+/** Le cadre de toutes les pages publiques : en-tête, mention éducative et contact, contenu, pied de page, Wouri. */
 export default function Disposition({ children }) {
   const { t } = usePreferences()
+  const { route } = useRoute()
   // Toutes les pages publiques comptent dans « en ligne » (le nombre s'affiche sur l'accueil).
   useEffect(() => suiviPresence.demarrer(), [])
   return (
@@ -28,6 +30,15 @@ export default function Disposition({ children }) {
         <span className="flex-1">{t('site.avertissement')}</span>
         {import.meta.env.MODE === 'exemple' && (
           <span className="shrink-0 rounded-full bordure-fine bg-surface px-2.5 py-0.5 font-medium text-orange-texte">{t('site.exemple')}</span>
+        )}
+        {route.page !== 'apropos' && (
+          <Lien
+            vers="/a-propos"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-bordure bg-surface px-3 font-medium text-action transition-colors duration-150 hover:border-action/60 hover:bg-voile focus-visible:ring-2 focus-visible:ring-action focus-visible:outline-none"
+          >
+            <Mail aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            {t('apropos.contact')}
+          </Lien>
         )}
       </p>
 

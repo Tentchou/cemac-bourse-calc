@@ -10,5 +10,5 @@ export const LIENS = [
   { vers: '/methodes', cle: 'nav.methodes', icone: BookOpen, pages: ['methodes'] },
 ]
 
-/** Les liens du pied : les pages du menu, puis « À propos » (le menu est déjà plein). */
-export const LIENS_PIED = [...LIENS, { vers: '/a-propos', cle: 'nav.apropos', icone: Info, pages: ['apropos'] }]
+/** Pied de page et menu du téléphone : les pages du menu, puis « À propos » (le menu d'ordinateur est plein). */
+export const LIENS_COMPLETS = [...LIENS, { vers: '/a-propos', cle: 'nav.apropos', icone: Info, pages: ['apropos'] }]
