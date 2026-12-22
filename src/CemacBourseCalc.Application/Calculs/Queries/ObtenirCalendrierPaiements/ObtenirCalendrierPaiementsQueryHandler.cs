@@ -47,7 +47,7 @@ public sealed class ObtenirCalendrierPaiementsQueryHandler(ILectureCalendrier ca
             paiements.AddRange(r.Lignes
                 .Where(l => l.DatePaiement >= q.Du && l.DatePaiement <= q.Au)
                 .Select(l => new PaiementCalendrierDto(
-                    o.TitreId, o.Caracteristiques.Nom, o.Pays, l.DatePaiement,
+                    o.TitreId, o.Caracteristiques.Nom, o.Pays, l.DatePaiement, l.NominalDebutParTitre,
                     l.CouponParTitre, l.CapitalParTitre, l.CouponParTitre + l.CapitalParTitre,
                     l.NominalRestantApresParTitre == 0m)));
         }

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : mon portefeuille</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7;--orange:#f08a24;--orange-texte:#a9520b;--vert:#1a7f4b;--vert-fond:#e3f4ea;--rouge:#b42318;--rouge-fond:#fdecea}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66;--orange:#f08a24;--orange-texte:#f08a24;--vert:#4ade80;--vert-fond:#16392c;--rouge:#ff8a80;--rouge-fond:#3d2230}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.45}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1.m{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:16px}
+
+.cadre{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;padding:28px;margin:0 auto 0 0;max-width:1040px}
+.cadre.tel{width:360px;padding:16px}
+.chiffres{font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+
+/* En-tête */
+.tete{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.tete .ic{width:40px;height:40px;border-radius:999px;background:color-mix(in srgb,var(--action) 14%,transparent);color:var(--action);display:grid;place-items:center;flex:none}
+.tete h2{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.tel .tete h2{font-size:22px}
+.intro{color:var(--texte-2);margin-bottom:12px;max-width:640px}
+.prive{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--vert);background:var(--vert-fond);border-radius:999px;padding:6px 12px;margin-bottom:20px}
+.tel .prive{border-radius:12px;align-items:flex-start}
+
+/* Résumé */
+.resume{background:linear-gradient(135deg,color-mix(in srgb,var(--action) 16%,var(--surface)),var(--surface));border:1px solid var(--bordure);border-radius:18px;padding:20px 22px;margin-bottom:20px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px;align-items:start}
+.tel .resume{grid-template-columns:1fr;gap:16px;padding:16px}
+.lab{font-size:12px;font-weight:700;color:var(--texte-2);text-transform:uppercase;letter-spacing:.05em}
+.lab.bleu{color:var(--action)}
+.gros{font-size:32px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin:4px 0}
+.tel .gros{font-size:28px}
+.moyen{font-size:22px;font-weight:800;margin:4px 0}
+.sous{font-size:13px;color:var(--texte-2)}
+.barre{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--voile);margin:10px 0 6px}
+.barre i{display:block}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--texte-2)}
+.legende b{color:var(--texte)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:999px;margin-right:5px;vertical-align:0}
+.var{display:inline-flex;align-items:center;gap:4px;font-weight:700;border-radius:999px;padding:2px 9px;font-size:13px}
+.var.plus{background:var(--vert-fond);color:var(--vert)}
+.var.moins{background:var(--rouge-fond);color:var(--rouge)}
+
+/* Colonnes */
+.colonnes{display:grid;grid-template-columns:1.45fr 1.2fr;gap:20px;align-items:start}
+.tel .colonnes{grid-template-columns:1fr}
+.bloc-tete{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.bloc-tete h3{font-size:17px}
+.btn{height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--action);color:var(--sur-action);font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn.second{background:var(--surface);color:var(--texte);border:1px solid var(--bordure)}
+
+/* Une ligne */
+.lignes{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0}
+.ligne{background:var(--surface);border:1px solid var(--bordure);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.nom{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nom a{color:inherit;text-decoration:none}
+.nom a:hover{text-decoration:underline}
+.drap{flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.type{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;text-transform:uppercase;letter-spacing:.03em}
+.type.action{background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action)}
+.type.oblig{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange-texte)}
+.calc{font-size:13px;color:var(--texte-2)}
+.valeur{text-align:right}
+.tel .ligne{grid-template-columns:1fr}
+.tel .valeur{text-align:left}
+.valeur b{display:block;font-size:17px;font-weight:800}
+.extra{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px dashed var(--bordure);padding-top:8px;margin-top:2px;font-size:13px;color:var(--texte-2)}
+.actions-ligne{display:flex;gap:4px;flex:none}
+.infos{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;min-width:0}
+.infos.pile{flex-direction:column;align-items:flex-start}
+.ico{width:34px;height:34px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--texte-2);display:grid;place-items:center;cursor:pointer}
+.ico:hover{background:var(--voile);color:var(--texte)}
+.ico.suppr:hover{color:var(--rouge)}
+
+/* Formulaire d'ajout */
+.form{background:var(--surface);border:2px solid var(--action);border-radius:16px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.tel .form{grid-template-columns:1fr}
+.champ label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.champ small{display:block;font-size:12px;color:var(--texte-2);margin-top:4px}
+.champ input,.champ select{width:100%;height:44px;border:1px solid color-mix(in srgb,var(--bordure) 45%,var(--texte-2));border-radius:12px;background:var(--fond);color:var(--texte);font:500 15px Inter,system-ui,sans-serif;padding:0 12px}
+.form .boutons{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.tel .form .boutons{flex-direction:column-reverse}
+.tel .form .boutons .btn{justify-content:center}
+
+/* Paiements */
+.paie-liste{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.paie{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--bordure);border-radius:12px;padding:9px 12px}
+.jour{text-align:center;border-radius:10px;background:var(--voile);padding:4px 0}
+.jour b{display:block;font-size:17px;font-weight:800;line-height:1.1}
+.jour small{font-size:10.5px;font-weight:700;color:var(--texte-2);text-transform:uppercase}
+.paie .t{font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paie>div{min-width:0}
+.paie .d{font-size:12px;color:var(--texte-2)}
+.paie .m{font-weight:800;font-size:14.5px;text-align:right}
+.lien{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--action);text-decoration:none}
+.vide-paie{font-size:13px;color:var(--texte-2);background:var(--voile);border-radius:12px;padding:12px}
+
+/* État vide */
+.vide{background:var(--surface);border:1px dashed var(--bordure);border-radius:18px;padding:36px 20px;text-align:center}
+.vide .ic{width:56px;height:56px;border-radius:999px;background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action);display:grid;place-items:center;margin:0 auto 12px}
+.vide h3{font-size:19px;margin-bottom:6px}
+.vide p{color:var(--texte-2);max-width:440px;margin:0 auto 16px}
+.vide ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;max-width:360px;margin:0 auto 18px;text-align:left;font-size:14px}
+.vide li{display:flex;gap:8px}
+.vide li span{color:var(--vert);font-weight:800}
+
+.aide{font-size:13px;color:var(--texte-2);background:var(--voile);border-radius:12px;padding:12px 14px;margin-top:20px}
+.aide b{color:var(--texte)}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button>
+  <button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-langue="fr" aria-pressed="true">FR</button>
+  <button data-langue="en" aria-pressed="false">EN</button>
+  <button data-largeur="large" aria-pressed="true">Ordinateur</button>
+  <button data-largeur="tel" aria-pressed="false">Téléphone 360 px</button>
+  <button data-contenu="plein" aria-pressed="true">Avec des titres</button>
+  <button data-contenu="vide" aria-pressed="false">Premier passage (vide)</button>
+</div>
+
+<h1 class="m">Maquette : mon portefeuille</h1>
+<p class="note">Vraies données du site : cours de la séance du 21/12/2026, capital restant et paiements tirés des échéanciers, vus le 22/12/2026. Nouvelle page « Mon portefeuille » dans le menu, après « Calendrier ». Sans compte : tout reste dans le navigateur du visiteur. Essayez : « Ajouter un titre », le crayon (modifier), la corbeille (retirer).</p>
+
+<div class="cadre" id="cadre"></div>
+
+<script>
+const AUJ = '2026-12-22', SEANCE = '2026-12-21'
+/* Les 41 titres du site, réduits ici à ceux utiles à la maquette (cours de la séance du 21/12/2026). */
+const TITRES = [
+  {id:'semc', nom:'SEMC', pays:'CM', type:'action', cours:53000},
+  {id:'socapalm', nom:'SOCAPALM', pays:'CM', type:'action', cours:48500},
+  {id:'safacam', nom:'SAFACAM', pays:'CM', type:'action', cours:38500},
+  {id:'bgfi', nom:'BGFI HC', pays:'GA', type:'action', cours:86000},
+  {id:'scgre', nom:'SCG-Ré', pays:'GA', type:'action', cours:19900},
+  /* Obligations : cours en % du capital restant par titre (nominal 10 000 FCFA au départ). */
+  {id:'ecmr675', nom:'ECMR 6,75% NET 2023-2029', pays:'CM', type:'oblig', coursPct:99, restant:10000,
+    paiements:[{date:'2027-06-23',coupon:675,capital:3333.33}]},
+  {id:'eog65', nom:'EOG 6,5% NET 2024-2029', pays:'GA', type:'oblig', coursPct:100, restant:10000,
+    paiements:[{date:'2027-03-29',coupon:650,capital:3333.33}]},
+  {id:'acep7', nom:'ACEP 7% BRUT 2024-2027', pays:'CM', type:'oblig', coursPct:100, restant:6000,
+    paiements:[{date:'2026-12-30',coupon:210,capital:2000},{date:'2027-06-30',coupon:140,capital:2000}]},
+  {id:'bdeac56', nom:'BDEAC 5,6% NET 2021-2028', pays:'CG', type:'oblig', coursPct:98.5, restant:4000,
+    paiements:[{date:'2027-12-08',coupon:224,capital:2000}]},
+]
+const DEPART = [
+  {id:'semc', qte:20, prix:50000},
+  {id:'socapalm', qte:10, prix:50000},
+  {id:'eog65', qte:15},
+  {id:'ecmr675', qte:10},
+  {id:'acep7', qte:8},
+  {id:'bdeac56', qte:5},
+]
+const sv=(c)=>`<svg class="drap" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true">${c}</svg>`
+const DRAPEAU = {
+  CM: sv('<rect width="10" height="20" fill="#007a5e"/><rect x="10" width="10" height="20" fill="#ce1126"/><rect x="20" width="10" height="20" fill="#fcd116"/><path d="M15 6.5l1 3h3l-2.5 1.8 1 3-2.5-1.8-2.5 1.8 1-3L11 9.5h3z" fill="#fcd116"/>'),
+  CG: sv('<rect width="30" height="20" fill="#fbde4a"/><path d="M0 0h20L0 20z" fill="#009543"/><path d="M30 0v20H10z" fill="#dc241f"/>'),
+  GA: sv('<rect width="30" height="7" fill="#009e60"/><rect y="7" width="30" height="6" fill="#fcd116"/><rect y="13" width="30" height="7" fill="#3a75c4"/>'),
+}
+const I = {
+  sac:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  sacGros:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  cadenas:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  crayon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  corbeille:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+}
+const T = {
+  fr:{loc:'fr-FR', fcfa:'FCFA', titre:'Mon portefeuille', intro:'Notez les titres que vous avez. Vous voyez ce qu’ils valent au dernier cours et ce qu’ils vont vous verser.',
+      prive:'Sans compte. Rien n’est envoyé : votre portefeuille reste sur cet appareil, dans ce navigateur.',
+      valeur:'Valeur au dernier cours', seance:d=>`Séance du ${d}`, actions:'Actions', obligs:'Obligations',
+      recevoir:'À recevoir sur 12 mois', recevoirSous:'Coupons et remboursements de vos obligations',
+      pv:'Gain ou perte (actions)', pvSous:'Par rapport au prix que vous avez noté', pvAucun:'Notez un prix payé pour le voir',
+      mesTitres:'Mes titres', ajouter:'Ajouter un titre', action:'Action', oblig:'Obligation',
+      calcAction:(q,c)=>`${q} × ${c}`, calcOblig:(q,p,r)=>`${q} × ${p} % de ${r}`,
+      paye:p=>`Payé ${p} par action`, sansPrix:'Prix payé non noté',
+      restant:r=>`Capital restant : ${r} par titre`, prochain:(d,m)=>`Prochain paiement : ${d} · ${m}`, aucun:'Pas de paiement dans les 12 mois',
+      modifier:'Modifier', retirer:'Retirer',
+      fTitre:'Titre', fQte:'Quantité', fPrix:'Prix payé par action', fPrixAide:'Facultatif. Sert à calculer votre gain ou perte.', fPrixOblig:'Pour une obligation, on suit le capital restant.',
+      choisir:'Choisir un titre…', annuler:'Annuler', enregistrer:'Enregistrer', ajouterBtn:'Ajouter',
+      paiements:'Mes prochains paiements', paiementsSous:'12 prochains mois', voirCal:'Voir tout le calendrier →', aucunPaie:'Aucune de vos obligations ne paie dans les 12 mois. Les actions versent des dividendes : ils seront ajoutés quand la société les annonce.',
+      coupon:'Coupon', remb:'Remboursement', titresN:n=>n===1?'1 titre':`${n} titres`,
+      videTitre:'Votre portefeuille est vide', videTexte:'Ajoutez les titres que vous avez achetés. En 1 minute, vous voyez :',
+      videPoints:['ce que vaut votre portefeuille aujourd’hui','les coupons et remboursements à venir, date par date','votre gain ou perte sur chaque action'],
+      aide:'<b>Valeur au dernier cours</b> : ce que valent vos titres au prix de la dernière séance, frais de vente non compris. Pour une obligation, le cours est un pourcentage du capital qui reste à rembourser. Montants avant impôt pour les obligations « BRUT ». Effacer les données du navigateur efface aussi le portefeuille. Outil éducatif, pas un conseil en investissement.'},
+  en:{loc:'en-GB', fcfa:'XAF', titre:'My portfolio', intro:'Write down the securities you own. See what they are worth at the last price and what they will pay you.',
+      prive:'No account. Nothing is sent: your portfolio stays on this device, in this browser.',
+      valeur:'Value at last price', seance:d=>`Session of ${d}`, actions:'Shares', obligs:'Bonds',
+      recevoir:'To receive in 12 months', recevoirSous:'Coupons and repayments from your bonds',
+      pv:'Gain or loss (shares)', pvSous:'Compared with the price you noted', pvAucun:'Note a purchase price to see it',
+      mesTitres:'My securities', ajouter:'Add a security', action:'Share', oblig:'Bond',
+      calcAction:(q,c)=>`${q} × ${c}`, calcOblig:(q,p,r)=>`${q} × ${p}% of ${r}`,
+      paye:p=>`Paid ${p} per share`, sansPrix:'Purchase price not noted',
+      restant:r=>`Capital left: ${r} per bond`, prochain:(d,m)=>`Next payment: ${d} · ${m}`, aucun:'No payment in the next 12 months',
+      modifier:'Edit', retirer:'Remove',
+      fTitre:'Security', fQte:'Quantity', fPrix:'Price paid per share', fPrixAide:'Optional. Used to work out your gain or loss.', fPrixOblig:'For a bond, we follow the capital left.',
+      choisir:'Choose a security…', annuler:'Cancel', enregistrer:'Save', ajouterBtn:'Add',
+      paiements:'My upcoming payments', paiementsSous:'Next 12 months', voirCal:'See the full calendar →', aucunPaie:'None of your bonds pays in the next 12 months. Shares pay dividends: they will be added once the company announces them.',
+      coupon:'Coupon', remb:'Repayment', titresN:n=>n===1?'1 security':`${n} securities`,
+      videTitre:'Your portfolio is empty', videTexte:'Add the securities you bought. In 1 minute, you see:',
+      videPoints:['what your portfolio is worth today','upcoming coupons and repayments, date by date','your gain or loss on each share'],
+      aide:'<b>Value at last price</b>: what your securities are worth at the last session’s price, selling fees not included. For a bond, the price is a percentage of the capital still to be repaid. Amounts before tax for “BRUT” bonds. Clearing your browser data also clears the portfolio. Educational tool, not investment advice.'}
+}
+const etat = {langue:'fr', theme:'clair', largeur:'large', contenu:'plein', lignes:structuredClone(DEPART), form:null}
+
+const titre = id => TITRES.find(t=>t.id===id)
+function f(v,t,signe){const r=Math.round(v), s=Math.abs(r).toLocaleString(t.loc).replace(/\u202f/g,'\u00a0'); return (r<0?'−':signe&&r>0?'+':'')+s+'\u00a0'+t.fcfa}
+const nb = (v,t)=>v.toLocaleString(t.loc).replace(/\u202f/g,'\u00a0')
+const dCourt = (iso,t)=>new Date(iso).toLocaleDateString(t.loc,{day:'numeric',month:'short'}).replace('.','')
+const dLong = (iso,t)=>new Date(iso).toLocaleDateString(t.loc,{day:'numeric',month:'long',year:'numeric'})
+const fin12 = '2027-12-21'
+
+function valeurLigne(l){const x=titre(l.id); return x.type==='action'? l.qte*x.cours : l.qte*x.coursPct/100*x.restant}
+function paiementsLigne(l){const x=titre(l.id); return (x.paiements||[]).filter(p=>p.date>=AUJ&&p.date<=fin12).map(p=>({...p,id:l.id,nom:x.nom,pays:x.pays,montant:(p.coupon+p.capital)*l.qte,qte:l.qte}))}
+
+function formulaire(t){
+  const fo=etat.form, x=fo.id?titre(fo.id):null, deja=new Set(etat.lignes.map(l=>l.id))
+  const options=TITRES.filter(o=>!deja.has(o.id)||o.id===fo.id).map(o=>`<option value="${o.id}" ${o.id===fo.id?'selected':''}>${o.nom} · ${o.type==='action'?t.action:t.oblig}</option>`).join('')
+  const prix = !x||x.type==='action'
+    ? `<div class="champ"><label for="f-prix">${t.fPrix}</label><input id="f-prix" type="number" min="0" inputmode="numeric" class="chiffres" value="${fo.prix??''}" placeholder="${t.fcfa}"><small>${t.fPrixAide}</small></div>`
+    : `<div class="champ"><label>&nbsp;</label><small style="margin-top:12px">${t.fPrixOblig}</small></div>`
+  return `<div class="form" role="group" aria-label="${t.ajouter}">
+    <div class="champ"><label for="f-titre">${t.fTitre}</label><select id="f-titre" ${fo.edition?'disabled':''}><option value="">${t.choisir}</option>${options}</select></div>
+    <div class="champ"><label for="f-qte">${t.fQte}</label><input id="f-qte" type="number" min="1" inputmode="numeric" class="chiffres" value="${fo.qte??''}"></div>
+    ${prix}
+    <div class="boutons"><button class="btn second" data-annuler>${t.annuler}</button><button class="btn" data-valider>${fo.edition?t.enregistrer:t.ajouterBtn}</button></div>
+  </div>`
+}
+
+function rendre(){
+  const t=T[etat.langue], c=document.getElementById('cadre')
+  const lignes = etat.contenu==='vide'?[]:etat.lignes
+  let h=`<div class="tete"><span class="ic">${I.sac}</span><h2>${t.titre}</h2></div><p class="intro">${t.intro}</p>
+    <div class="prive">${I.cadenas}<span>${t.prive}</span></div>`
+
+  if(!lignes.length && !etat.form){
+    h+=`<div class="vide"><div class="ic">${I.sacGros}</div><h3>${t.videTitre}</h3><p>${t.videTexte}</p>
+      <ul>${t.videPoints.map(p=>`<li><span>✓</span>${p}</li>`).join('')}</ul>
+      <button class="btn" data-ajouter>${I.plus}${t.ajouter}</button></div>`
+  } else {
+    const total=lignes.reduce((s,l)=>s+valeurLigne(l),0)
+    const tAct=lignes.filter(l=>titre(l.id).type==='action').reduce((s,l)=>s+valeurLigne(l),0)
+    const tObl=total-tAct, pa=total?Math.round(tAct/total*100):0
+    const paies=lignes.flatMap(paiementsLigne).sort((a,b)=>a.date.localeCompare(b.date)||a.nom.localeCompare(b.nom))
+    const aRecevoir=paies.reduce((s,p)=>s+p.montant,0)
+    const avecPrix=lignes.filter(l=>titre(l.id).type==='action'&&l.prix)
+    const pv=avecPrix.reduce((s,l)=>s+l.qte*(titre(l.id).cours-l.prix),0)
+    h+=`<div class="resume">
+      <div><div class="lab bleu">${t.valeur}</div><div class="gros chiffres">${f(total,t)}</div><div class="sous">${t.seance(dLong(SEANCE,t))} · ${t.titresN(lignes.length)}</div>
+        <div class="barre"><i style="width:${pa}%;background:var(--action)"></i><i style="width:${100-pa}%;background:var(--orange)"></i></div>
+        <div class="legende"><span><i class="pastille" style="background:var(--action)"></i>${t.actions} <b class="chiffres">${pa}%</b></span><span><i class="pastille" style="background:var(--orange)"></i>${t.obligs} <b class="chiffres">${100-pa}%</b></span></div></div>
+      <div><div class="lab">${t.recevoir}</div><div class="moyen chiffres">${f(aRecevoir,t)}</div><div class="sous">${t.recevoirSous}</div></div>
+      <div><div class="lab">${t.pv}</div>${avecPrix.length?`<div style="margin:8px 0 6px"><span class="var ${pv>=0?'plus':'moins'} chiffres" style="font-size:18px;padding:4px 12px">${pv>=0?'▲':'▼'} ${f(pv,t,true)}</span></div><div class="sous">${t.pvSous}</div>`:`<div class="sous" style="margin-top:8px">${t.pvAucun}</div>`}</div>
+    </div>`
+
+    h+=`<div class="colonnes"><section><div class="bloc-tete"><h3>${t.mesTitres}</h3>${etat.form?'':`<button class="btn" data-ajouter>${I.plus}${t.ajouter}</button>`}</div>`
+    if(etat.form) h+=formulaire(t)
+    h+=`<ul class="lignes">`
+    for(const l of lignes){
+      const x=titre(l.id), v=valeurLigne(l), act=x.type==='action'
+      const prochain=paiementsLigne(l)[0]
+      let extra
+      if(act){
+        extra = l.prix
+          ? `<span>${t.paye(f(l.prix,t))}</span><span class="var ${x.cours>=l.prix?'plus':'moins'} chiffres">${x.cours>=l.prix?'▲':'▼'} ${f(l.qte*(x.cours-l.prix),t,true)}</span>`
+          : `<span>${t.sansPrix}</span>`
+      } else {
+        extra = `<span>${t.restant(f(x.restant,t))}</span><span>${prochain?t.prochain(dCourt(prochain.date,t),f(prochain.montant,t)):t.aucun}</span>`
+      }
+      h+=`<li class="ligne">
+        <div><div class="nom">${DRAPEAU[x.pays]}<a href="#">${x.nom}</a><span class="type ${act?'action':'oblig'}">${act?t.action:t.oblig}</span></div>
+          <div class="calc chiffres">${act?t.calcAction(nb(l.qte,t),f(x.cours,t)):t.calcOblig(nb(l.qte,t),nb(x.coursPct,t),f(x.restant,t))}</div></div>
+        <div class="valeur"><b class="chiffres">${f(v,t)}</b></div>
+        <div class="extra"><div class="infos ${act?'':'pile'}">${extra}</div>
+          <div class="actions-ligne"><button class="ico" data-modifier="${l.id}" aria-label="${t.modifier} ${x.nom}" title="${t.modifier}">${I.crayon}</button><button class="ico suppr" data-retirer="${l.id}" aria-label="${t.retirer} ${x.nom}" title="${t.retirer}">${I.corbeille}</button></div></div>
+      </li>`
+    }
+    h+=`</ul></section>`
+
+    h+=`<aside><div class="bloc-tete"><h3>${t.paiements}</h3><span class="sous">${t.paiementsSous}</span></div>`
+    h+= paies.length ? `<ul class="paie-liste">${paies.map(p=>`<li class="paie"><div class="jour"><b class="chiffres">${new Date(p.date).getDate()}</b><small>${new Date(p.date).toLocaleDateString(t.loc,{month:'short'}).replace('.','')}</small></div>
+        <div><div class="t">${p.nom}</div><div class="d chiffres">${t.coupon} ${f(p.coupon*p.qte,t)}${p.capital?` · ${t.remb} ${f(p.capital*p.qte,t)}`:''}</div></div>
+        <div class="m chiffres">${f(p.montant,t)}</div></li>`).join('')}</ul>`
+      : `<p class="vide-paie">${t.aucunPaie}</p>`
+    h+=`<a class="lien" href="#">${t.voirCal}</a></aside></div>`
+  }
+  h+=`<p class="aide">${t.aide}</p>`
+  c.innerHTML=h; c.dataset.theme=etat.theme; c.className='cadre'+(etat.largeur==='tel'?' tel':'')
+
+  c.querySelectorAll('[data-ajouter]').forEach(b=>b.onclick=()=>{if(etat.contenu==='vide'){etat.contenu='plein';marquer('data-contenu','plein')} etat.form={}; rendre()})
+  c.querySelectorAll('[data-modifier]').forEach(b=>b.onclick=()=>{const l=etat.lignes.find(x=>x.id===b.dataset.modifier); etat.form={...l,edition:true}; rendre()})
+  c.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>{etat.lignes=etat.lignes.filter(x=>x.id!==b.dataset.retirer); rendre()})
+  const sel=c.querySelector('#f-titre'); if(sel) sel.onchange=()=>{etat.form.id=sel.value||undefined; lire(); rendre()}
+  const lire=()=>{const q=c.querySelector('#f-qte'),p=c.querySelector('#f-prix'); if(q) etat.form.qte=q.value; if(p) etat.form.prix=p.value}
+  const an=c.querySelector('[data-annuler]'); if(an) an.onclick=()=>{etat.form=null; rendre()}
+  const va=c.querySelector('[data-valider]'); if(va) va.onclick=()=>{lire(); const fo=etat.form, q=Number(fo.qte); if(!fo.id||!(q>0)) return; const x=titre(fo.id)
+    const l={id:fo.id,qte:q}; if(x.type==='action'&&Number(fo.prix)>0) l.prix=Number(fo.prix)
+    const i=etat.lignes.findIndex(y=>y.id===fo.id); if(i>=0) etat.lignes[i]=l; else etat.lignes.push(l); etat.form=null; rendre()}
+}
+function marquer(attr,val){document.querySelectorAll(`[${attr}]`).forEach(x=>x.setAttribute('aria-pressed',x.getAttribute(attr)===val))}
+const bascule=(attr,cle)=>document.querySelectorAll(`[${attr}]`).forEach(b=>b.onclick=()=>{etat[cle]=b.getAttribute(attr);marquer(attr,etat[cle]); if(cle==='contenu'){etat.form=null; etat.lignes=etat[cle]==='plein'?structuredClone(DEPART):[]} rendre()})
+bascule('data-theme-btn','theme');bascule('data-langue','langue');bascule('data-largeur','largeur');bascule('data-contenu','contenu')
+rendre()
+</script>
+</body>
+</html>

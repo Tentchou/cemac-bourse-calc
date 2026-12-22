@@ -121,16 +121,16 @@ function calendrier() {
     return d.toISOString().slice(0, 10)
   }
   const debutMois = `${jour(0).slice(0, 7)}-01`
-  const ligne = (titre, datePaiement, coupon, capital, dernier = false) => ({
-    titreId: titre.id, titre: titre.nom, pays: titre.pays, datePaiement,
+  const ligne = (titre, datePaiement, nominalDebut, coupon, capital, dernier = false) => ({
+    titreId: titre.id, titre: titre.nom, pays: titre.pays, datePaiement, nominalDebutParTitre: nominalDebut,
     couponParTitre: coupon, capitalParTitre: capital, totalParTitre: coupon + capital, dernierPaiement: dernier,
   })
   const paiements = [
-    ligne(titres[1], debutMois, 360, 2000),
-    ligne(titres[0], jour(8), 650, 0),
-    ligne(titres[1], jour(8), 480, 2000),
-    ligne(titres[2], jour(45), 254.17, 0),
-    ligne(titres[2], jour(150), 250, 10000, true),
+    ligne(titres[1], debutMois, 10000, 360, 2000),
+    ligne(titres[0], jour(8), 10000, 650, 0),
+    ligne(titres[1], jour(8), 8000, 480, 2000),
+    ligne(titres[2], jour(45), 10000, 254.17, 0),
+    ligne(titres[2], jour(150), 10000, 250, 10000, true),
   ].sort((a, b) => a.datePaiement.localeCompare(b.datePaiement))
   return { du: debutMois, au: jour(365), paiements }
 }

@@ -65,6 +65,17 @@ public class CalendrierPaiementsTests
     }
 
     [Fact]
+    public async Task Chaque_paiement_donne_le_capital_restant_juste_avant()
+    {
+        var r = await Calendrier(new DateOnly(2026, 6, 1), new DateOnly(2027, 1, 31));
+
+        Assert.Equal(
+            new[] { 10_000m, 7_500m },
+            r.Valeur!.Paiements.Where(p => p.TitreId == Amortie).Select(p => p.NominalDebutParTitre));
+        Assert.Equal(10_000m, r.Valeur.Paiements.Single(p => p.TitreId == InFine).NominalDebutParTitre);
+    }
+
+    [Fact]
     public async Task Sans_regle_de_report_prise_en_charge_le_calendrier_est_indisponible()
     {
         var r = await Calendrier(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31), new Lecture { SansReport = true });

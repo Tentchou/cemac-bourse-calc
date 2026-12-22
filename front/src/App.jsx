@@ -8,6 +8,7 @@ import Debuter from './pages/public/Debuter'
 import Introuvable from './pages/public/Introuvable'
 import Marche from './pages/public/Marche'
 import Methodes from './pages/public/Methodes'
+import Portefeuille from './pages/public/Portefeuille'
 import { RouteurProvider, useRoute } from './routeur/Routeur'
 
 // L'administration a son propre site (projet Pages protégé par Cloudflare Access), construit avec
@@ -31,6 +32,8 @@ function PagePublique() {
       return <Marche />
     case 'calendrier':
       return <Calendrier />
+    case 'portefeuille':
+      return <Portefeuille />
     case 'debuter':
       return <Debuter />
     case 'vitrine':
