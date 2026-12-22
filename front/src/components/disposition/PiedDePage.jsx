@@ -28,7 +28,7 @@ export default function PiedDePage() {
   }
 
   return (
-    <footer className="mt-24 border-t border-bordure/70 bg-surface/40">
+    <footer className="border-t border-bordure/70 bg-surface/40">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 pb-8 text-sm text-texte-2 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 sm:col-span-2 lg:col-span-1">
           <Lien vers="/" className="flex w-fit items-center gap-2.5 rounded-full font-titre text-[0.9375rem] font-bold text-texte focus-visible:ring-2 focus-visible:ring-action focus-visible:outline-none">
