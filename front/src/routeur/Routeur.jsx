@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
-// Routeur minimal (sept pages publiques) : l'historique du navigateur, sans dépendance.
+// Routeur minimal (huit pages publiques) : l'historique du navigateur, sans dépendance.
 
 const Contexte = createContext(null)
 
-/** Reconnaît le chemin : « / », « /titres/{id} », « /marche », « /calendrier », « /portefeuille », « /debuter », « /methodes ». */
+/** Reconnaît le chemin : « / », « /titres/{id} », « /marche », « /calendrier », « /portefeuille », « /debuter », « /methodes », « /a-propos ». */
 export function analyserChemin(chemin) {
   const fiche = /^\/titres\/([0-9a-f-]{36})\/?$/i.exec(chemin)
   if (fiche) return { page: 'fiche', id: fiche[1].toLowerCase() }
@@ -12,6 +12,7 @@ export function analyserChemin(chemin) {
   if (/^\/marche\/?$/.test(chemin)) return { page: 'marche' }
   if (/^\/calendrier\/?$/.test(chemin)) return { page: 'calendrier' }
   if (/^\/portefeuille\/?$/.test(chemin)) return { page: 'portefeuille' }
+  if (/^\/a-propos\/?$/.test(chemin)) return { page: 'apropos' }
   if (/^\/debuter\/?$/.test(chemin)) return { page: 'debuter' }
   if (import.meta.env.DEV && /^\/composants\/?$/.test(chemin)) return { page: 'vitrine' }
   if (chemin === '/' || chemin === '') return { page: 'accueil' }

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import Disposition from './components/disposition/Disposition'
 import { PreferencesProvider } from './contexte/Preferences'
+import APropos from './pages/public/APropos'
 import Accueil from './pages/public/Accueil'
 import Calendrier from './pages/public/Calendrier'
 import FicheTitre from './pages/public/FicheTitre'
@@ -34,6 +35,8 @@ function PagePublique() {
       return <Calendrier />
     case 'portefeuille':
       return <Portefeuille />
+    case 'apropos':
+      return <APropos />
     case 'debuter':
       return <Debuter />
     case 'vitrine':

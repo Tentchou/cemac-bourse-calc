@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : à propos et contact</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.55}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;color:#14213d;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1.m{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:16px}
+.cadre{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;padding:28px;max-width:1040px}
+.cadre.tel{width:360px;max-width:100%;padding:16px}
+.tete{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ic{width:40px;height:40px;border-radius:999px;background:color-mix(in srgb,var(--action) 14%,transparent);color:var(--action);display:grid;place-items:center;flex:none}
+.tete h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.tel .tete h2{font-size:22px}
+.intro{color:var(--texte-2);margin-bottom:22px;max-width:640px}
+.grille{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.tel .grille{grid-template-columns:1fr}
+.blocs{display:flex;flex-direction:column;gap:12px}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:18px 20px}
+.tel .carte{padding:16px}
+.carte h3{font-size:17px;margin-bottom:6px}
+.carte p+p{margin-top:8px}
+.carte ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.contact{background:linear-gradient(135deg,color-mix(in srgb,var(--action) 16%,var(--surface)),var(--surface))}
+.contact .sous{font-size:14px;color:var(--texte-2);margin-bottom:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:999px;background:var(--action);color:var(--sur-action);font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}
+.adresse{font-size:14px;text-align:center;margin-top:8px;color:var(--texte-2);overflow-wrap:anywhere}
+.motifs{border-top:1px solid var(--bordure);margin-top:16px;padding-top:14px;font-size:14px}
+.motifs b{display:block;margin-bottom:6px}
+.garde{font-size:13px;color:var(--texte-2);margin-top:12px}
+a{color:var(--action)}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-theme-btn="clair" aria-pressed="true">Clair</button>
+  <button data-theme-btn="sombre" aria-pressed="false">Sombre</button>
+  <button data-langue="fr" aria-pressed="true">FR</button>
+  <button data-langue="en" aria-pressed="false">EN</button>
+  <button data-largeur="large" aria-pressed="true">Ordinateur</button>
+  <button data-largeur="tel" aria-pressed="false">Téléphone 360 px</button>
+  <button data-nom="oui" aria-pressed="true">Avec ton nom</button>
+  <button data-nom="non" aria-pressed="false">Sans nom</button>
+</div>
+<h1 class="m">Maquette : à propos et contact</h1>
+<p class="note">Nouvelle page « À propos », avec un lien dans le pied de page (pas dans le menu, déjà plein). Le bouton ouvre la messagerie du visiteur : le site n'envoie et n'enregistre aucun message.</p>
+<div id="cadre" class="cadre"></div>
+<script>
+const MAIL='cemacboursecalc@gmail.com'
+const T={
+ fr:{titre:'À propos',intro:'Un site gratuit et indépendant pour comprendre la bourse de l’Afrique centrale, la BVMAC.',
+  blocs:[
+   ['Pourquoi ce site ?',n=>'<p>Quand on achète un titre à la BVMAC, les questions simples restent souvent sans réponse claire. Combien vais-je payer ? Combien vais-je recevoir, et quand ?</p><p>CEMAC Bourse Calc fait le calcul et montre chaque étape, avec des mots simples.</p>'],
+   ['Qui l’a fait ?',n=>n?'<p><b>Roméo TENTCHOU NANA</b>, chef de projet technique. C’est un projet personnel, sans lien avec un employeur, une société de bourse ou une institution du marché.</p>':'<p>Un professionnel de l’informatique, à titre personnel. Le projet n’a aucun lien avec une société de bourse ou une institution du marché.</p>'],
+   ['D’où viennent les chiffres ?',n=>'<p>Les cours viennent du bulletin officiel de la cote, publié par la BVMAC après chaque séance. Les calculs sont faits par le site. En cas de différence, <b>c’est la publication officielle qui fait foi</b>.</p>'],
+   ['Ce que le site ne fait pas',n=>'<ul><li>Il ne vend et n’achète aucun titre.</li><li>Il ne dit jamais quoi acheter ou vendre.</li><li>Il ne demande jamais d’argent, de mot de passe ou de numéro de compte.</li></ul>'],
+   ['Vos données',n=>'<ul><li>Pas de compte à créer.</li><li>Votre portefeuille et vos réglages restent dans votre navigateur.</li><li>Les questions posées à Wouri sont envoyées à une intelligence artificielle de Google pour avoir la réponse. Le site ne les enregistre pas. N’y écrivez rien de personnel.</li></ul>'],
+  ],
+  c:'Nous écrire',cs:'Une question, une erreur, une idée ? Votre message est le bienvenu.',b:'Envoyer un e-mail',mt:'Vous signalez une erreur ?',m:['le nom du titre','la date','le chiffre affiché et celui attendu'],mi:'Indiquez si possible :',
+  g:'Nous ne donnons pas de conseil en investissement, même par e-mail.',objet:'CEMAC Bourse Calc'},
+ en:{titre:'About',intro:'A free, independent website to understand the Central African stock exchange, the BVMAC.',
+  blocs:[
+   ['Why this website?',n=>'<p>When you buy a security on the BVMAC, simple questions often have no clear answer. How much will I pay? How much will I receive, and when?</p><p>CEMAC Bourse Calc does the calculation and shows every step, in plain words.</p>'],
+   ['Who made it?',n=>n?'<p><b>Roméo TENTCHOU NANA</b>, technical project manager. This is a personal project, not linked to any employer, broker or market institution.</p>':'<p>An IT professional, in a personal capacity. The project is not linked to any broker or market institution.</p>'],
+   ['Where do the figures come from?',n=>'<p>Prices come from the official price list published by the BVMAC after each session. Calculations are made by this website. If they differ, <b>the official publication prevails</b>.</p>'],
+   ['What this website does not do',n=>'<ul><li>It does not buy or sell securities.</li><li>It never tells you what to buy or sell.</li><li>It never asks for money, a password or an account number.</li></ul>'],
+   ['Your data',n=>'<ul><li>No account needed.</li><li>Your portfolio and settings stay in your browser.</li><li>Questions to Wouri are sent to a Google artificial intelligence to get the answer. This website does not store them. Do not write anything personal.</li></ul>'],
+  ],
+  c:'Write to us',cs:'A question, a mistake, an idea? Your message is welcome.',b:'Send an e-mail',mt:'Reporting a mistake?',m:['the name of the security','the date','the figure shown and the one expected'],mi:'If possible, tell us:',
+  g:'We do not give investment advice, even by e-mail.',objet:'CEMAC Bourse Calc'}}
+const etat={langue:'fr',theme:'clair',largeur:'large',nom:'oui'}
+const svg=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+function rendre(){
+ const t=T[etat.langue],c=document.getElementById('cadre')
+ c.dataset.theme=etat.theme;c.lang=etat.langue;c.className='cadre'+(etat.largeur==='tel'?' tel':'')
+ const contact=`<aside class="carte contact"><h3>${t.c}</h3><p class="sous">${t.cs}</p>
+  <a class="btn" href="mailto:${MAIL}?subject=${encodeURIComponent(t.objet)}">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')}${t.b}</a><p class="adresse">${MAIL}</p>
+  <div class="motifs"><b>${t.mt}</b>${t.mi}<ul>${t.m.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="garde">${t.g}</p></aside>`
+ c.innerHTML=`<div class="tete"><span class="ic">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}</span><h2>${t.titre}</h2></div><p class="intro">${t.intro}</p>
+  <div class="grille"><div class="blocs">${t.blocs.map(([h,f])=>`<section class="carte"><h3>${h}</h3>${f(etat.nom==='oui')}</section>`).join('')}</div>${contact}</div>`
+}
+for(const [a,k] of [['data-theme-btn','theme'],['data-langue','langue'],['data-largeur','largeur'],['data-nom','nom']])
+ document.querySelectorAll(`[${a}]`).forEach(b=>b.onclick=()=>{etat[k]=b.getAttribute(a);document.querySelectorAll(`[${a}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));rendre()})
+rendre()
+</script>
+</body>
+</html>

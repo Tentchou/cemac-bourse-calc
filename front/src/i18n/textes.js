@@ -1,6 +1,7 @@
 // Tous les textes de l'interface publique, en français et en anglais.
 // Une clé absente en anglais retombe sur le français (et le test textes.test.js le signale).
 
+import { aproposEn, aproposFr } from './apropos.js'
 import { debuterEn, debuterFr } from './debuter.js'
 import { marcheEn, marcheFr } from './marche.js'
 import { methodesEn, methodesFr } from './methodes.js'
@@ -11,6 +12,7 @@ export const fr = {
   ...methodesFr,
   ...marcheFr,
   ...debuterFr,
+  ...aproposFr,
   ...seoFr,
   ...wouriFr,
   'site.nom': 'CEMAC Bourse Calc',
@@ -442,6 +444,7 @@ export const en = {
   ...methodesEn,
   ...marcheEn,
   ...debuterEn,
+  ...aproposEn,
   ...seoEn,
   ...wouriEn,
   'site.nom': 'CEMAC Bourse Calc',

@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Briefcase, CalendarDays, GraduationCap, LayoutList } from 'lucide-react'
+import { Activity, BookOpen, Briefcase, CalendarDays, GraduationCap, Info, LayoutList } from 'lucide-react'
 
 /** Les pages du site, partagées par l'en-tête et le pied. pages : les routes où le lien est « actif ». */
 export const LIENS = [
@@ -9,3 +9,6 @@ export const LIENS = [
   { vers: '/debuter', cle: 'nav.debuter', icone: GraduationCap, pages: ['debuter'] },
   { vers: '/methodes', cle: 'nav.methodes', icone: BookOpen, pages: ['methodes'] },
 ]
+
+/** Les liens du pied : les pages du menu, puis « À propos » (le menu est déjà plein). */
+export const LIENS_PIED = [...LIENS, { vers: '/a-propos', cle: 'nav.apropos', icone: Info, pages: ['apropos'] }]

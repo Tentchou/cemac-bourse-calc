@@ -7,7 +7,7 @@
 // L'adresse vient de VITE_SITE_URL (.env.production) ; sans elle (développement), rien n'est ajouté.
 
 /** Pages publiques fixes, dans l'ordre du menu. */
-export const PAGES_FIXES = ['/', '/marche', '/calendrier', '/portefeuille', '/debuter', '/methodes']
+export const PAGES_FIXES = ['/', '/marche', '/calendrier', '/portefeuille', '/debuter', '/methodes', '/a-propos']
 
 const echapper = (texte) => texte.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 

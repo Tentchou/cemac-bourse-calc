@@ -3,7 +3,7 @@ import { usePreferences } from '../../contexte/Preferences'
 import { Lien, useRoute } from '../../routeur/Routeur'
 import { Logo } from '../icones/Icones'
 import LienInstitution from '../ui/LienInstitution'
-import { LIENS } from './liens'
+import { LIENS_PIED } from './liens'
 
 const ANNEE = new Date().getFullYear()
 
@@ -43,7 +43,7 @@ export default function PiedDePage() {
         <nav aria-label={t('pied.site')}>
           <TitreColonne>{t('pied.site')}</TitreColonne>
           <ul className="flex flex-col gap-1">
-            {LIENS.map(({ vers, cle, icone: Icone, pages }) => {
+            {LIENS_PIED.map(({ vers, cle, icone: Icone, pages }) => {
               const actif = pages.includes(route.page)
               return (
                 <li key={vers}>
