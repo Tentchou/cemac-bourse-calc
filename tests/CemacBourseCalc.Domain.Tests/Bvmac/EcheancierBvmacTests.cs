@@ -18,9 +18,7 @@ public class EcheancierBvmacTests
     /// <summary>ISIN → raison de l'écart avec la fiche de l'émetteur.</summary>
     public static readonly IReadOnlyDictionary<string, string> EcartsConnus = new Dictionary<string, string>
     {
-        ["CM0000020370"] = "Part d'amortissement 10 000 / 3 : la BVMAC ne l'arrondit pas, nous l'arrondissons au centime (3 333,33).",
-        ["GA0000020495"] = "Part d'amortissement 10 000 / 3 : la BVMAC ne l'arrondit pas, nous l'arrondissons au centime (3 333,33).",
-        ["CM0000020628"] = "Part d'amortissement 10 000 / 18 non arrondie par la BVMAC (nominal publié 8 333,333) ; intérêts de la fiche en Exact/360.",
+        ["CM0000020628"] = "Intérêts de la fiche ALIOS en Exact/360 (jours réels / 360), alors que le coupon couru du bulletin est en Exact/365.",
         ["CM0000020610"] = "Intérêts de la fiche ALIOS en Exact/360 (jours réels / 360), alors que le coupon couru du bulletin est en Exact/365.",
     };
 

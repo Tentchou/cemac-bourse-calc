@@ -53,11 +53,17 @@ public class CalendrierEtAmortissementTests
     }
 
     [Fact]
-    public void La_derniere_echeance_prend_le_reste_de_l_arrondi()
+    public void Une_part_qui_ne_tombe_pas_juste_n_est_pas_arrondie_et_les_paiements_font_le_nominal()
     {
-        // 10 000 / 3 = 3 333,333… : deux parts de 3 333,33, la dernière de 3 333,34.
+        // 10 000 / 3 : restent 6 666,666…, 3 333,333… puis 0. Paiements au centime : 3 333,33, 3 333,34, 3 333,33.
         var o = AmortissableExact360() with { DateEcheance = D(2028, 6, 30), DiffereEcheances = 0 };
-        Assert.Equal([3_333.33m, 3_333.33m, 3_333.34m], Amortissement.Remboursements(o).Select(r => r.Capital));
+        var restants = Amortissement.Remboursements(o).Select(r => r.NominalRestantApres).ToList();
+        Assert.Equal([20_000m / 3, 10_000m / 3, 0m], restants);
+        Assert.Equal([3_333.33m, 3_333.34m, 3_333.33m], Echeancier.Calculer(o, 1, new HashSet<DateOnly>()).Lignes.Select(l => l.Capital));
+        // Mille titres : l'arrondi se fait sur le total, pas titre par titre.
+        var mille = Echeancier.Calculer(o, 1000, new HashSet<DateOnly>());
+        Assert.Equal(3_333_333.33m, mille.Lignes[0].Capital);
+        Assert.Equal(10_000_000m, mille.TotalCapital);
     }
 
     [Fact]

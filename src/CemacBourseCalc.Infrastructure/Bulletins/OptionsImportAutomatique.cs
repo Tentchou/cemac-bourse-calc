@@ -32,6 +32,12 @@ public sealed class OptionsImportAutomatique
     /// </summary>
     public int JoursRattrapage { get; set; } = 31;
 
+    /// <summary>
+    /// Coupons courus publiés pouvant différer de notre calcul sans bloquer la séance : elle est importée et l'écart
+    /// signalé. Au-delà, elle reste à vérifier. 0 : tout écart bloque.
+    /// </summary>
+    public int MaximumCouponsDifferents { get; set; } = 2;
+
     /// <summary>Délai d'attente d'une réponse du site de la BVMAC.</summary>
     public int DelaiSecondes { get; set; } = 60;
 

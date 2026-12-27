@@ -44,7 +44,7 @@ export default function BulletinAutomatique({ onImporte, onVerifier, onDeposer, 
       const nouveau = await lancerImportAutomatique()
       setRapport(nouveau)
       const compter = (statut) => nouveau.seances.filter((s) => s.statut === statut).length
-      const importees = compter(STATUTS_SEANCE.importee)
+      const importees = compter(STATUTS_SEANCE.importee) + compter(STATUTS_SEANCE.importeeAvecEcart)
       const syntheses = compter(STATUTS_SEANCE.syntheseAjoutee)
       const messages = [importees && t('admin.auto.importees', { n: importees }), syntheses && t('admin.auto.syntheses', { n: syntheses })].filter(Boolean)
       if (messages.length) onImporte(messages.join(' '))
@@ -97,14 +97,16 @@ export default function BulletinAutomatique({ onImporte, onVerifier, onDeposer, 
         <ul className="mt-3 flex flex-col divide-y divide-bordure border-t border-bordure">
           {resume.seances.map((s) => {
             const ok = estReussie(s.statut)
+            const avecEcart = s.statut === STATUTS_SEANCE.importeeAvecEcart
             const lienFaux = s.statut === STATUTS_SEANCE.lienFaux
-            const etiquette = s.statut === STATUTS_SEANCE.syntheseAjoutee ? 'admin.auto.synthese' : ok ? 'admin.auto.importee' : lienFaux ? 'admin.auto.lienFaux' : 'admin.auto.averifier'
+            const etiquette = s.statut === STATUTS_SEANCE.syntheseAjoutee ? 'admin.auto.synthese' : avecEcart ? 'admin.auto.importeeEcart' : ok ? 'admin.auto.importee' : lienFaux ? 'admin.auto.lienFaux' : 'admin.auto.averifier'
             return (
               <li key={s.dateSeance} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-sm">
                 <span className="font-medium">{t('admin.auto.seance', { date: p.date(s.dateSeance) })}</span>
-                <Etiquette ton={ok ? 'action' : 'orange'} point>
+                <Etiquette ton={ok && !avecEcart ? 'action' : 'orange'} point>
                   {t(etiquette)}
                 </Etiquette>
+                {avecEcart && <span className="basis-full text-texte-2">{s.detail}</span>}
                 {!ok && (
                   <>
                     {s.detail && <span className="basis-full text-texte-2">{s.detail}</span>}

@@ -74,11 +74,11 @@ public class ImportAutomatiqueTests
     [Fact]
     public void Seul_un_bulletin_sans_aucun_ecart_passe_sans_intervention()
     {
-        Assert.Null(ControleBulletinAutomatique.Raison(Analyse(), Seance));
-        Assert.Contains("coupon", ControleBulletinAutomatique.Raison(Analyse(identique: false), Seance));
-        Assert.Contains("inconnu", ControleBulletinAutomatique.Raison(Analyse(probleme: "Titre inconnu"), Seance));
-        Assert.Contains("déjà", ControleBulletinAutomatique.Raison(Analyse(deja: 3), Seance));
-        Assert.Contains("porte la séance", ControleBulletinAutomatique.Raison(Analyse(seance: Seance.AddDays(-1)), Seance));
+        Assert.Null(ControleBulletinAutomatique.Raison(Analyse(), Seance, 0));
+        Assert.Contains("coupon", ControleBulletinAutomatique.Raison(Analyse(identique: false), Seance, 0));
+        Assert.Contains("inconnu", ControleBulletinAutomatique.Raison(Analyse(probleme: "Titre inconnu"), Seance, 0));
+        Assert.Contains("déjà", ControleBulletinAutomatique.Raison(Analyse(deja: 3), Seance, 0));
+        Assert.Contains("porte la séance", ControleBulletinAutomatique.Raison(Analyse(seance: Seance.AddDays(-1)), Seance, 0));
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class ImportAutomatiqueTests
         var analyses = new Dictionary<int, BulletinAnalyseDto>
         {
             [2] = Analyse(new DateOnly(2026, 12, 2)),
-            [3] = Analyse(new DateOnly(2026, 12, 3), identique: false),
+            [3] = Analyse(new DateOnly(2026, 12, 3), probleme: "Titre inconnu"),
             [4] = Analyse(new DateOnly(2026, 12, 4)),
         };
         var envoyes = new FauxEnvoi(analyses);
@@ -102,6 +102,31 @@ public class ImportAutomatiqueTests
         Assert.Equal(new DateOnly(2026, 12, 3), rapport.Seances[1].DateSeance);
         Assert.Equal(1, envoyes.Imports); // le 4/12 attend que le 3/12 soit vérifié ; le 8/12 est dans le futur
         Assert.Same(rapport, etat.Dernier);
+    }
+
+    /// <summary>Le cas réel du 23 et du 24/12/2026 : un seul coupon différent bloquait la séance et toutes les suivantes.</summary>
+    [Fact]
+    public async Task Un_coupon_different_est_signale_sans_bloquer_les_seances_suivantes()
+    {
+        var liste = new[] { new DateOnly(2026, 12, 23), new DateOnly(2026, 12, 24) }
+            .Select(d => new BulletinPublie(d, new Uri($"https://{Hote}/BOC-{d:yyyyMMdd}.pdf"))).ToList();
+        var envoi = new FauxEnvoi(new() { [23] = Analyse(new DateOnly(2026, 12, 23), identique: false), [24] = Analyse(new DateOnly(2026, 12, 24)) });
+        var handler = new ImporterBulletinsPubliesCommandHandler(new FausseSource(liste), new FauxMarche(new DateOnly(2026, 12, 22)), new FauxEtat(), new FauxReglages(new DateOnly(2026, 12, 27)), envoi, TimeProvider.System, new FaussesSyntheses());
+
+        var rapport = await handler.Handle(new ImporterBulletinsPubliesCommand(), default);
+
+        Assert.Equal([SeanceImportAutomatiqueDto.ImporteeAvecEcart, SeanceImportAutomatiqueDto.Importee], rapport.Seances.Select(s => s.Statut));
+        Assert.Contains("ECMR (BVMAC 18698,63, notre calcul 18000,00)", rapport.Seances[0].Detail);
+        Assert.Equal(2, envoi.Imports);
+    }
+
+    [Fact]
+    public void Au_dela_du_maximum_de_coupons_differents_la_seance_reste_a_verifier()
+    {
+        var une = Analyse(identique: false);
+        var trois = une with { Lignes = [une.Lignes[0], une.Lignes[0], une.Lignes[0]] };
+        Assert.Null(ControleBulletinAutomatique.Raison(une, Seance, 2));
+        Assert.Contains("3 coupon", ControleBulletinAutomatique.Raison(trois, Seance, 2));
     }
 
     /// <summary>
@@ -315,6 +340,7 @@ public class ImportAutomatiqueTests
         public DateOnly Aujourdhui() => aujourdhui;
         public int MaximumParPassage => 5;
         public int JoursRattrapage => 31;
+        public int MaximumCouponsDifferents => 2;
     }
 
     /// <summary>Le PDF « téléchargé » contient le jour de la séance : l'analyse correspondante est rendue.</summary>

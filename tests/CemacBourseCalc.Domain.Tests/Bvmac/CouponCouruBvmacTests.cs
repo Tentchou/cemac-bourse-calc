@@ -39,6 +39,16 @@ public class CouponCouruBvmacTests
             $"(période du {calcul.DebutPeriode:dd/MM/yyyy}, {calcul.Jours} j, nominal restant {calcul.NominalRestant}).");
     }
 
+    /// <summary>Bulletin n° 2666 du 23/12/2026, règlement le 29/12 : le nominal restant est 8 333,333, pas 8 333,32 (83,10).</summary>
+    [Fact]
+    public void Bulletin_2666_ALIOS_06_coupon_couru_au_centime_avec_un_capital_non_arrondi()
+    {
+        var obligation = Obligation(Lire(Bulletin2643, "2_obligations.csv").Single(l => l["ISIN"] == "CM0000020628"));
+        var calcul = CouponCouru.Calculer(obligation.Caracteristiques(), new DateOnly(2026, 12, 29), 1);
+        Assert.Equal(83.11m, calcul.ParTitre);
+        Assert.Equal(8_333.333m, decimal.Round(calcul.NominalRestant, 3));
+    }
+
     [Fact]
     public void Bulletin_2643_chaque_obligation_a_son_coupon_couru_publie()
     {

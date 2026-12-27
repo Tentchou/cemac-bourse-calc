@@ -26,11 +26,13 @@ public interface IEtatImportAutomatique
 
 /// <summary>
 /// Les réglages d'un passage : la date du jour à Douala, le nombre de séances au plus, et jusqu'à combien de
-/// jours en arrière une séance publiée mais absente de la base est encore rattrapée.
+/// jours en arrière une séance publiée mais absente de la base est encore rattrapée. MaximumCouponsDifferents :
+/// jusqu'à ce nombre de coupons courus différents de notre calcul, la séance est importée et l'écart signalé.
 /// </summary>
 public interface IReglagesImportAutomatique
 {
     DateOnly Aujourdhui();
     int MaximumParPassage { get; }
     int JoursRattrapage { get; }
+    int MaximumCouponsDifferents { get; }
 }

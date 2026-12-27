@@ -37,6 +37,9 @@ public sealed record ResultatEcheancier(
 ///
 /// Le nominal restant est celui du début de la période. Un paiement prévu un jour non ouvré est
 /// reporté au jour ouvré suivant, sans changer son montant.
+///
+/// Le capital payé est la baisse du restant dû, chaque restant étant arrondi au centime : la somme
+/// des remboursements fait toujours exactement le nominal.
 /// </summary>
 public static class Echeancier
 {
@@ -53,7 +56,7 @@ public static class Echeancier
 
         var convention = o.Convention;
         var couponsParAn = o.Periodicite == Periodicite.InFine ? 0 : 12 / (int)o.Periodicite;
-        var capitalParDate = Amortissement.Remboursements(o).ToDictionary(r => r.Date, r => r.Capital);
+        var restantParDate = Amortissement.Remboursements(o).ToDictionary(r => r.Date, r => r.NominalRestantApres);
 
         var lignes = new List<LigneEcheancier>();
         var nominal = o.Nominal;
@@ -64,13 +67,13 @@ public static class Echeancier
             var couponExact = periode.Reguliere
                 ? nominal * taux / couponsParAn
                 : nominal * taux * convention.FractionAnnee(periode.Debut, periode.Fin);
-            var capital = capitalParDate.GetValueOrDefault(periode.Fin);
-            var nominalApres = nominal - capital;
+            var nominalApres = restantParDate.TryGetValue(periode.Fin, out var restant) ? restant : nominal;
 
             if (fluxApresLe is null || periode.Fin > fluxApresLe)
             {
                 var coupon = Arrondis.Montant(couponExact * quantite);
-                var capitalTotal = capital * quantite; // la part de capital est déjà au centime
+                var capital = CapitalPaye(nominal, nominalApres, 1);
+                var capitalTotal = CapitalPaye(nominal, nominalApres, quantite);
                 lignes.Add(new LigneEcheancier(
                     periode.Rang, periode.Debut, periode.Fin,
                     JoursOuvres.ReporterAuJourOuvreSuivant(periode.Fin, nonOuvres),
@@ -85,4 +88,7 @@ public static class Echeancier
         var totalCapital = lignes.Sum(l => l.Capital);
         return new ResultatEcheancier(quantite, fluxApresLe, lignes, totalCoupons, totalCapital, totalCoupons + totalCapital);
     }
+
+    private static decimal CapitalPaye(decimal nominalAvant, decimal nominalApres, int quantite) =>
+        Arrondis.Montant(nominalAvant * quantite) - Arrondis.Montant(nominalApres * quantite);
 }

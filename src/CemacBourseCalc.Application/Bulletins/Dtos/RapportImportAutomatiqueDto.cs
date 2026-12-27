@@ -4,6 +4,8 @@ namespace CemacBourseCalc.Application.Bulletins.Dtos;
 public sealed record SeanceImportAutomatiqueDto(DateOnly DateSeance, string Statut, string Detail, string Adresse)
 {
     public const string Importee = "Importee";
+    /// <summary>Séance importée ; un ou deux coupons courus publiés diffèrent de notre calcul (nommés dans le détail).</summary>
+    public const string ImporteeAvecEcart = "ImporteeAvecEcart";
     public const string AVerifier = "AVerifier";
     public const string Erreur = "Erreur";
     /// <summary>Le PDF annoncé par le site est celui d'une autre séance : à déposer à la main.</summary>

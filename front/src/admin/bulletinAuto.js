@@ -2,10 +2,11 @@
 // Logique pure, testée dans bulletinAuto.test.js.
 
 /** Statuts d'une séance, tels que l'API les rend. */
-export const STATUTS_SEANCE = { importee: 'Importee', aVerifier: 'AVerifier', erreur: 'Erreur', lienFaux: 'LienFaux', syntheseAjoutee: 'SyntheseAjoutee' }
+export const STATUTS_SEANCE = { importee: 'Importee', importeeAvecEcart: 'ImporteeAvecEcart', aVerifier: 'AVerifier', erreur: 'Erreur', lienFaux: 'LienFaux', syntheseAjoutee: 'SyntheseAjoutee' }
 
-/** Statuts sans rien à faire : la séance est importée, ou sa synthèse (l'indice) a été ajoutée. */
-export const estReussie = (statut) => statut === STATUTS_SEANCE.importee || statut === STATUTS_SEANCE.syntheseAjoutee
+/** Statuts sans rien à faire : la séance est importée (même avec un écart signalé), ou sa synthèse (l'indice) a été ajoutée. */
+export const estReussie = (statut) =>
+  statut === STATUTS_SEANCE.importee || statut === STATUTS_SEANCE.importeeAvecEcart || statut === STATUTS_SEANCE.syntheseAjoutee
 
 /** Jour (AAAA-MM-JJ) d'un instant, à l'heure de Douala : c'est l'heure du marché. */
 export function jourDouala(instant) {

@@ -38,18 +38,17 @@ const plusAnnees = (iso, n) => `${Number(iso.slice(0, 4)) + n}${iso.slice(4)}`
 
 /**
  * Échéancier d'un amortissement constant, coupon annuel : les `differe` premières échéances ne
- * versent que le coupon, puis parts égales arrondies au centime ; la dernière prend le reste
- * (comme Amortissement). Les dates sont les dates théoriques du prospectus.
+ * versent que le coupon, puis parts égales. Le restant n'est pas arrondi, seuls les montants payés
+ * le sont (comme Amortissement et Echeancier côté API). Les dates sont les dates théoriques du prospectus.
  */
 export function exempleEcheancier({ nominal, taux, echeances, differe, premiereEcheance } = OBLIGATION) {
   const parts = echeances - differe
-  const part = arrondir(nominal / parts)
   let restant = nominal
   return Array.from({ length: echeances }, (_, i) => {
     const debut = restant
-    const capital = i < differe ? 0 : i === echeances - 1 ? restant : part
     const coupon = arrondir((debut * taux) / 100)
-    restant = arrondir(restant - capital)
+    if (i >= differe) restant = (nominal * (echeances - 1 - i)) / parts
+    const capital = arrondir(arrondir(debut) - arrondir(restant))
     return { rang: i + 1, date: plusAnnees(premiereEcheance, i), debut, coupon, capital, total: arrondir(coupon + capital), restant }
   })
 }

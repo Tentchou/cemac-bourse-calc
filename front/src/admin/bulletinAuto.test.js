@@ -45,6 +45,11 @@ test('un lien faux est à vérifier ; une synthèse ajoutée ne l’est pas', ()
   assert.equal(r.aVerifier, 1)
 })
 
+test('une séance importée avec un écart de coupon est réussie : rien à récupérer', () => {
+  const r = resumerPassage({ le: '2026-12-27T07:00:00Z', erreur: null, seances: [{ dateSeance: '2026-12-24', statut: 'ImporteeAvecEcart', detail: 'Coupon couru différent' }] })
+  assert.equal(r.aVerifier, 0)
+})
+
 test('rien de nouveau, ou erreur de lecture du site', () => {
   const vide = resumerPassage({ le: '2026-12-06T07:00:00Z', derniereSeanceEnBase: '2026-12-04', erreur: null, seances: [] }, new Date('2026-12-07T10:00:00Z'))
   assert.equal(vide.rienDeNouveau, true)

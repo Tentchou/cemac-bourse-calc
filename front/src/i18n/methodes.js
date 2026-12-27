@@ -100,7 +100,7 @@ export const methodesFr = {
   'meth.ech.col.total': 'Total',
   'meth.ech.total': 'Total reçu',
   'meth.ech.note1': 'In fine : tout le capital est remboursé à l’échéance.',
-  'meth.ech.note2': 'Amortissement constant : parts égales arrondies au centime ; la dernière prend le reste pour retomber juste.',
+  'meth.ech.note2': 'Amortissement constant : parts égales. Seuls les montants payés sont arrondis au centime, et leur somme fait exactement le nominal.',
   'meth.ech.note3': 'Différé : les premières échéances ne versent que le coupon.',
   'meth.ech.note4': 'Un paiement prévu un jour non ouvré est reporté au jour ouvré suivant, sans changer son montant.',
 
@@ -233,7 +233,7 @@ export const methodesEn = {
   'meth.ech.col.total': 'Total',
   'meth.ech.total': 'Total received',
   'meth.ech.note1': 'Bullet: all the principal is repaid at maturity.',
-  'meth.ech.note2': 'Straight-line amortisation: equal parts rounded to the cent; the last one takes the remainder so it adds up exactly.',
+  'meth.ech.note2': 'Straight-line amortisation: equal parts. Only the amounts paid are rounded to the cent, and they add up exactly to the face value.',
   'meth.ech.note3': 'Grace period: the first payments only pay the coupon.',
   'meth.ech.note4': 'A payment due on a non-business day moves to the next business day, with the same amount.',
 

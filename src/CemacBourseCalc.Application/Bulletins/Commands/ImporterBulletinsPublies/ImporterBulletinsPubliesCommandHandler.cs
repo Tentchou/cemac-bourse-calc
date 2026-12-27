@@ -77,7 +77,7 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
             }
             var (issue, continuer) = await TraiterAsync(publie, cancellationToken);
             seances.Add(issue);
-            if (issue.Statut == SeanceImportAutomatiqueDto.Importee) pdfEnBase.TryAdd(publie.Adresse, publie.DateSeance);
+            if (issue.Statut is SeanceImportAutomatiqueDto.Importee or SeanceImportAutomatiqueDto.ImporteeAvecEcart) pdfEnBase.TryAdd(publie.Adresse, publie.DateSeance);
             else if (!continuer) break;
         }
         seances.AddRange(await CompleterSynthesesAsync(publies, debut, cancellationToken));
@@ -140,7 +140,7 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
         if (analyse.Valeur!.DateSeance != publie.DateSeance)
             return (LienFaux(publie, analyse.Valeur.DateSeance), true);
 
-        if (ControleBulletinAutomatique.Raison(analyse.Valeur!, publie.DateSeance) is { } raison)
+        if (ControleBulletinAutomatique.Raison(analyse.Valeur!, publie.DateSeance, reglages.MaximumCouponsDifferents) is { } raison)
             return (Issue(SeanceImportAutomatiqueDto.AVerifier, raison), false);
 
         var commande = SeanceAEnregistrer.Depuis(analyse.Valeur!);
@@ -151,7 +151,10 @@ public sealed class ImporterBulletinsPubliesCommandHandler(
         var creees = commande.NouvellesActions.Count == 0
             ? ""
             : $" ; nouvelle(s) action(s) créée(s) : {string.Join(", ", commande.NouvellesActions.Select(n => n.Nom))}";
-        return (Issue(SeanceImportAutomatiqueDto.Importee, $"{commande.Cours.Count} cours importés (bulletin n° {analyse.Valeur!.Numero}){creees}."), false);
+        var detail = $"{commande.Cours.Count} cours importés (bulletin n° {analyse.Valeur!.Numero}){creees}.";
+        return ControleBulletinAutomatique.DetailEcarts(analyse.Valeur!) is { } ecarts
+            ? (Issue(SeanceImportAutomatiqueDto.ImporteeAvecEcart, $"{detail} {ecarts}"), false)
+            : (Issue(SeanceImportAutomatiqueDto.Importee, detail), false);
     }
 
     private RapportImportAutomatiqueDto Noter(DateOnly? derniere, IReadOnlyList<SeanceImportAutomatiqueDto> seances, string? erreur)

@@ -10,8 +10,8 @@ public sealed record RemboursementCapital(DateOnly Date, decimal Capital, decima
 ///
 /// In fine : tout le nominal à l'échéance.
 /// Amortissement constant : après les échéances de différé, le nominal est remboursé par parts
-/// égales à chaque date de coupon restante. La part est arrondie au centime ; la dernière
-/// échéance prend le reste, pour que la somme fasse exactement le nominal.
+/// égales à chaque date de coupon restante. La part n'est pas arrondie, comme au bulletin de la
+/// BVMAC (10 000 / 18 par échéance → nominal publié 8 333,333) : seuls les montants payés le sont.
 /// </summary>
 public static class Amortissement
 {
@@ -27,15 +27,15 @@ public static class Amortissement
             throw new DomainException(
                 $"Le titre {o.Nom} a {dates.Count} échéance(s) pour un différé de {o.DiffereEcheances} : aucune échéance ne rembourse le capital. Vérifiez le prospectus.");
 
-        var part = Arrondis.Montant(o.Nominal / nombre);
         var restant = o.Nominal;
         var resultat = new List<RemboursementCapital>(nombre);
 
         foreach (var date in dates.Skip(o.DiffereEcheances))
         {
-            var capital = date == o.DateEcheance ? restant : part;
-            restant -= capital;
-            resultat.Add(new RemboursementCapital(date, capital, restant));
+            // Calculé depuis le nominal, pas de proche en proche : le dernier restant est exactement zéro.
+            var apres = o.Nominal * (nombre - resultat.Count - 1) / nombre;
+            resultat.Add(new RemboursementCapital(date, restant - apres, apres));
+            restant = apres;
         }
 
         return resultat;
@@ -46,5 +46,5 @@ public static class Amortissement
     /// le nominal moins tout ce qui a été remboursé jusqu'à cette date incluse.
     /// </summary>
     public static decimal NominalRestant(CaracteristiquesObligation o, DateOnly debutPeriode) =>
-        o.Nominal - Remboursements(o).Where(r => r.Date <= debutPeriode).Sum(r => r.Capital);
+        Remboursements(o).LastOrDefault(r => r.Date <= debutPeriode)?.NominalRestantApres ?? o.Nominal;
 }

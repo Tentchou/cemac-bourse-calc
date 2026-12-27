@@ -43,10 +43,9 @@ Toutes ces déductions sont vérifiées par la comparaison ci-dessus.
 1. **BDEAC 6,20 % 2024-2031 et 5,95 % 2024-2029** : pas de fiche BDEAC dans le bulletin. Le différé
    est mis à 2 : aucun amortissement n'est encore payé, donc le coupon couru actuel est juste,
    mais le plan d'amortissement est à confirmer par le prospectus.
-2. **Arrondi de la part d'amortissement** : pour une part qui ne tombe pas juste (10 000 / 3,
-   10 000 / 18), la BVMAC garde la valeur exacte (nominal publié 8 333,333), alors que notre
-   calcul arrondit la part au centime et laisse le reste à la dernière échéance. Concerne
-   ECMR 6,75 % 2023-2029, EOG 6,5 % 2024-2029 et ALIOS-06.
+2. **Arrondi de la part d'amortissement** (réglé le 27/12/2026) : pour une part qui ne tombe pas
+   juste (10 000 / 3, 10 000 / 18), nous gardons la valeur exacte, comme la BVMAC (nominal publié
+   8 333,333) ; seuls les montants payés sont arrondis au centime.
 3. **ALIOS-05 et ALIOS-06 (trimestrielles)** : la fiche ALIOS calcule les intérêts en Exact/360
    (jours réels / 360), alors que le coupon couru du bulletin est en Exact/365. À trancher avec
    le prospectus. Les intitulés des deux tableaux de la fiche sont par ailleurs inversés (le

@@ -14,4 +14,6 @@ public sealed class ReglagesImportAutomatique(IOptions<OptionsImportAutomatique>
     public int MaximumParPassage => options.Value.MaximumParPassage;
 
     public int JoursRattrapage => Math.Clamp(options.Value.JoursRattrapage, 1, 366);
+
+    public int MaximumCouponsDifferents => Math.Max(0, options.Value.MaximumCouponsDifferents);
 }
