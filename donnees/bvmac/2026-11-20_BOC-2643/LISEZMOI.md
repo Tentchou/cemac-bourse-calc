@@ -1,6 +1,6 @@
 # Bulletin officiel de la cote BVMAC n° 2643 du 20/11/2026
 
-Données réelles, relevées dans le bulletin publié par la BVMAC (BOC-20261120.pdf, 27 pages).
+Données réelles, relevées dans le bulletin publié par la BVMAC (BOC-20261120.pdf, 27 pages, à télécharger sur leur site).
 Les fiches des émetteurs (p. 14 à 27) sont celles du bulletin n° 2638 du 13/11/2026, reprises
 dans ce numéro. Chaque ligne des fichiers indique sa page dans la colonne « Source ».
 

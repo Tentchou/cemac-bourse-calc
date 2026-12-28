@@ -141,7 +141,7 @@ flowchart LR
 | `src/CemacBourseCalc.Api` | Routes publiques et d'administration, session, limitation des requêtes |
 | `front/` | Site public et administration (module chargé à part) |
 | `tests/` | xUnit (Domain, Application) ; `node --test` pour le front |
-| `donnees/bvmac/` | Données réelles du bulletin, prêtes à importer, et le PDF d'origine |
+| `donnees/bvmac/` | Données réelles du bulletin, prêtes à importer (le PDF d'origine se télécharge sur le site de la BVMAC) |
 | `docs/` | Schéma des tables ([diagramme](docs/schema.md), [SQL](docs/schema.sql)) |
 | `maquettes/` | Maquettes HTML validées avant chaque écran |
 

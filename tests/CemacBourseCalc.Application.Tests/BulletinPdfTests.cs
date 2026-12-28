@@ -14,18 +14,9 @@ public class BulletinPdfTests
 {
     private const string Dossier = "donnees/bvmac/2026-11-20_BOC-2643";
 
-    private static string Racine()
-    {
-        var dossier = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dossier is not null && !File.Exists(Path.Combine(dossier.FullName, "CemacBourseCalc.slnx"))) dossier = dossier.Parent;
-        return dossier?.FullName ?? throw new InvalidOperationException("Racine du dépôt introuvable.");
-    }
-
-    private static byte[] Pdf() => File.ReadAllBytes(Path.Combine(Racine(), Dossier, "BOC-20261120.pdf"));
-
     private static List<Dictionary<string, string>> CoursVerifies()
     {
-        var lignes = File.ReadAllLines(Path.Combine(Racine(), Dossier, "4_cours.csv"));
+        var lignes = File.ReadAllLines(Path.Combine(BulletinsDeTest.Racine(), Dossier, "4_cours.csv"));
         var entetes = lignes[0].Split(';');
         return lignes.Skip(1).Where(l => l.Length > 0)
             .Select(l => entetes.Zip(l.Split(';')).ToDictionary(p => p.First, p => p.Second))
@@ -35,10 +26,10 @@ public class BulletinPdfTests
     private static decimal? Nombre(string texte) =>
         string.IsNullOrWhiteSpace(texte) ? null : decimal.Parse(texte.Replace(',', '.'), CultureInfo.InvariantCulture);
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public void Le_bulletin_2643_redonne_les_40_cours_verifies()
     {
-        var pages = new LecteurPdfPig(NullLogger<LecteurPdfPig>.Instance).Lire(Pdf(), AnalyserBulletinQuery.PagesMaximum, AnalyseurBulletin.SeanceLue);
+        var pages = new LecteurPdfPig(NullLogger<LecteurPdfPig>.Instance).Lire(BulletinsDeTest.Lire(BulletinsDeTest.Bulletin2643), AnalyserBulletinQuery.PagesMaximum, AnalyseurBulletin.SeanceLue);
         Assert.True(pages.Reussi, pages.Message);
         Assert.Equal(5, pages.Valeur!.Count); // pages 2 à 4 : la séance ; la page 5 arrête la lecture
 
@@ -71,7 +62,7 @@ public class BulletinPdfTests
         Assert.False(validateur.Validate(new AnalyserBulletinQuery([])).IsValid);
         Assert.False(validateur.Validate(new AnalyserBulletinQuery("ISIN;Nom\nCM0000020305;x"u8.ToArray())).IsValid);
         Assert.False(validateur.Validate(new AnalyserBulletinQuery(new byte[AnalyserBulletinQuery.TailleMaximum + 1])).IsValid);
-        Assert.True(validateur.Validate(new AnalyserBulletinQuery(Pdf())).IsValid);
+        Assert.True(validateur.Validate(new AnalyserBulletinQuery("%PDF-1.7\n"u8.ToArray())).IsValid);
     }
 
     [Fact]

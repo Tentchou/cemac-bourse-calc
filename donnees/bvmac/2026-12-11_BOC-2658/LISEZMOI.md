@@ -1,6 +1,6 @@
 # Bulletin officiel de la cote n° 2658 du 11/12/2026
 
-PDF publié par la BVMAC (www.bvm-ac.org, rubrique « Bulletin officiel de la cote »), gardé tel quel pour les tests.
+PDF publié par la BVMAC (www.bvm-ac.org, rubrique « Bulletin officiel de la cote »), à télécharger sur leur site : il n'est pas dans le dépôt.
 
 Pourquoi ce bulletin : c'est le premier où apparaît une action nouvellement cotée, **RENAPROV FINANCE S.A**
 (ISIN CM0000010082, établissement de microfinance du Cameroun). Il sert à vérifier qu'une action absente de

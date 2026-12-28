@@ -25,9 +25,7 @@ public class AnalyseBulletinTests
 
     private static readonly Lazy<IReadOnlyList<PageBulletin>> Pages = new(() =>
     {
-        var racine = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(racine.FullName, "CemacBourseCalc.slnx"))) racine = racine.Parent!;
-        var pdf = File.ReadAllBytes(Path.Combine(racine.FullName, "donnees/bvmac/2026-11-20_BOC-2643/BOC-20261120.pdf"));
+        var pdf = BulletinsDeTest.Lire(BulletinsDeTest.Bulletin2643);
         return new LecteurPdfPig(NullLogger<LecteurPdfPig>.Instance).Lire(pdf, 100, AnalyseurBulletin.SeanceLue).Valeur!;
     });
 
@@ -70,7 +68,7 @@ public class AnalyseBulletinTests
         return resultat.Valeur!;
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public async Task Tous_les_titres_connus_le_bulletin_est_importable_et_le_coupon_couru_identique()
     {
         var analyse = await Analyser(TitresDuBulletin());
@@ -84,7 +82,7 @@ public class AnalyseBulletinTests
         Assert.Equal(new DateOnly(2026, 11, 25), ecmr6.Controle.DateReglement);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public async Task Un_titre_inconnu_bloque_tout_l_import()
     {
         var titres = TitresDuBulletin().Where(t => t.Isin != "GA0000020669").ToList();
@@ -97,7 +95,7 @@ public class AnalyseBulletinTests
         Assert.Null(inconnu.TitreId);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public async Task Un_titre_cote_comme_action_mais_obligation_en_base_bloque()
     {
         var titres = TitresDuBulletin().Select(t => t.Isin == "CM0000010009" ? t with { TypeTitre = "Obligation" } : t).ToList();
@@ -108,7 +106,7 @@ public class AnalyseBulletinTests
         Assert.Contains("action", Assert.Single(analyse.Lignes, l => l.Probleme is not null).Probleme);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public async Task Une_seance_deja_saisie_n_est_pas_reimportee()
     {
         var analyse = await Analyser(TitresDuBulletin(), dejaSaisis: 40);
@@ -117,7 +115,7 @@ public class AnalyseBulletinTests
         Assert.Equal(40, analyse.CoursDejaEnregistres);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public async Task Un_ecart_de_coupon_couru_est_signale_sans_bloquer()
     {
         var analyse = await Analyser(TitresDuBulletin(tauxEcmr6: 6.30m));
@@ -128,7 +126,7 @@ public class AnalyseBulletinTests
         Assert.NotEqual(0m, controle.Ecart);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2643)]
     public async Task Les_titres_actifs_absents_du_bulletin_sont_listes()
     {
         var titres = TitresDuBulletin();

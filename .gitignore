@@ -494,3 +494,6 @@ maquettes/.vite/
 
 # Émulateur local de Cloudflare (wrangler pages dev)
 .wrangler/
+
+# Bulletins de la BVMAC : jamais publiés ici, ils se téléchargent sur leur site
+donnees/**/*.pdf

@@ -31,9 +31,7 @@ public class NouvelleActionBulletinTests
 
     private static readonly Lazy<IReadOnlyList<PageBulletin>> Pages = new(() =>
     {
-        var racine = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(racine.FullName, "CemacBourseCalc.slnx"))) racine = racine.Parent!;
-        var pdf = File.ReadAllBytes(Path.Combine(racine.FullName, "donnees/bvmac/2026-12-11_BOC-2658/BOC-20261211.pdf"));
+        var pdf = BulletinsDeTest.Lire(BulletinsDeTest.Bulletin2658);
         var pages = new LecteurPdfPig(NullLogger<LecteurPdfPig>.Instance).Lire(pdf, AnalyserBulletinQuery.PagesMaximum, AnalyseurBulletin.SeanceLue);
         Assert.True(pages.Reussi, pages.Message);
         return pages.Valeur!;
@@ -76,7 +74,7 @@ public class NouvelleActionBulletinTests
         return resultat.Valeur!;
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2658)]
     public void Le_bulletin_2658_donne_le_nombre_de_titres_de_RENAPROV_prouve_par_la_capitalisation()
     {
         var bulletin = AnalyseurBulletin.Analyser(Pages.Value).Valeur!;
@@ -91,7 +89,7 @@ public class NouvelleActionBulletinTests
         Assert.Equal(558_919, capitalisation.NombreTitres);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2658)]
     public async Task Une_action_inconnue_decrite_par_le_bulletin_sera_creee_et_ne_bloque_pas()
     {
         var analyse = await Analyser(TitresSauf(Renaprov));
@@ -103,7 +101,7 @@ public class NouvelleActionBulletinTests
         Assert.Equal(new NouvelleActionDto(Renaprov, "RENAPROV", "RENAPROV FINANCE S.A", null, "CM", 558_919), ligne.NouvelleAction);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2658)]
     public async Task L_emetteur_deja_en_base_est_reconnu_a_son_nom()
     {
         var emetteur = new EmetteurReference(Guid.NewGuid(), "Renaprov  Finance S.A");
@@ -113,7 +111,7 @@ public class NouvelleActionBulletinTests
         Assert.Equal(emetteur.Id, Assert.Single(analyse.Lignes, l => l.Isin == Renaprov).NouvelleAction!.EmetteurId);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2658)]
     public async Task Une_obligation_inconnue_bloque_toujours()
     {
         var obligation = AnalyseurBulletin.Analyser(Pages.Value).Valeur!.Cours.First(c => c.Section == AnalyseurBulletin.SectionObligation).Isin;
@@ -196,14 +194,14 @@ public class NouvelleActionBulletinTests
         Assert.Contains("RENAPROV", resultat.Message);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2658)]
     public void La_synthese_du_bulletin_est_lue_en_tete_du_PDF()
     {
         // Bulletin n° 2658 : BVMAC-AS 1 115,35 (0,00 %) ; actions 1 018 000 FCFA, obligations 0, 5 transactions.
         Assert.Equal(new SyntheseLue(1115.35m, 0m, 5, 1_018_000m, 0m), AnalyseurBulletin.Analyser(Pages.Value).Valeur!.Synthese);
     }
 
-    [Fact]
+    [FactSurBulletin(BulletinsDeTest.Bulletin2658)]
     public async Task La_seance_garde_le_numero_et_la_synthese_du_bulletin()
     {
         var (envoi, _, _, _) = Monter(out var seances);
