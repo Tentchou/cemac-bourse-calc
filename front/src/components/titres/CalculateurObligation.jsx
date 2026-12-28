@@ -2,7 +2,7 @@ import { CalendarDays, Calculator, Clock, Hash, Percent, SlidersHorizontal, Tag,
 import { useState } from 'react'
 import { calculsService, useRequete } from '../../services'
 import { usePreferences } from '../../contexte/Preferences'
-import { lireNombreSaisi } from '../../i18n/format'
+import { decimalesUtiles, lireNombreSaisi } from '../../i18n/format'
 import { useRoute } from '../../routeur/Routeur'
 import { Grille, Section } from '../mise-en-page/MiseEnPage'
 import Bascule from '../ui/Bascule'
@@ -172,7 +172,7 @@ export default function CalculateurObligation({ titre }) {
                   aide={t('res.plein.aide')}
                   explication={
                     <>
-                      {nombre(c.nominalRestant, 0)} × {pourcent(c.coursPiedCoupon)} = <b>{nombre(c.prixPiedCouponParTitre)}</b>
+                      {nombre(c.nominalRestant, decimalesUtiles(c.nominalRestant))} × {pourcent(c.coursPiedCoupon)} = <b>{nombre(c.prixPiedCouponParTitre)}</b>
                       <br />({nombre(c.prixPiedCouponParTitre)} + {nombre(c.couponCouruParTitre, expert ? 4 : 2)}) × {nombre(c.quantite, 0)} ={' '}
                       <b>{montant(c.prixPleinCouponTotal)}</b>
                     </>
@@ -201,7 +201,7 @@ export default function CalculateurObligation({ titre }) {
                     aide={t('res.couru.aide', { montant: montant(c.couponCouruParTitre) })}
                     explication={
                       <>
-                        {nombre(c.nominalRestant, 0)} × {pourcent(c.tauxFacial)} × {c.jours} ÷ {c.joursAnnee} × {nombre(c.quantite, 0)} ={' '}
+                        {nombre(c.nominalRestant, decimalesUtiles(c.nominalRestant))} × {pourcent(c.tauxFacial)} × {c.jours} ÷ {c.joursAnnee} × {nombre(c.quantite, 0)} ={' '}
                         <b>{montant(c.couponCouruTotal)}</b>
                         {expert && (
                           <span className="mt-2 block text-texte-2">

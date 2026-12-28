@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { date, lireNombreSaisi, moisAnnee, moisCourt, montant, pourcent, remplir } from './format.js'
+import { date, decimalesUtiles, lireNombreSaisi, moisAnnee, moisCourt, montant, nombre, pourcent, remplir } from './format.js'
 import { en, fr } from './textes.js'
 
 const espaces = (s) => s.replace(/[  ]/g, ' ')
@@ -13,6 +13,13 @@ test('montant en FCFA (français) et en XAF (anglais)', () => {
 
 test('séparateur de milliers : espace insécable classique (présente dans toutes les polices)', () => {
   assert.equal(montant('fr', 102043.84), '102 043,84 FCFA')
+})
+
+test('capital restant : centimes seulement quand il en a (ALIOS-06 après 2 remboursements sur 18)', () => {
+  const capital = (v) => espaces(nombre('fr', v, decimalesUtiles(v)))
+  assert.equal(capital(8333.333333333334), '8 333,33')
+  assert.equal(capital(5000), '5 000')
+  assert.equal(capital(9999.999999999998), '10 000')
 })
 
 test('pourcentage', () => {

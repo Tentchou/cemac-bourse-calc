@@ -16,6 +16,11 @@ export function nombre(langue, valeur, decimales = 2) {
     .replace(/ /g, ' ')
 }
 
+/** Décimales à montrer pour un montant : aucune s'il est rond (« 5 000 »), deux sinon (« 8 333,33 »). */
+export function decimalesUtiles(valeur) {
+  return Number.isInteger(Math.round(Number(valeur) * 100) / 100) ? 0 : 2
+}
+
 /** Montant en francs CFA : « 102 043,84 FCFA » en français, « 102,043.84 XAF » en anglais. */
 export function montant(langue, valeur, decimales = 2) {
   const texte = nombre(langue, valeur, decimales)
