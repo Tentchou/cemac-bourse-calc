@@ -1,4 +1,5 @@
 using CemacBourseCalc.Application.Administration.Interfaces;
+using CemacBourseCalc.Application.Annonces.Interfaces;
 using CemacBourseCalc.Application.Assistant.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Calculs.Interfaces;
@@ -8,6 +9,7 @@ using CemacBourseCalc.Application.Place.Interfaces;
 using CemacBourseCalc.Application.Presence.Interfaces;
 using CemacBourseCalc.Application.Referentiel.Interfaces;
 using CemacBourseCalc.Application.Titres.Interfaces;
+using CemacBourseCalc.Infrastructure.Annonces;
 using CemacBourseCalc.Infrastructure.Assistant;
 using CemacBourseCalc.Infrastructure.Bulletins;
 using CemacBourseCalc.Infrastructure.Ecriture;
@@ -67,6 +69,11 @@ public static class DependencyInjection
         services.AddScoped<IBulletinsLecture, BulletinsLecture>();
         services.AddScoped<ISyntheseSeancesLecture, SyntheseSeancesLecture>();
         services.AddSingleton<ILecteurPdf, LecteurPdfPig>();
+
+        // Annonces : la page publique est gardée en mémoire quelques minutes.
+        services.AddScoped<IAnnoncesEcriture, AnnoncesEcriture>();
+        services.AddScoped<IAnnoncesLecture, AnnoncesLecture>();
+        services.AddSingleton<IMemoireAnnonces, MemoireAnnonces>();
 
         // Compteur « en ligne » : en mémoire, une seule instance pour toute l'API.
         services.Configure<OptionsPresence>(configuration.GetSection(OptionsPresence.Section));

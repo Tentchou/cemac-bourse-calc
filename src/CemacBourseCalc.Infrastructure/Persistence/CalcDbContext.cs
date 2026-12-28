@@ -1,4 +1,5 @@
 using CemacBourseCalc.Domain.Administration;
+using CemacBourseCalc.Domain.Annonces;
 using CemacBourseCalc.Domain.Place;
 using CemacBourseCalc.Domain.Referentiel;
 using CemacBourseCalc.Domain.Titres;
@@ -21,6 +22,8 @@ public sealed class CalcDbContext(DbContextOptions<CalcDbContext> options) : DbC
     public DbSet<Administrateur> Administrateurs => Set<Administrateur>();
     public DbSet<JetonSession> JetonsSession => Set<JetonSession>();
     public DbSet<JournalAdmin> JournalAdmin => Set<JournalAdmin>();
+    public DbSet<Annonce> Annonces => Set<Annonce>();
+    public DbSet<AnnonceMasquee> AnnoncesMasquees => Set<AnnonceMasquee>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CalcDbContext).Assembly);

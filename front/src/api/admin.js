@@ -159,3 +159,10 @@ export const modifierFraisBourse = (commande) => appeler('frais-bourse', { metho
 // Wouri, l'assistante : interrupteur et limites par jour (comptes Admin seulement).
 export const lireReglagesWouri = (signal) => appeler('wouri', { signal })
 export const modifierReglagesWouri = (commande) => appeler('wouri', { methode: 'PUT', corps: commande })
+
+// Annonces (comptes Admin seulement) : écrites, automatiques, et leurs interrupteurs.
+export const lireAnnonces = (signal) => appeler('annonces', { signal })
+export const enregistrerAnnonce = (id, commande) => appeler(id ? `annonces/${encodeURIComponent(id)}` : 'annonces', { methode: id ? 'PUT' : 'POST', corps: commande })
+export const supprimerAnnonce = (id) => appeler(`annonces/${encodeURIComponent(id)}`, { methode: 'DELETE' })
+export const masquerAnnonce = (cle, masquer) => appeler(`annonces/masquees/${encodeURIComponent(cle)}`, { methode: masquer ? 'PUT' : 'DELETE' })
+export const modifierReglagesAnnonces = (commande) => appeler('annonces/reglages', { methode: 'PUT', corps: commande })

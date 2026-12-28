@@ -178,6 +178,151 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                     b.ToTable("journal_admin", (string)null);
                 });
 
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.Annonce", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("ALaUne")
+                        .HasColumnType("boolean")
+                        .HasColumnName("a_la_une");
+
+                    b.Property<string>("Categorie")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("categorie");
+
+                    b.Property<string>("LienSource")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("lien_source");
+
+                    b.Property<DateTimeOffset>("ModifieeLe")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modifiee_le");
+
+                    b.Property<Guid>("ModifieeParId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modifiee_par_id");
+
+                    b.Property<DateTimeOffset?>("PublieeLe")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("publiee_le");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("statut");
+
+                    b.Property<string>("Texte")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("texte");
+
+                    b.Property<string>("TexteEn")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("texte_en");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("titre");
+
+                    b.Property<string>("TitreEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("titre_en");
+
+                    b.HasKey("Id")
+                        .HasName("pk_annonce");
+
+                    b.HasIndex("ModifieeParId")
+                        .HasDatabaseName("ix_annonce_modifiee_par_id");
+
+                    b.HasIndex("PublieeLe")
+                        .HasDatabaseName("ix_annonce_publiee_le")
+                        .HasFilter("statut = 'Publiee'");
+
+                    b.ToTable("annonce", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_annonce_categorie", "categorie IN ('Marche', 'Paiement', 'Societe', 'Institution', 'Info')");
+
+                            t.HasCheckConstraint("ck_annonce_publiee_le", "statut <> 'Publiee' OR publiee_le IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_annonce_statut", "statut IN ('Brouillon', 'Publiee')");
+                        });
+                });
+
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.AnnonceMasquee", b =>
+                {
+                    b.Property<string>("Cle")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("cle");
+
+                    b.Property<DateTimeOffset>("MasqueeLe")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("masquee_le");
+
+                    b.Property<Guid>("MasqueeParId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("masquee_par_id");
+
+                    b.HasKey("Cle")
+                        .HasName("pk_annonce_masquee");
+
+                    b.HasIndex("MasqueeParId")
+                        .HasDatabaseName("ix_annonce_masquee_masquee_par_id");
+
+                    b.ToTable("annonce_masquee", (string)null);
+                });
+
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.ImageAnnonce", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AnnonceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("annonce_id");
+
+                    b.Property<byte[]>("Contenu")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contenu");
+
+                    b.Property<string>("TypeMime")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type_mime");
+
+                    b.HasKey("Id")
+                        .HasName("pk_annonce_image");
+
+                    b.HasIndex("AnnonceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_annonce_image_annonce_id");
+
+                    b.ToTable("annonce_image", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_annonce_image_taille", "octet_length(contenu) <= 1000000");
+                        });
+                });
+
             modelBuilder.Entity("CemacBourseCalc.Domain.Place.JourNonOuvre", b =>
                 {
                     b.Property<DateOnly>("Date")
@@ -773,6 +918,36 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_journal_admin_administrateur_administrateur_id");
                 });
 
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.Annonce", b =>
+                {
+                    b.HasOne("CemacBourseCalc.Domain.Administration.Administrateur", null)
+                        .WithMany()
+                        .HasForeignKey("ModifieeParId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_annonce_administrateur_modifiee_par_id");
+                });
+
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.AnnonceMasquee", b =>
+                {
+                    b.HasOne("CemacBourseCalc.Domain.Administration.Administrateur", null)
+                        .WithMany()
+                        .HasForeignKey("MasqueeParId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_annonce_masquee_administrateur_masquee_par_id");
+                });
+
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.ImageAnnonce", b =>
+                {
+                    b.HasOne("CemacBourseCalc.Domain.Annonces.Annonce", null)
+                        .WithOne("Image")
+                        .HasForeignKey("CemacBourseCalc.Domain.Annonces.ImageAnnonce", "AnnonceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_annonce_image_annonce_annonce_id");
+                });
+
             modelBuilder.Entity("CemacBourseCalc.Domain.Place.Parametre", b =>
                 {
                     b.HasOne("CemacBourseCalc.Domain.Administration.Administrateur", null)
@@ -850,6 +1025,11 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_obligation_titre_id");
+                });
+
+            modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.Annonce", b =>
+                {
+                    b.Navigation("Image");
                 });
 #pragma warning restore 612, 618
         }

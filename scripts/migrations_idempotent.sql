@@ -487,3 +487,96 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE TABLE annonce (
+        id uuid NOT NULL,
+        categorie character varying(20) NOT NULL,
+        titre character varying(120) NOT NULL,
+        texte character varying(300) NOT NULL,
+        titre_en character varying(120),
+        texte_en character varying(300),
+        source character varying(120) NOT NULL,
+        lien_source character varying(500),
+        a_la_une boolean NOT NULL,
+        statut character varying(20) NOT NULL,
+        publiee_le timestamp with time zone,
+        modifiee_par_id uuid NOT NULL,
+        modifiee_le timestamp with time zone NOT NULL,
+        CONSTRAINT pk_annonce PRIMARY KEY (id),
+        CONSTRAINT ck_annonce_categorie CHECK (categorie IN ('Marche', 'Paiement', 'Societe', 'Institution', 'Info')),
+        CONSTRAINT ck_annonce_publiee_le CHECK (statut <> 'Publiee' OR publiee_le IS NOT NULL),
+        CONSTRAINT ck_annonce_statut CHECK (statut IN ('Brouillon', 'Publiee')),
+        CONSTRAINT fk_annonce_administrateur_modifiee_par_id FOREIGN KEY (modifiee_par_id) REFERENCES administrateur (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE TABLE annonce_masquee (
+        cle character varying(60) NOT NULL,
+        masquee_par_id uuid NOT NULL,
+        masquee_le timestamp with time zone NOT NULL,
+        CONSTRAINT pk_annonce_masquee PRIMARY KEY (cle),
+        CONSTRAINT fk_annonce_masquee_administrateur_masquee_par_id FOREIGN KEY (masquee_par_id) REFERENCES administrateur (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE TABLE annonce_image (
+        id uuid NOT NULL,
+        annonce_id uuid NOT NULL,
+        type_mime character varying(20) NOT NULL,
+        contenu bytea NOT NULL,
+        CONSTRAINT pk_annonce_image PRIMARY KEY (id),
+        CONSTRAINT ck_annonce_image_taille CHECK (octet_length(contenu) <= 1000000),
+        CONSTRAINT fk_annonce_image_annonce_annonce_id FOREIGN KEY (annonce_id) REFERENCES annonce (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE INDEX ix_annonce_modifiee_par_id ON annonce (modifiee_par_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE INDEX ix_annonce_publiee_le ON annonce (publiee_le) WHERE statut = 'Publiee';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE UNIQUE INDEX ix_annonce_image_annonce_id ON annonce_image (annonce_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    CREATE INDEX ix_annonce_masquee_masquee_par_id ON annonce_masquee (masquee_par_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261228152729_Annonces') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261228152729_Annonces', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -135,10 +135,25 @@ function calendrier() {
   return { du: debutMois, au: jour(365), paiements }
 }
 
+/** Une annonce écrite, un résumé de séance, un paiement (chiffres inventés). */
+function annonces() {
+  const jour = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+  const vide = { redigee: null, seance: null, paiements: null, nouveauTitre: null }
+  return {
+    imageSeance: false,
+    annonces: [
+      { ...vide, cle: 'annonce:exemple', categorie: 'Info', date: jour(0), redigee: { titre: 'Une annonce d’exemple', texte: 'Le texte écrit dans l’administration s’affiche ici.', titreEn: 'A sample item', texteEn: 'The text written in the admin shows here.', source: 'CEMAC Bourse Calc', lienSource: null, aLaUne: true, imageId: null } },
+      { ...vide, cle: 'seance:exemple', categorie: 'Marche', date: jour(-1), seance: { dateSeance: jour(-1), numeroBulletin: 1, nombreTransactions: 4, montant: 1250000, hausses: 1, baisses: 0, titresEchanges: titres.slice(0, 2).map((x) => x.nom) } },
+      { ...vide, cle: 'paiement:exemple', categorie: 'Paiement', date: jour(-1), paiements: { datePaiement: jour(1), titres: titres.slice(0, 1).map((x) => x.nom), avecCapital: false } },
+    ],
+  }
+}
+
 function repondre(chemin) {
   if (chemin === '/api/titres') return titres
   if (chemin === '/api/presence') return { enLigne: 3 }
   if (chemin === '/api/calendrier') return calendrier()
+  if (chemin === '/api/annonces') return annonces()
   if (chemin === '/api/wouri/etat') return { actif: true, questionsParJour: 5, questionsRestantes: 5 }
   if (chemin === '/api/wouri/questions')
     return { statut: 'Repondu', texte: '(Mode exemple) Je suis Wouri. Ici, je ne réponds pas vraiment : c’est une réponse fixe pour voir l’écran.', liens: [{ libelle: 'Le marché', chemin: '/marche' }], questionsRestantes: 4 }

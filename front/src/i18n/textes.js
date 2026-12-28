@@ -1,6 +1,7 @@
 // Tous les textes de l'interface publique, en français et en anglais.
 // Une clé absente en anglais retombe sur le français (et le test textes.test.js le signale).
 
+import { annoncesEn, annoncesFr } from './annonces.js'
 import { aproposEn, aproposFr } from './apropos.js'
 import { debuterEn, debuterFr } from './debuter.js'
 import { installationEn, installationFr } from './installation.js'
@@ -13,6 +14,7 @@ export const fr = {
   ...methodesFr,
   ...marcheFr,
   ...debuterFr,
+  ...annoncesFr,
   ...aproposFr,
   ...installationFr,
   ...seoFr,
@@ -446,6 +448,7 @@ export const en = {
   ...methodesEn,
   ...marcheEn,
   ...debuterEn,
+  ...annoncesEn,
   ...aproposEn,
   ...installationEn,
   ...seoEn,

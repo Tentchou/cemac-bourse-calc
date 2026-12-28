@@ -1,17 +1,18 @@
-import { Activity, ChevronRight, GraduationCap } from 'lucide-react'
+import { Activity, ChevronRight, GraduationCap, Megaphone } from 'lucide-react'
 import { usePreferences } from '../../contexte/Preferences'
 import { Lien } from '../../routeur/Routeur'
 
 const PORTES = [
   { vers: '/debuter', cle: 'portes.debuter', icone: GraduationCap, visite: 'debuter' },
   { vers: '/marche', cle: 'portes.marche', icone: Activity, visite: 'marche' },
+  { vers: '/annonces', cle: 'portes.annonces', icone: Megaphone },
 ]
 
-/** Les deux portes d'entrée de l'accueil : « Je débute » et « Le marché aujourd'hui ». Grandes cibles, faciles à toucher. */
+/** Les portes d'entrée de l'accueil : « Je débute », « Le marché aujourd'hui » et « Annonces ». Grandes cibles, faciles à toucher. */
 export default function Portes() {
   const { t } = usePreferences()
   return (
-    <nav aria-label={t('nav.principale')} className="grid gap-3 sm:grid-cols-2">
+    <nav aria-label={t('nav.principale')} className="grid gap-3 md:grid-cols-3">
       {PORTES.map(({ vers, cle, icone: Icone, visite }) => (
         <Lien
           key={vers}

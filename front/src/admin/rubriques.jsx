@@ -1,4 +1,4 @@
-import { Activity, Banknote, CalendarX, ChartNoAxesCombined, HandCoins, Landmark, MessageCircle, Percent } from 'lucide-react'
+import { Activity, Banknote, CalendarX, ChartNoAxesCombined, HandCoins, Landmark, Megaphone, MessageCircle, Percent } from 'lucide-react'
 import Drapeau from '../components/carte/Drapeau'
 import { PAYS_CEMAC } from '../components/carte/drapeaux'
 import Etiquette from '../components/ui/Etiquette'
@@ -185,6 +185,14 @@ export const RUBRIQUES = [
       { cle: 'date', titre: p.t('admin.col.date'), rendu: (j) => <span className="font-semibold">{p.dateLongue(j.date)}</span> },
       { cle: 'libelle', titre: p.t('admin.col.libelle'), rendu: (j) => j.libelle },
     ],
+  },
+  {
+    // Pas une liste : écrire, publier et cacher les annonces (AnnoncesAdmin), comptes Admin.
+    cle: 'annonces',
+    groupe: 'marche',
+    icone: Megaphone,
+    page: 'annonces',
+    role: 'Admin',
   },
   {
     // Pas une liste : l'écran des six taux de la simulation (FraisBourse), réservé aux comptes Admin.

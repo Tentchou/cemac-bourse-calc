@@ -6,7 +6,7 @@ Coupon couru, prix plein coupon, échéancier des coupons et des remboursements,
 rendement du dividende : chaque calcul est fait au centime, expliqué pas à pas, et **comparé
 automatiquement aux chiffres publiés par la Bourse des valeurs mobilières de l'Afrique centrale**.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-456%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-599%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
 
 **En ligne : [cemac-bourse-calc.pages.dev](https://cemac-bourse-calc.pages.dev)**
 
@@ -77,6 +77,10 @@ les retire de la liste.
   - PDF à télécharger, marqué « outil éducatif ».
 - **Fiche action :** le dernier cours, le nombre d'actions, la capitalisation, les dividendes et le rendement du dividende.
 - **Historique des cours, sur chaque fiche :** la courbe des cours de clôture avec les volumes, sur 1 mois, 3 mois, 6 mois, 1 an ou tout l'historique ; le plus haut, le plus bas, la variation sur la période, et le tableau des séances. Survol à la souris, au doigt ou au clavier.
+- **Annonces :** les nouvelles de la finance en zone CEMAC, par type (marché, paiements, sociétés, institutions, infos).
+  - Le site en fait trois sortes seul, à partir de ses données : résumé de chaque séance, paiements des obligations 2 jours avant, nouveau titre à la cote.
+  - Les autres sont écrites dans l'administration, avec leur source et une image facultative.
+  - « Mettre en statut » prépare une image en hauteur (1080 × 1920) et ouvre le menu de partage du téléphone.
 - **Méthodes :** chaque formule expliquée avec un exemple chiffré, et un lien « Comment c'est calculé » sous chaque résultat.
 - **Utilisable par tous :** français et anglais, thème clair et sombre, parfait dès 360 px de large, accessible au clavier et aux lecteurs d'écran.
 
@@ -87,6 +91,9 @@ les retire de la liste.
   - En développement, l'administration reste sous `/admin`.
 - **Deux rôles :** Admin (tous les droits) et Éditeur (titres et cours).
 - **Sept rubriques :** obligations, actions, cours, dividendes, émetteurs, jours non ouvrés et frais de bourse (Admin seulement : les taux de la simulation, avec un exemple sur 1 000 000 FCFA mis à jour pendant la saisie). Chacune a une liste paginée par le serveur, une saisie à l'unité et un import de fichier (Excel ou CSV), avec des modèles à télécharger.
+- **Annonces (Admin seulement) :** écrire, publier ou garder en brouillon, avec le français, l'anglais facultatif et une image. Chaque sorte d'annonce automatique s'allume ou s'éteint, et une annonce peut être cachée.
+  - L'image est réduite dans le navigateur (1 200 px, JPG), ce qui retire aussi les données cachées de la photo. L'API refuse au-delà de 1 Mo et reconnaît JPG, PNG et WebP à leur contenu.
+  - « Mettre en statut » reste éteint pour les séances tant que l'administrateur ne l'a pas permis.
 - **Import du bulletin de la cote (PDF) en un geste :**
   1. l'API lit le PDF ;
   2. elle rapproche chaque titre de la base ;

@@ -121,6 +121,26 @@ erDiagram
         jsonb avant
         jsonb apres
     }
+    annonce {
+        uuid id PK
+        varchar categorie "Marche Paiement Societe Institution Info"
+        varchar titre
+        varchar texte
+        varchar source
+        varchar statut "Brouillon Publiee"
+    }
+    annonce_image {
+        uuid id PK
+        uuid annonce_id FK "une image par annonce"
+        varchar type_mime
+        bytea contenu "1 Mo au plus"
+    }
+    annonce_masquee {
+        varchar cle PK "annonce automatique cachée"
+        uuid masquee_par_id FK
+        timestamptz masquee_le
+    }
+    annonce ||--o| annonce_image : illustre
 ```
 
 ## Données initiales

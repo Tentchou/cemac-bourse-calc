@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : annonces</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7;--orange:#f08a24;--orange-t:#9a4b00;--wa:#167a43;--sur-wa:#fff}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66;--orange-t:#ffb877;--wa:#4ade80;--sur-wa:#14213d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.outils button{border:1px solid #c9c3b4;background:#fff;color:#14213d;border-radius:999px;padding:8px 14px;font-size:14px}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1.m{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:16px}
+.cadre{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;padding:28px;max-width:1040px}
+.cadre.tel{width:360px;max-width:100%;padding:16px}
+.tete{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ic{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action);display:grid;place-items:center;flex:none}
+.tete h2{font-size:28px;font-weight:800;line-height:1.2}.tel .tete h2{font-size:22px}
+.intro{color:var(--texte-2);margin-bottom:18px;font-size:15px}
+.pilules{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pilules button{min-height:40px;border:1px solid var(--bordure);background:var(--surface);border-radius:999px;padding:0 16px;font-size:14px;font-weight:500}
+.pilules button[aria-pressed=true]{background:var(--texte);color:var(--fond);border-color:var(--texte)}
+.liste{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.tel .liste{grid-template-columns:1fr}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.une{grid-column:1/-1;flex-direction:row}.une .visuel{width:44%;min-height:230px}.tel .une{flex-direction:column}.tel .une .visuel{width:100%;min-height:150px}
+.visuel{background:linear-gradient(135deg,#1f5bd6,#14213d);display:grid;place-items:center;color:#fff}
+.dedans{padding:18px;flex:1;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--texte-2);flex-wrap:wrap}
+.tag{border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action)}
+.tag.o{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange-t)}
+.carte h3{font-size:18px;line-height:1.3}.une h3{font-size:22px}.tel .une h3{font-size:18px}
+.carte p{font-size:15px;color:var(--texte-2)}
+.source{font-size:13px;color:var(--texte-2)}.lien{color:var(--action);font-weight:600;font-size:14px;text-decoration:none}
+.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{min-height:44px;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);padding:0 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.wa{background:var(--wa);color:var(--sur-wa);border-color:transparent}.btn.bleu{background:var(--action);color:var(--sur-action);border-color:transparent}
+.tel .btn.wa{flex:1}
+.mention{font-size:13px;color:var(--texte-2);margin-top:18px}
+/* statut */
+.rang{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.ecran{width:300px;height:533px;border-radius:22px;background:#14213d;color:#f7f5ef;padding:26px 22px;display:flex;flex-direction:column;flex:none}
+.ecran .haut{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}.ecran .haut img{width:26px}
+.ecran .t{font-size:12px;font-weight:700;color:#ffb877;margin:52px 0 10px;text-transform:uppercase;letter-spacing:.04em}
+.ecran h3{font-size:25px;line-height:1.2;margin-bottom:12px}.ecran .d{font-size:13px;color:#bfd0ea;margin-bottom:22px}
+.ecran .c{background:#1f2e52;border-radius:14px;padding:4px 14px}.ecran .c div{display:flex;justify-content:space-between;gap:10px;padding:11px 0;font-size:13px;border-bottom:1px solid #2e3f66}.ecran .c div:last-child{border:0}.ecran .c b{white-space:nowrap}
+.ecran .bas{margin-top:auto;border-top:1px solid #2e3f66;padding-top:12px;font-size:11px;color:#bfd0ea;display:flex;justify-content:space-between;gap:8px}
+.gestes{flex:1;min-width:270px;max-width:420px}.gestes h3{margin-bottom:14px;font-size:18px}
+.gestes ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}.gestes li{display:flex;gap:12px}
+.n{width:28px;height:28px;border-radius:50%;background:var(--action);color:var(--sur-action);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.gestes small{display:block;color:var(--texte-2);font-size:14px}
+/* admin */
+.deux{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}.tel .deux{grid-template-columns:1fr}
+.bloc{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:18px}
+.bloc h3{font-size:17px;margin-bottom:12px}
+.champ{display:block;margin-bottom:14px;font-size:14px;font-weight:600}.champ small{font-weight:400;color:var(--texte-2)}
+.champ input,.champ textarea,.champ select{display:block;width:100%;margin-top:6px;min-height:46px;border:1px solid #8b93a5;border-radius:12px;background:var(--fond);padding:10px 14px;font-size:15px;font-weight:400}
+.depot{border:1.5px dashed #8b93a5;border-radius:12px;padding:18px;text-align:center;font-size:14px;color:var(--texte-2);margin:6px 0 14px}
+.coche{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:14px}.coche input{width:20px;height:20px;flex:none}
+.l{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bordure);font-size:14px}.l:last-of-type{border:0}.l>div{flex:1;min-width:0}.l b{display:block;font-weight:600}.l small{color:var(--texte-2)}
+.r{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;font-size:14px;border-bottom:1px solid var(--bordure)}.r:last-child{border:0}
+.r input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div class="outils">
+ <button data-k="vue" data-v="page">1. La page</button><button data-k="vue" data-v="statut">2. Le statut WhatsApp</button><button data-k="vue" data-v="admin">3. Ton administration</button>
+</div>
+<div class="outils">
+ <button data-k="theme" data-v="clair">Clair</button><button data-k="theme" data-v="sombre">Sombre</button><button data-k="langue" data-v="fr">FR</button><button data-k="langue" data-v="en">EN</button><button data-k="largeur" data-v="large">Ordinateur</button><button data-k="largeur" data-v="tel">Téléphone 360 px</button>
+</div>
+<h1 class="m">Maquette : annonces</h1>
+<p class="note" id="note"></p>
+<div id="cadre"></div>
+<script>
+const svg=(d,t=18)=>`<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const I={mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',part:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',tel:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M11 18h2"/>',img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',rond:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'}
+const ICONE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#2F6FED"/><rect x="9" y="19" width="4.5" height="8" rx="2.25" fill="#fff" opacity=".7"/><rect x="15.75" y="14" width="4.5" height="13" rx="2.25" fill="#fff" opacity=".85"/><rect x="22.5" y="9" width="4.5" height="18" rx="2.25" fill="#F08A24"/></svg>')
+const T={
+fr:{titre:'Annonces',intro:'Ce qui compte sur le marché financier de la CEMAC, en quelques mots.',filtres:['Toutes','Marché','Paiements','Infos'],wa:'Mettre en statut',part:'Partager',src:'Source : ',
+ a:[{c:3,une:1,d:'28 décembre 2026',t:'Le site s’installe maintenant sur votre téléphone',p:'Ajoutez CEMAC Bourse Calc à votre écran d’accueil. Il s’ouvre en un geste, comme une application. C’est gratuit.',s:'CEMAC Bourse Calc',l:'Voir comment faire'},
+  {c:2,d:'28 décembre 2026',t:'6 obligations paient le mercredi 30 décembre',p:'ACEP, BDEAC, EOG et EOTD versent un coupon, et parfois une partie du capital.',s:'calendrier du site',l:'Voir le calendrier'},
+  {c:1,d:'24 décembre 2026',t:'Séance calme : 3 transactions pour 994 500 FCFA',p:'SAFACAM, BGFI HC et SOCAPALM ont été échangées. Aucun cours n’a changé.',s:'bulletin de la BVMAC n° 2667',l:'Voir la séance'},
+  {c:1,d:'1 décembre 2026',t:'RENAPROV est maintenant à la cote',p:'L’action RENAPROV FINANCE S.A est dans le bulletin de la BVMAC. Sa fiche est sur le site.',s:'bulletin de la BVMAC',l:'Voir la fiche'}],
+ mention:'Ces annonces informent. Elles ne disent jamais quoi acheter ou vendre.',
+ st:{t:'Marché',h:'Séance calme à la BVMAC',d:'Jeudi 24 décembre 2026',l:[['Transactions','3'],['Montant échangé','994 500 FCFA'],['Hausses et baisses','aucune']],m:'Outil éducatif',g:'Comment ça se passe',o:[['La personne touche « Mettre en statut ».','L’image est déjà prête, au format d’un statut.'],['Le menu du téléphone s’ouvre : elle choisit WhatsApp.','Aucun site n’a le droit de publier tout seul.'],['Elle choisit « Mon statut » et envoie.','Le lien du site est écrit sur l’image et dans le texte.']]},
+ ad:{h:'Nouvelle annonce',f:['Titre','Texte','Source','Lien vers la source'],x:['en français','en anglais, facultatif'],max:'300 caractères au plus',cat:'Type',img:'Image',imgp:'Déposez une image ou touchez pour choisir',imgn:'JPG, PNG ou WebP, 2 Mo au plus. À vous, ou libre de droits.',une:'Mettre à la une',droit:'Je peux utiliser cette image (elle est à moi, ou libre de droits)',b1:'Publier',b2:'Garder en brouillon',liste:'Annonces',auto:'Annonces automatiques',r:['Résumé de chaque séance','Paiements des obligations, 2 jours avant','Nouveau titre à la cote'],e:{a:'Automatique',p:'Publiée',b:'Brouillon'},cacher:'Cacher',mod:'Modifier',val:['Info','Marché','Paiements']}},
+en:{titre:'News',intro:'What matters on the CEMAC financial market, in a few words.',filtres:['All','Market','Payments','Info'],wa:'Post to status',part:'Share',src:'Source: ',
+ a:[{c:3,une:1,d:'28 December 2026',t:'You can now install the site on your phone',p:'Add CEMAC Bourse Calc to your home screen. It opens in one tap, like an app. It is free.',s:'CEMAC Bourse Calc',l:'See how'},
+  {c:2,d:'28 December 2026',t:'6 bonds pay on Wednesday 30 December',p:'ACEP, BDEAC, EOG and EOTD pay a coupon, and sometimes part of the capital.',s:'site calendar',l:'See the calendar'},
+  {c:1,d:'24 December 2026',t:'Quiet session: 3 trades for XAF 994,500',p:'SAFACAM, BGFI HC and SOCAPALM were traded. No price changed.',s:'BVMAC bulletin no. 2667',l:'See the session'},
+  {c:1,d:'1 December 2026',t:'RENAPROV is now listed',p:'The RENAPROV FINANCE S.A share is in the BVMAC bulletin. Its page is on the site.',s:'BVMAC bulletin',l:'See its page'}],
+ mention:'This news informs. It never tells you what to buy or sell.',
+ st:{t:'Market',h:'Quiet session on the BVMAC',d:'Thursday 24 December 2026',l:[['Trades','3'],['Amount traded','XAF 994,500'],['Rises and falls','none']],m:'Educational tool',g:'How it works',o:[['The person taps “Post to status”.','The picture is ready, in status format.'],['The phone menu opens: they choose WhatsApp.','No website is allowed to post by itself.'],['They choose “My status” and send.','The site link is on the picture and in the text.']]},
+ ad:{h:'New item',f:['Title','Text','Source','Link to the source'],x:['in French','in English, optional'],max:'300 characters at most',cat:'Type',img:'Picture',imgp:'Drop a picture or tap to choose',imgn:'JPG, PNG or WebP, 2 MB at most. Yours, or free to use.',une:'Show first',droit:'I may use this picture (it is mine, or free to use)',b1:'Publish',b2:'Keep as draft',liste:'News',auto:'Automatic news',r:['Summary of each session','Bond payments, 2 days before','New listed security'],e:{a:'Automatic',p:'Published',b:'Draft'},cacher:'Hide',mod:'Edit',val:['Info','Market','Payments']}}}
+const NOTES={page:'La page « Annonces ». L’annonce à la une est en grand. Les annonces du marché et des paiements sont faites par le site ; les « Infos » sont écrites par toi. Accès : une 3e porte sur l’accueil, le menu du téléphone et le pied de page (le menu d’ordinateur est déjà plein).',
+ statut:'L’image du statut est faite par le site, en hauteur comme un statut. Si l’annonce a une photo, la photo prend le haut de l’image. Sur ordinateur, l’image s’enregistre.',
+ admin:'Une nouvelle rubrique dans ton administration. Tu écris, tu ajoutes une image, tu publies. Tu peux couper chaque type d’annonce automatique, ou cacher une annonce.'}
+const e={vue:'page',theme:'clair',langue:'fr',largeur:'large',filtre:0}
+const tag=(t,c)=>`<span class="tag${c===2?' o':''}">${t.filtres[c]}</span>`
+const vues={
+page(t){const l=t.a.filter(a=>!e.filtre||a.c===e.filtre);return `<div class="tete"><span class="ic">${svg(I.mega,20)}</span><h2>${t.titre}</h2></div><p class="intro">${t.intro}</p>
+ <div class="pilules">${t.filtres.map((f,i)=>`<button data-f="${i}" aria-pressed="${e.filtre===i}">${f}</button>`).join('')}</div>
+ <div class="liste">${l.map(a=>`<article class="carte${a.une?' une':''}">${a.une?`<div class="visuel">${svg(I.tel,72)}</div>`:''}<div class="dedans"><div class="meta">${tag(t,a.c)}<span>${a.d}</span></div><h3>${a.t}</h3><p>${a.p}</p><a class="lien" href="#">${a.l} →</a><span class="source">${t.src}${a.s}</span><div class="actions"><button class="btn wa">${svg(I.rond)}${t.wa}</button><button class="btn">${svg(I.part)}${t.part}</button></div></div></article>`).join('')}</div><p class="mention">${t.mention}</p>`},
+statut(t){const s=t.st;return `<div class="rang"><div class="ecran"><div class="haut"><img src="${ICONE}" alt="">CEMAC Bourse Calc</div><div class="t">${s.t}</div><h3>${s.h}</h3><div class="d">${s.d}</div><div class="c">${s.l.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><div class="bas"><span>cemac-bourse-calc.pages.dev</span><span>${s.m}</span></div></div>
+ <div class="gestes"><h3>${s.g}</h3><ol>${s.o.map(([a,b],i)=>`<li><span class="n">${i+1}</span><span>${a}<small>${b}</small></span></li>`).join('')}</ol></div></div>`},
+admin(t){const a=t.ad,n=t.a;return `<div class="deux"><section class="bloc"><h3>${a.h}</h3>
+ <label class="champ">${a.cat}<select>${a.val.map(v=>`<option>${v}</option>`).join('')}</select></label>
+ <label class="champ">${a.f[0]} <small>${a.x[0]}</small><input value="${T.fr.a[0].t}"></label>
+ <label class="champ">${a.f[1]} <small>${a.x[0]} · ${a.max}</small><textarea rows="4">${T.fr.a[0].p}</textarea></label>
+ <label class="champ">${a.f[0]} <small>${a.x[1]}</small><input value="${T.en.a[0].t}"></label>
+ <label class="champ">${a.f[1]} <small>${a.x[1]}</small><textarea rows="3">${T.en.a[0].p}</textarea></label>
+ <div class="champ" style="margin:0">${a.img}</div><div class="depot">${svg(I.img,26)}<br>${a.imgp}<br><small>${a.imgn}</small></div>
+ <label class="coche"><input type="checkbox" checked><span>${a.droit}</span></label>
+ <label class="champ">${a.f[2]}<input value="CEMAC Bourse Calc"></label>
+ <label class="champ">${a.f[3]}<input value="https://cemac-bourse-calc.pages.dev"></label>
+ <label class="coche"><input type="checkbox" checked><span>${a.une}</span></label>
+ <div class="actions"><button class="btn bleu">${a.b1}</button><button class="btn">${a.b2}</button></div></section>
+ <div style="display:grid;gap:20px"><section class="bloc"><h3>${a.auto}</h3>${a.r.map(r=>`<label class="r"><span>${r}</span><input type="checkbox" checked></label>`).join('')}</section>
+ <section class="bloc"><h3>${a.liste}</h3>${n.map((x,i)=>`<div class="l"><div><b>${x.t}</b><small>${x.d} · ${i?a.e.a:a.e.p}</small></div><button class="btn">${i?a.cacher:a.mod}</button></div>`).join('')}</section></div></div>`}}
+function rendre(){const t=T[e.langue],c=document.getElementById('cadre');c.className='cadre'+(e.largeur==='tel'?' tel':'');c.dataset.theme=e.theme;c.lang=e.langue;c.innerHTML=vues[e.vue](t);document.getElementById('note').textContent=NOTES[e.vue]
+ document.querySelectorAll('.outils button').forEach(b=>b.setAttribute('aria-pressed',e[b.dataset.k]===b.dataset.v))}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button,a');if(!b)return;if(b.matches('a'))ev.preventDefault();if(b.dataset.k){e[b.dataset.k]=b.dataset.v;rendre()}else if(b.dataset.f){e.filtre=+b.dataset.f;rendre()}})
+rendre()
+</script>
+</body>
+</html>

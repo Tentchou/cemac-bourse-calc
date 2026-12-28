@@ -3,11 +3,11 @@
 
 const TAILLE = 1080
 const MARGE = 72
-const COULEURS = { fond: '#14213d', carte: '#1f2e52', bordure: '#2e3f66', texte: '#f7f5ef', texte2: '#bfd0ea', hausse: '#4ade80', baisse: '#ff8a80', neutre: '#bfd0ea' }
+export const COULEURS = { fond: '#14213d', carte: '#1f2e52', bordure: '#2e3f66', texte: '#f7f5ef', texte2: '#bfd0ea', hausse: '#4ade80', baisse: '#ff8a80', neutre: '#bfd0ea' }
 const ton = (sens) => (sens > 0 ? COULEURS.hausse : sens < 0 ? COULEURS.baisse : COULEURS.neutre)
 const fleche = (sens) => (sens > 0 ? '▲ ' : sens < 0 ? '▼ ' : '')
 
-function texte(ctx, valeur, x, y, { taille, poids = 400, couleur = COULEURS.texte, aligne = 'left', police }) {
+export function texte(ctx, valeur, x, y, { taille, poids = 400, couleur = COULEURS.texte, aligne = 'left', police }) {
   ctx.font = `${poids} ${taille}px ${police}`
   ctx.fillStyle = couleur
   ctx.textAlign = aligne

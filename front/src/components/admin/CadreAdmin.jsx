@@ -6,6 +6,7 @@ import { usePreferences } from '../../contexte/Preferences'
 import { Lien, useRoute } from '../../routeur/Routeur'
 import Reglages from '../disposition/Reglages'
 import { Logo } from '../icones/Icones'
+import AnnoncesAdmin from './AnnoncesAdmin'
 import FraisBourse from './FraisBourse'
 import ReglagesWouri from './ReglagesWouri'
 import PageRubrique from './PageRubrique'
@@ -127,6 +128,7 @@ export default function CadreAdmin({ compte, onDeconnecter, onSessionExpiree }) 
         </nav>
 
         <main id="contenu-admin" className="min-w-0 scroll-mt-28 pt-2 min-[900px]:pt-0">
+          {rubrique?.page === 'annonces' && <AnnoncesAdmin onSessionExpiree={onSessionExpiree} />}
           {rubrique?.page === 'frais' && <FraisBourse onSessionExpiree={onSessionExpiree} />}
           {rubrique?.page === 'wouri' && <ReglagesWouri onSessionExpiree={onSessionExpiree} />}
           {rubrique && !rubrique.page && (
