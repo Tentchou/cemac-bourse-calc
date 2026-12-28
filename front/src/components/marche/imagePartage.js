@@ -76,14 +76,16 @@ export async function dessinerImage(contenu) {
  * Partage l'image par le menu du téléphone quand il accepte les fichiers ; sinon, l'enregistre.
  * Rend 'partage', 'annule' (la personne a fermé le menu) ou 'telecharge'.
  */
-export async function partagerImage(blob, nomFichier, message) {
-  const fichier = new File([blob], nomFichier, { type: 'image/png' })
+export async function partagerImage(blob, nomFichier, message, { signalerRefus = false } = {}) {
+  const fichier = new File([blob], nomFichier, { type: blob.type })
   if (navigator.canShare?.({ files: [fichier] })) {
     try {
       await navigator.share({ files: [fichier], text: message })
       return 'partage'
     } catch (e) {
       if (e?.name === 'AbortError') return 'annule'
+      // Le toucher est trop ancien pour le téléphone : un second suffira, l'image est prête.
+      if (signalerRefus && e?.name === 'NotAllowedError') return 'refuse'
     }
   }
   const lien = document.createElement('a')

@@ -27,7 +27,7 @@ function couvrir(ctx, image, x, y, l, h) {
   ctx.drawImage(image, (image.naturalWidth - sl) / 2, (image.naturalHeight - sh) / 2, sl, sh, x, y, l, h)
 }
 
-/** contenu : { categorie, date, titre, sousTitre, texte, lignes, source, photo, site, mention }. Rend un PNG. */
+/** contenu : { categorie, date, titre, sousTitre, texte, lignes, source, photo, site, mention }. Rend un JPG : bien plus rapide à écrire et plus léger qu'un PNG de cette taille. */
 export async function dessinerStatut(contenu) {
   await document.fonts?.ready
   const police = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif'
@@ -93,5 +93,5 @@ export async function dessinerStatut(contenu) {
   texte(ctx, contenu.site, MARGE, bas + 104, { taille: 34, poids: 700, police })
   texte(ctx, contenu.mention, LARGEUR - MARGE, bas + 104, { taille: 30, couleur: COULEURS.texte2, aligne: 'right', police })
 
-  return new Promise((resoudre, rejeter) => canvas.toBlob((b) => (b ? resoudre(b) : rejeter(new Error('image'))), 'image/png'))
+  return new Promise((resoudre, rejeter) => canvas.toBlob((b) => (b ? resoudre(b) : rejeter(new Error('image'))), 'image/jpeg', 0.92))
 }

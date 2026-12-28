@@ -34,22 +34,30 @@ export default function CarteAnnonce({ annonce, imageSeance, choisie = false }) 
   const preferences = usePreferences()
   const { t, dateLongue, date } = preferences
   const [etat, setEtat] = useState(null)
+  const [prete, setPrete] = useState(null) // l'image faite, quand le téléphone demande un second toucher
   const dite = direAnnonce(annonce, preferences)
   const { titre, texte, source, lien, image, langue } = dite
+  const imagePrete = prete?.langue === preferences.langue ? prete.blob : null
   const aLaUne = Boolean(annonce.redigee?.aLaUne)
   const Icone = ICONES[annonce.categorie] ?? Megaphone
   const categorie = t(`annonces.categorie.${annonce.categorie}`)
 
+  async function dessiner() {
+    const { dessinerStatut } = await import('./imageStatut')
+    return dessinerStatut({
+      ...dite.statut, categorie, date: date(annonce.date), source: t('annonces.source', { source }), photo: image,
+      site: window.location.host, mention: t('marche.image.mention'),
+    })
+  }
+
   async function mettreEnStatut() {
     setEtat('encours')
     try {
-      const { dessinerStatut } = await import('./imageStatut')
-      const blob = await dessinerStatut({
-        ...dite.statut, categorie, date: date(annonce.date), source: t('annonces.source', { source }), photo: image,
-        site: window.location.host, mention: t('marche.image.mention'),
-      })
-      const issue = await partagerImage(blob, `annonce-${annonce.date}.png`, `${titre}\n${adresseAnnonce(annonce, dite, window.location.origin)}`)
-      setEtat(issue === 'telecharge' ? 'telecharge' : null)
+      const blob = imagePrete ?? (await dessiner())
+      // Au second toucher, plus d'attente : si le téléphone refuse encore, l'image est enregistrée.
+      const issue = await partagerImage(blob, `annonce-${annonce.date}.jpg`, `${titre}\n${adresseAnnonce(annonce, dite, window.location.origin)}`, { signalerRefus: !imagePrete })
+      setPrete(issue === 'refuse' ? { blob, langue: preferences.langue } : null)
+      setEtat(issue === 'telecharge' ? 'telecharge' : issue === 'refuse' ? 'prete' : null)
     } catch {
       setEtat('erreur')
     }
@@ -104,7 +112,7 @@ export default function CarteAnnonce({ annonce, imageSeance, choisie = false }) 
         <div className="mt-auto flex flex-wrap gap-2">
           {statutPermis(annonce, imageSeance) && (
             <Bouton variante="whatsapp" taille="petite" icone={CircleDashed} chargement={etat === 'encours'} disabled={etat === 'encours'} onClick={mettreEnStatut} className="h-11 max-sm:flex-1">
-              {t('annonces.statut')}
+              {t(imagePrete ? 'annonces.statut.prete' : 'annonces.statut')}
             </Bouton>
           )}
           <Bouton taille="petite" icone={Share2} onClick={partager} className="h-11">{t('annonces.partager')}</Bouton>
