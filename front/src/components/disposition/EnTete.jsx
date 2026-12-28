@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePreferences } from '../../contexte/Preferences'
 import { Lien, useRoute } from '../../routeur/Routeur'
 import { Logo } from '../icones/Icones'
+import EntreeInstallation from '../installation/EntreeInstallation'
 import { LIENS, LIENS_COMPLETS } from './liens'
 import Reglages from './Reglages'
 
@@ -107,6 +108,7 @@ export default function EnTete() {
                 )
               })}
             </nav>
+            <EntreeInstallation onChoix={() => setMenuOuvert(false)} />
             <Reglages lignes className="mt-3 border-t border-bordure/70 pt-3" />
           </div>
         </div>

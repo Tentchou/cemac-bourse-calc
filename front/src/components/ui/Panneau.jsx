@@ -11,10 +11,11 @@ const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), se
  * Échap ou un clic sur le voile le ferme, le focus revient ensuite à l'élément qui l'a ouvert.
  * La page derrière ne défile plus tant qu'il est ouvert.
  *
+ * bas : une feuille qui monte du bas de l'écran (un message court). libelleFermer : le nom de la croix.
  * large : 1000 px au lieu de 520 (un tableau à lire). titre, aide : en-tête. pied : les boutons du bas (toujours visibles). occupe : bloque la fermeture
  * pendant un enregistrement.
  */
-export default function Panneau({ ouvert, onFermer, titre, aide, pied, occupe = false, large = false, children }) {
+export default function Panneau({ ouvert, onFermer, titre, aide, pied, occupe = false, large = false, bas = false, libelleFermer, children }) {
   const { t } = usePreferences()
   const id = useId()
   const boite = useRef(null)
@@ -70,9 +71,13 @@ export default function Panneau({ ouvert, onFermer, titre, aide, pied, occupe = 
         aria-modal="true"
         aria-labelledby={`${id}-titre`}
         aria-describedby={aide ? `${id}-aide` : undefined}
-        className={`panneau-entree absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-haute sm:border-l sm:border-bordure ${
-          large ? 'sm:w-[min(1000px,100%)]' : 'sm:w-[min(520px,100%)]'
-        }`}
+        className={
+          bas
+            ? 'feuille-entree absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-md flex-col rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] text-texte shadow-haute'
+            : `panneau-entree absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-haute sm:border-l sm:border-bordure ${
+                large ? 'sm:w-[min(1000px,100%)]' : 'sm:w-[min(520px,100%)]'
+              }`
+        }
       >
         <header className="flex items-start gap-3 border-b border-bordure px-5 pt-5 pb-4">
           <div className="min-w-0 flex-1">
@@ -89,7 +94,7 @@ export default function Panneau({ ouvert, onFermer, titre, aide, pied, occupe = 
             type="button"
             onClick={() => fermer.current()}
             disabled={occupe}
-            aria-label={t('admin.fermer')}
+            aria-label={libelleFermer ?? t('admin.fermer')}
             className="grid size-10 shrink-0 place-items-center rounded-full text-texte-2 transition-colors hover:bg-voile hover:text-texte disabled:opacity-40"
           >
             <X aria-hidden="true" className="size-5" strokeWidth={1.75} />

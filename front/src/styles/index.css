@@ -361,7 +361,16 @@
 @utility voile-entree {
   animation: cbc-fondu 200ms var(--ease-douce) both;
 }
+@keyframes cbc-monter-feuille {
+  from {
+    transform: translateY(100%);
+  }
+}
+@utility feuille-entree {
+  animation: cbc-monter-feuille 250ms var(--ease-douce) both;
+}
 @media (prefers-reduced-motion: reduce) {
+  .feuille-entree,
   .panneau-entree,
   .voile-entree {
     animation: none;

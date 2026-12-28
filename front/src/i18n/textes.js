@@ -3,6 +3,7 @@
 
 import { aproposEn, aproposFr } from './apropos.js'
 import { debuterEn, debuterFr } from './debuter.js'
+import { installationEn, installationFr } from './installation.js'
 import { marcheEn, marcheFr } from './marche.js'
 import { methodesEn, methodesFr } from './methodes.js'
 import { seoEn, seoFr } from './seo.js'
@@ -13,6 +14,7 @@ export const fr = {
   ...marcheFr,
   ...debuterFr,
   ...aproposFr,
+  ...installationFr,
   ...seoFr,
   ...wouriFr,
   'site.nom': 'CEMAC Bourse Calc',
@@ -445,6 +447,7 @@ export const en = {
   ...marcheEn,
   ...debuterEn,
   ...aproposEn,
+  ...installationEn,
   ...seoEn,
   ...wouriEn,
   'site.nom': 'CEMAC Bourse Calc',

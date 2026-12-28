@@ -5,6 +5,7 @@ import BandeauAccueil from '../../components/accueil/BandeauAccueil'
 import EtapesIllustrees from '../../components/accueil/EtapesIllustrees'
 import Portes from '../../components/accueil/Portes'
 import VisiteGuidee from '../../components/accueil/VisiteGuidee'
+import CarteInstallation from '../../components/installation/CarteInstallation'
 import CarteCemac from '../../components/carte/CarteCemac'
 import Drapeau from '../../components/carte/Drapeau'
 import { PAYS_CEMAC } from '../../components/carte/drapeaux'
@@ -108,7 +109,10 @@ export default function Accueil() {
         }
       />
 
-      <Portes />
+      <div className="flex flex-col gap-3">
+        <Portes />
+        <CarteInstallation />
+      </div>
       <VisiteGuidee pret={Boolean(titres)} />
 
       {/* Carte des 6 pays */}

@@ -46,7 +46,7 @@ export function sitemap(url) {
 }
 
 /** Lit le titre et la description déjà présents dans index.html (une seule source pour les textes). */
-function lireTextes(html) {
+export function lireTextes(html) {
   const titre = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? ''
   const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? ''
   return { titre, description }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : installer l'application</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.outils button{border:1px solid #c9c3b4;background:#fff;color:#14213d;border-radius:999px;padding:8px 14px;font-size:14px}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:20px}
+.rang{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{width:360px;max-width:100%}
+figcaption{font-size:14px;font-weight:600;margin-bottom:8px}
+.tel{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:24px;overflow:hidden;height:640px;position:relative}
+.barre{height:60px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--bordure);font-weight:700;font-size:15px}
+.barre img{width:36px;height:36px}
+.barre span{flex:1}
+.rond{width:40px;height:40px;border-radius:50%;border:1px solid var(--bordure);background:var(--surface);color:var(--texte);display:grid;place-items:center;flex:none}
+.corps{padding:16px;display:flex;flex-direction:column;gap:12px}
+.entree{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:16px}
+.entree b{display:block;font-size:16px}.entree small{font-size:13px;color:var(--texte-2)}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--voile);color:var(--action);display:grid;place-items:center;flex:none}
+.entree>div{flex:1}
+.invite{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--action) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--action) 45%,var(--bordure));border-radius:16px;padding:16px}
+.invite .haut{display:flex;gap:14px;align-items:flex-start;padding-right:32px}
+.invite img{width:52px;height:52px;flex:none}
+.invite b{display:block;font-size:16px;line-height:1.3;margin-bottom:4px}
+.invite p{font-size:14px;color:var(--texte-2)}
+.fermer{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;color:var(--texte-2);display:grid;place-items:center;border-radius:50%}
+.btn{width:100%;min-height:46px;margin-top:14px;border:0;border-radius:999px;background:var(--action);color:var(--sur-action);font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center}
+.menu{padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.menu div{height:46px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--texte-2)}
+.menu .neuf{background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action);margin-top:8px}
+.ecran{height:100%;background:linear-gradient(160deg,#3b4a63,#7b8aa3);padding:56px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px;align-content:start}
+.app{text-align:center;font-size:11px;color:#fff}.app i{display:block;width:56px;height:56px;border-radius:15px;background:#ffffff3a;margin:0 auto 6px}
+.app img{width:56px;height:56px;border-radius:15px;margin:0 auto 6px;display:block}
+.voileur{position:absolute;inset:0;background:#0b132699}
+.feuille{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 20px 24px}
+.feuille h2{font-size:18px;margin-bottom:14px;padding-right:40px;line-height:1.3}
+.feuille ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
+.feuille li{display:flex;gap:12px;align-items:center;font-size:15px}
+.feuille li>span:first-child{width:28px;height:28px;border-radius:50%;background:var(--action);color:var(--sur-action);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.feuille li svg{vertical-align:-4px;color:var(--action)}
+.avert{font-size:13px;color:var(--texte-2);border-top:1px solid var(--bordure);margin-top:16px;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-k="theme" data-v="clair">Clair</button><button data-k="theme" data-v="sombre">Sombre</button>
+  <button data-k="langue" data-v="fr">FR</button><button data-k="langue" data-v="en">EN</button>
+  <button data-k="tel" data-v="android">Android</button><button data-k="tel" data-v="iphone">iPhone</button>
+</div>
+<h1>Maquette : installer l'application</h1>
+<p class="note">La carte apparaît sur l'accueil, <b>à partir de la 2<sup>e</sup> visite</b>, sur téléphone seulement. La croix la ferme pour toujours. Le menu garde l'entrée « Installer l'application ». Tout disparaît une fois l'application installée. Sur Android, le téléphone demande ensuite sa propre confirmation. Sur iPhone, Apple ne permet pas de bouton direct : on montre les 3 gestes.</p>
+<div class="rang" id="rang"></div>
+<script>
+const ICONE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#2F6FED"/><rect x="9" y="19" width="4.5" height="8" rx="2.25" fill="#fff" opacity=".7"/><rect x="15.75" y="14" width="4.5" height="13" rx="2.25" fill="#fff" opacity=".85"/><rect x="22.5" y="9" width="4.5" height="18" rx="2.25" fill="#F08A24"/></svg>')
+const T={
+ fr:{c:['1. La carte sur l’accueil','2. L’entrée dans le menu','3. Le résultat sur le téléphone','3. Les gestes à faire sur iPhone'],debut:['Je débute','Comprendre la bourse en 5 minutes'],marche:['Le marché aujourd’hui','Ce qui a bougé à la dernière séance'],
+  titre:'Gardez le site sur votre téléphone',texte:'Une icône sur votre écran, et le site s’ouvre en un geste. Gratuit.',btn:{android:'Installer',iphone:'Voir comment faire'},
+  menu:['Titres','Le marché','Calendrier','Portefeuille','Je débute','Méthodes','À propos et contact'],inst:'Installer l’application',fermer:'Ne plus afficher',
+  pas:'Ajouter à l’écran d’accueil',l:[s=>`Touchez Partager ${s}`,()=>'Choisissez « Sur l’écran d’accueil »',()=>'Touchez « Ajouter »'],av:'Sur iPhone, l’application a son propre portefeuille : celui déjà noté dans Safari n’y apparaît pas.'},
+ en:{c:['1. The card on the home page','2. The menu entry','3. The result on the phone','3. The steps on iPhone'],debut:['Getting started','Understand the stock exchange in 5 minutes'],marche:['The market today','What moved at the latest session'],
+  titre:'Keep the site on your phone',texte:'An icon on your screen, and the site opens in one tap. Free.',btn:{android:'Install',iphone:'See how'},
+  menu:['Securities','Market','Calendar','Portfolio','Getting started','Methods','About and contact'],inst:'Install the app',fermer:'Do not show again',
+  pas:'Add to Home Screen',l:[s=>`Tap Share ${s}`,()=>'Choose “Add to Home Screen”',()=>'Tap “Add”'],av:'On iPhone, the app has its own portfolio: the one already saved in Safari does not appear there.'}}
+const etat={theme:'clair',langue:'fr',tel:'android'}
+const svg=(d,t=20)=>`<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const I={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',ch:'<path d="m22 10-10-5L2 10l10 5 10-5ZM6 12v5c3 3 9 3 12 0v-5"/>',act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',part:'<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',pt:'<circle cx="12" cy="12" r="3"/>'}
+const barre=i=>`<div class="barre"><img src="${ICONE}" alt=""><span>CEMAC Bourse Calc</span><div class="rond">${svg(i)}</div></div>`
+function rendre(){
+ const t=T[etat.langue],ip=etat.tel==='iphone'
+ const entree=(i,[a,b])=>`<div class="entree"><span class="ic">${svg(i,22)}</span><div><b>${a}</b><small>${b}</small></div></div>`
+ const accueil=`${barre(I.menu)}<div class="corps">${entree(I.ch,t.debut)}${entree(I.act,t.marche)}
+  <section class="invite"><button class="fermer" aria-label="${t.fermer}">${svg(I.x,18)}</button><div class="haut"><img src="${ICONE}" alt=""><div><b>${t.titre}</b><p>${t.texte}</p></div></div><button class="btn">${svg(ip?I.part:I.dl,18)}${t.btn[etat.tel]}</button></section></div>`
+ const menu=`${barre(I.x)}<div class="menu">${t.menu.map(m=>`<div>${svg(I.pt)}${m}</div>`).join('')}<div class="neuf">${svg(I.dl)}${t.inst}</div></div>`
+ const fin=ip?`${barre(I.menu)}<div class="voileur"></div><div class="feuille"><button class="fermer" aria-label="${t.fermer}">${svg(I.x,18)}</button><h2>${t.pas}</h2><ol>${t.l.map((f,i)=>`<li><span>${i+1}</span><span>${f(svg(I.part,20))}</span></li>`).join('')}</ol><p class="avert">${t.av}</p></div>`
+  :`<div class="ecran">${'<div class="app"><i></i>&nbsp;</div>'.repeat(5)}<div class="app"><img src="${ICONE}" alt="">Bourse Calc</div>${'<div class="app"><i></i>&nbsp;</div>'.repeat(2)}</div>`
+ document.getElementById('rang').innerHTML=[[t.c[0],accueil],[t.c[1],menu],[t.c[ip?3:2],fin]].map(([c,h])=>`<figure lang="${etat.langue}"><figcaption>${c}</figcaption><div class="tel" data-theme="${etat.theme}">${h}</div></figure>`).join('')
+ document.querySelectorAll('.outils button').forEach(b=>b.setAttribute('aria-pressed',etat[b.dataset.k]===b.dataset.v))
+}
+document.querySelector('.outils').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;etat[b.dataset.k]=b.dataset.v;rendre()})
+rendre()
+</script>
+</body>
+</html>
