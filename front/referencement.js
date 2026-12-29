@@ -1,5 +1,5 @@
 // Référencement et aperçu des liens, ajoutés au build (plugin Vite).
-//  - Site public : balises Open Graph et Twitter (image public/apercu.png), robots.txt qui autorise
+//  - Site public : balises Open Graph et Twitter (image public/apercu.jpg), robots.txt qui autorise
 //    tout et sitemap.xml des pages fixes. Google trouve les fiches des titres par les liens de l'accueil.
 //    L'adresse canonique, le titre et la description de chaque page sont posés par la page elle-même
 //    (src/referencement/useReferencement.js) : une balise fixe ici ferait de chaque page un double de l'accueil.
@@ -15,7 +15,7 @@ const echapper = (texte) => texte.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 export function balises({ url, admin, titre, description }) {
   if (admin) return [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }]
   if (!url) return []
-  const image = `${url}/apercu.png`
+  const image = `${url}/apercu.jpg`
   const meta = (attrs) => ({ tag: 'meta', attrs })
   return [
     meta({ property: 'og:type', content: 'website' }),

@@ -6,7 +6,7 @@ Coupon couru, prix plein coupon, échéancier des coupons et des remboursements,
 rendement du dividende : chaque calcul est fait au centime, expliqué pas à pas, et **comparé
 automatiquement aux chiffres publiés par la Bourse des valeurs mobilières de l'Afrique centrale**.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-636%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-648%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
 
 **En ligne : [cemac-bourse-calc.pages.dev](https://cemac-bourse-calc.pages.dev)**
 
@@ -82,6 +82,9 @@ les retire de la liste.
   - Le site en fait trois sortes seul, à partir de ses données : résumé de chaque séance, paiements des obligations 2 jours avant, nouveau titre à la cote.
   - Les autres sont écrites dans l'administration, avec leur source ; la suite et les images sont facultatives.
   - « Mettre en statut » prépare une image en hauteur (1080 × 1920) et ouvre le menu de partage du téléphone.
+- **Liens partagés :** envoyé sur WhatsApp ou LinkedIn, le lien d'une annonce ou d'un titre montre sa propre image et son texte.
+  - L'API dessine l'image (SkiaSharp), sans aucun cours : une messagerie garde l'image longtemps, un ancien prix tromperait.
+  - Le relais du site ne change la page que pour ces messageries. Si l'API tarde plus de 6 secondes, le lien garde l'aperçu général.
 - **Méthodes :** chaque formule expliquée avec un exemple chiffré, et un lien « Comment c'est calculé » sous chaque résultat.
 - **Utilisable par tous :** français et anglais, thème clair et sombre, parfait dès 360 px de large, accessible au clavier et aux lecteurs d'écran.
 

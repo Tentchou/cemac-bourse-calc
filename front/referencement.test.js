@@ -8,7 +8,7 @@ const URL_SITE = 'https://site.pages.dev'
 test("le site public annonce son image d'aperçu en adresse complète", () => {
   const b = balises({ url: URL_SITE, admin: false, ...TEXTES })
   const valeur = (p) => b.find((x) => x.attrs.property === p || x.attrs.name === p)?.attrs.content
-  assert.equal(valeur('og:image'), 'https://site.pages.dev/apercu.png')
+  assert.equal(valeur('og:image'), 'https://site.pages.dev/apercu.jpg')
   assert.equal(valeur('og:title'), 'CEMAC Bourse Calc')
   assert.equal(valeur('twitter:card'), 'summary_large_image')
   // Pas d'adresse canonique ni d'og:url fixes : la même page HTML sert toutes les adresses.
