@@ -6,10 +6,13 @@ public sealed record SeancesVoisines(DateOnly Seance, DateOnly? Precedente, Date
 /// <summary>La synthèse du bulletin gardée pour la séance (table seance).</summary>
 public sealed record SyntheseSeanceLue(int NumeroBulletin, decimal? Indice, decimal? VariationIndice, int? NombreTransactions, decimal? ValeurActions, decimal? ValeurObligations);
 
-/// <summary>Le cours d'un titre public à la séance, avec son cours de clôture précédent.</summary>
+/// <summary>
+/// Le cours d'un titre public à la séance, avec son cours de clôture précédent. Division : en combien l'action a été
+/// divisée entre les deux (1 : pas de division).
+/// </summary>
 public sealed record CoursDuJour(
     Guid TitreId, string Nom, string TypeTitre, decimal? Nominal, bool InFine,
-    decimal? Cours, decimal? CoursPrecedent, long? Volume, decimal? CouponCouruPublie);
+    decimal? Cours, decimal? CoursPrecedent, long? Volume, decimal? CouponCouruPublie, int Division = 1);
 
 /// <summary>Lecture du résumé d'une séance (Dapper), titres radiés exclus.</summary>
 public interface IResumeSeanceLecture

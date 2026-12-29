@@ -4,6 +4,7 @@ import { Page, Section } from '../../components/mise-en-page/MiseEnPage'
 import CalculateurDividende from '../../components/titres/CalculateurDividende'
 import CalculateurObligation from '../../components/titres/CalculateurObligation'
 import Caracteristiques from '../../components/titres/Caracteristiques'
+import DivisionsAction from '../../components/titres/DivisionsAction'
 import EnTeteFiche from '../../components/titres/EnTeteFiche'
 import HistoriqueCours from '../../components/titres/historique/HistoriqueCours'
 import SimulationObligation from '../../components/titres/simulation/SimulationObligation'
@@ -23,7 +24,7 @@ import { useReferencement } from '../../referencement/useReferencement'
  * caractéristiques, calculateur) ; ensuite, chaque bloc du calculateur charge ses propres données.
  */
 export default function FicheTitre({ id }) {
-  const { t, montant, nombre, pourcent, date } = usePreferences()
+  const { t, montant, prix, nombre, pourcent, date } = usePreferences()
   const { donnees: titre, erreur, recharger } = useRequete((signal) => titresService.obtenir(id, signal), [id])
   useReferencement({
     titre: titre?.nom ?? null,
@@ -62,6 +63,10 @@ export default function FicheTitre({ id }) {
 
   const o = titre.obligation
   const a = titre.action
+  // La dernière division : les chiffres d'avant, à côté de ceux d'aujourd'hui.
+  const division = a?.fractionnements?.[0]
+  const nominalAvant = division && titre.nominal != null ? t('carac.avant', { valeur: prix(titre.nominal * division.facteur) }) : null
+  const nombreAvant = division && a.nombreTitres % division.facteur === 0 ? t('carac.avant', { valeur: nombre(a.nombreTitres / division.facteur, 0) }) : null
   const elements = o
     ? [
         { icone: Banknote, libelle: t('carac.nominal'), valeur: montant(titre.nominal, 0) },
@@ -74,8 +79,8 @@ export default function FicheTitre({ id }) {
         { icone: Receipt, libelle: t('carac.fiscal'), valeur: t(`fiscal.${o.regimeFiscal}`) },
       ]
     : [
-        { icone: Banknote, libelle: t('carac.nominal'), valeur: titre.nominal == null ? t('carac.nominalNonPublie') : montant(titre.nominal, 0) },
-        { icone: Layers, libelle: t('carac.nbactions'), valeur: a?.nombreTitres ? nombre(a.nombreTitres, 0) : '—' },
+        { icone: Banknote, libelle: t('carac.nominal'), valeur: titre.nominal == null ? t('carac.nominalNonPublie') : prix(titre.nominal), detail: nominalAvant },
+        { icone: Layers, libelle: t('carac.nbactions'), valeur: a?.nombreTitres ? nombre(a.nombreTitres, 0) : '—', detail: nombreAvant },
         {
           icone: Coins,
           libelle: t('carac.capitalisation'),
@@ -87,6 +92,7 @@ export default function FicheTitre({ id }) {
   return (
     <Page>
       <EnTeteFiche titre={titre} />
+      <DivisionsAction divisions={a?.fractionnements} />
       <Section titre={t('fiche.caracteristiques')} icone={FileText}>
         <Caracteristiques elements={elements} />
       </Section>

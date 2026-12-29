@@ -19,8 +19,9 @@ public static class ControleBulletinAutomatique
             return $"Le PDF annoncé pour le {seanceAnnoncee:dd/MM/yyyy} porte la séance du {analyse.DateSeance:dd/MM/yyyy}.";
         if (analyse.CoursDejaEnregistres > 0) return "Cette séance a déjà des cours en base.";
         if (analyse.Anomalies.Count > 0) return $"{analyse.Anomalies.Count} ligne(s) illisible(s) dans le PDF.";
+        if (analyse.Lignes.FirstOrDefault(l => l is { TitreId: not null, Probleme: not null }) is { } arret) return $"{arret.Nom} : {arret.Probleme}";
         var problemes = analyse.Lignes.Count(l => l.Probleme is not null);
-        if (problemes > 0) return $"{problemes} titre(s) inconnu(s) ou de type différent.";
+        if (problemes > 0) return $"{problemes} titre(s) inconnu(s).";
         if (!analyse.Importable) return "Le bulletin n'est pas importable.";
         var ecarts = Ecarts(analyse).Count();
         return ecarts > Math.Max(0, maximumCouponsDifferents) ? $"{ecarts} coupon(s) couru(s) publié(s) différent(s) de notre calcul." : null;

@@ -13,11 +13,11 @@ const jourMois = (langue, iso) => `${Number(iso.slice(8))} ${moisCourt(langue, i
 
 /**
  * Une ligne du portefeuille : le titre (lien vers sa fiche), le calcul de sa valeur, puis pour une action le prix
- * payé et le gain, pour une obligation le capital restant et le prochain paiement. Modifier et retirer à droite.
+ * payé et le gain (rien tant qu'une division attend sa réponse), pour une obligation le capital restant et le prochain paiement. Modifier et retirer à droite.
  */
 export default function LignePortefeuille({ detail, onModifier, onRetirer }) {
-  const { t, langue, montant, nombre, pourcent } = usePreferences()
-  const { ligne, titre, capital, valeur, gain, paiements } = detail
+  const { t, langue, montant, prix, nombre, pourcent } = usePreferences()
+  const { ligne, titre, capital, valeur, gain, division, paiements } = detail
   const nom = titre?.nom ?? '—'
   const obligation = estObligation(titre)
   const prochain = paiements[0]
@@ -31,7 +31,7 @@ export default function LignePortefeuille({ detail, onModifier, onRetirer }) {
           cours: pourcent(titre.dernierCours, Number.isInteger(titre.dernierCours) ? 0 : 2),
           capital: montant(capital, 0),
         })
-      : `${nombre(ligne.quantite, 0)} × ${montant(titre.dernierCours, 0)}`
+      : !division && `${nombre(ligne.quantite, 0)} × ${prix(titre.dernierCours)}`
   }
 
   return (
@@ -72,9 +72,11 @@ export default function LignePortefeuille({ detail, onModifier, onRetirer }) {
                   : t('pf.aucun-paiement')}
               </span>
             </span>
+          ) : division ? (
+            <span className="text-orange-texte">{t('pf.division.attente')}</span>
           ) : ligne.prix ? (
             <>
-              <span className="chiffres">{t('pf.paye', { prix: montant(ligne.prix, 0) })}</span>
+              <span className="chiffres">{t('pf.paye', { prix: prix(ligne.prix) })}</span>
               {gain != null && <Gain valeur={gain} />}
             </>
           ) : (

@@ -12,15 +12,22 @@ const VERSION = 1
 export const LIGNES_MAXIMUM = 100
 export const PRIX_MAXIMUM = 1_000_000_000
 
+/** Une division peut dépasser la quantité permise à la saisie : la ligne reste lisible. */
+const QUANTITE_LUE_MAXIMUM = QUANTITE_MAXIMUM * 1000
+const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Une ligne lue ou saisie, remise en forme ; null si elle n'est pas valable. */
 export function ligneValide(brute) {
   const titreId = typeof brute?.titreId === 'string' ? brute.titreId.toLowerCase() : ''
   const quantite = Number(brute?.quantite)
-  if (!UUID.test(titreId) || !Number.isInteger(quantite) || quantite < 1 || quantite > QUANTITE_MAXIMUM) return null
+  if (!UUID.test(titreId) || !Number.isInteger(quantite) || quantite < 1 || quantite > QUANTITE_LUE_MAXIMUM) return null
   const prix = Number(brute?.prix)
-  return brute?.prix != null && prix > 0 && prix <= PRIX_MAXIMUM ? { titreId, quantite, prix } : { titreId, quantite }
+  const ligne = { titreId, quantite }
+  if (brute?.prix != null && prix > 0 && prix <= PRIX_MAXIMUM) ligne.prix = prix
+  if (typeof brute?.divisionVue === 'string' && DATE_ISO.test(brute.divisionVue)) ligne.divisionVue = brute.divisionVue
+  return ligne
 }
 
 /** Les lignes enregistrées dans ce navigateur ; [] si rien, si le stockage est bloqué ou si le contenu est abîmé. */
@@ -56,6 +63,26 @@ export function enregistrerLigne(lignes, ligne) {
 }
 
 export const retirerLigne = (lignes, titreId) => lignes.filter((l) => l.titreId !== titreId)
+
+/** La date de la dernière division d'une action ; null s'il n'y en a pas. */
+export const derniereDivision = (titre) => (titre?.fractionnements ?? []).reduce((max, f) => (max && max > f.dateEffet ? max : f.dateEffet), null)
+
+/**
+ * La division dont le visiteur n'a pas encore parlé pour cette ligne : { facteur, dateEffet }, ou null. Le site ne sait
+ * pas si la quantité notée est d'avant ou d'après : il demande une fois, et la réponse est gardée (divisionVue).
+ */
+export function divisionADemander(titre, ligne) {
+  const nouvelles = (titre?.fractionnements ?? []).filter((f) => !ligne.divisionVue || f.dateEffet > ligne.divisionVue)
+  return nouvelles.length ? { facteur: nouvelles.reduce((p, f) => p * f.facteur, 1), dateEffet: derniereDivision(titre) } : null
+}
+
+/** La ligne après la réponse : mise à jour (oui), ou gardée telle quelle (elle comptait déjà les nouvelles actions). */
+export function repondreDivision(ligne, { facteur, dateEffet }, oui) {
+  if (!oui) return { ...ligne, divisionVue: dateEffet }
+  const apres = { ...ligne, quantite: ligne.quantite * facteur, divisionVue: dateEffet }
+  if (ligne.prix) apres.prix = Math.round((ligne.prix / facteur) * 1e4) / 1e4
+  return apres
+}
 
 /** Ce que la page demande au calendrier : d'aujourd'hui à la veille du même jour dans un an. */
 export function periodeSuivie(jour) {
@@ -108,12 +135,15 @@ export function calculerPortefeuille(lignes, titres, paiements, jour) {
     const titre = parId.get(ligne.titreId) ?? null
     const aVenir = (paiementsParTitre.get(ligne.titreId) ?? []).filter((p) => p.datePaiement >= jour)
     const capital = estObligation(titre) ? capitalRestant(aVenir, jour) : null
+    // Division sans réponse : la quantité est peut-être d'avant, aucune valeur n'est donnée plutôt qu'une fausse.
+    const division = divisionADemander(titre, ligne)
     return {
       ligne,
       titre,
       capital,
-      valeur: titre ? valeurLigne(titre, ligne.quantite, capital) : null,
-      gain: titre ? gainLigne(titre, ligne) : null,
+      valeur: titre && !division ? valeurLigne(titre, ligne.quantite, capital) : null,
+      gain: titre && !division ? gainLigne(titre, ligne) : null,
+      division,
       paiements: estObligation(titre) ? aVenir.map((p) => ({ ...p, quantite: ligne.quantite, montant: p.totalParTitre * ligne.quantite })) : [],
     }
   })
@@ -128,6 +158,7 @@ export function calculerPortefeuille(lignes, titres, paiements, jour) {
 
   return {
     details,
+    aRepondre: details.some((d) => d.division),
     total: somme(details, 'valeur'),
     totalActions: somme(actions, 'valeur'),
     totalObligations: somme(obligations, 'valeur'),

@@ -45,7 +45,7 @@ public class FicheTitreTests
     {
         var action = new FicheTitreDto(Guid.NewGuid(), "CM0000000045", "Société Exemple SA", "Société Exemple", "CM", "Action",
             10_000m, "Actif", 32_000m, new DateOnly(2026, 1, 12), null,
-            new FicheActionDto(1_000_000, [new DividendeDto(2025, 1_500m, 1_260m, new DateOnly(2026, 6, 15), new DateOnly(2026, 6, 30))]));
+            new FicheActionDto(1_000_000, [new DividendeDto(2025, 1_500m, 1_260m, new DateOnly(2026, 6, 15), new DateOnly(2026, 6, 30))], []));
         var handler = new ObtenirFicheTitreQueryHandler(new LectureFixe(action));
 
         Assert.Same(action, await handler.Handle(new ObtenirFicheTitreQuery(action.Id), CancellationToken.None));

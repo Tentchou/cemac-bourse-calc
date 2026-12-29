@@ -121,6 +121,14 @@ erDiagram
         jsonb avant
         jsonb apres
     }
+    fractionnement {
+        uuid id PK
+        uuid titre_id FK "unique avec date_effet"
+        int facteur "2 a 1000 : 1 ancienne action devient n"
+        date date_effet
+        varchar lien_avis "https, obligatoire"
+        date applique_le "vide tant que le bulletin n'est pas passé"
+    }
     annonce {
         uuid id PK
         varchar categorie "Marche Paiement Societe Institution Info"
@@ -144,6 +152,7 @@ erDiagram
         uuid masquee_par_id FK
         timestamptz masquee_le
     }
+    action ||--o{ fractionnement : divise
     annonce ||--o{ annonce_image : illustre
     titre |o--o{ annonce : concerne
 ```

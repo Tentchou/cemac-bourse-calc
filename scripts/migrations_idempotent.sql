@@ -654,3 +654,39 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229101432_Fractionnement') THEN
+    CREATE TABLE fractionnement (
+        id uuid NOT NULL,
+        titre_id uuid NOT NULL,
+        facteur integer NOT NULL,
+        date_effet date NOT NULL,
+        lien_avis character varying(500) NOT NULL,
+        applique_le date,
+        CONSTRAINT pk_fractionnement PRIMARY KEY (id),
+        CONSTRAINT ck_fractionnement_applique_le CHECK (applique_le IS NULL OR applique_le >= date_effet),
+        CONSTRAINT ck_fractionnement_facteur CHECK (facteur BETWEEN 2 AND 1000),
+        CONSTRAINT fk_fractionnement_action_titre_id FOREIGN KEY (titre_id) REFERENCES action (titre_id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229101432_Fractionnement') THEN
+    CREATE UNIQUE INDEX ix_fractionnement_titre_id_date_effet ON fractionnement (titre_id, date_effet);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229101432_Fractionnement') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261229101432_Fractionnement', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

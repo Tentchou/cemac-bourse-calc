@@ -14,6 +14,8 @@ public sealed record NouvelleActionDto(string Isin, string Nom, string Emetteur,
 /// Une ligne du bulletin rapprochée de la base. TitreId null : titre inconnu. Probleme : la raison qui
 /// empêche d'enregistrer cette ligne (titre inconnu, type différent). Controle : coupon couru publié face
 /// à notre calcul (obligations). NouvelleAction : action inconnue que le bulletin suffit à créer.
+/// DivisionSuspecte : le nombre d'actions a été multiplié d'autant sans division enregistrée. DivisionAppliquee : la
+/// division enregistrée qui prendra effet avec ce bulletin.
 /// </summary>
 public sealed record LigneBulletinDto(
     string Isin,
@@ -25,7 +27,9 @@ public sealed record LigneBulletinDto(
     decimal? CouponCouruPublie,
     ControleCouponCouruDto? Controle,
     string? Probleme,
-    NouvelleActionDto? NouvelleAction = null);
+    NouvelleActionDto? NouvelleAction = null,
+    int? DivisionSuspecte = null,
+    int? DivisionAppliquee = null);
 
 /// <summary>Un titre de la base absent des tableaux de la séance (information, ne bloque pas).</summary>
 public sealed record TitreAbsentDto(string Isin, string Nom, string TypeTitre);

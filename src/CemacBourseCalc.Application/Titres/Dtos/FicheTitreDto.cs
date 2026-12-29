@@ -1,3 +1,5 @@
+using CemacBourseCalc.Application.Fractionnements.Dtos;
+
 namespace CemacBourseCalc.Application.Titres.Dtos;
 
 /// <summary>
@@ -29,8 +31,12 @@ public sealed record FicheObligationDto(
     string Convention,
     string RegimeFiscal);
 
-/// <summary>Une action et ses dividendes, du plus récent au plus ancien.</summary>
-public sealed record FicheActionDto(long NombreTitres, IReadOnlyList<DividendeDto> Dividendes);
+/// <summary>Une action, ses dividendes et ses divisions, du plus récent au plus ancien.</summary>
+public sealed record FicheActionDto(
+    long NombreTitres, IReadOnlyList<DividendeDto> Dividendes, IReadOnlyList<FractionnementDto> Fractionnements);
 
-/// <summary>Un versement de dividende, par action, en FCFA.</summary>
-public sealed record DividendeDto(int Exercice, decimal Brut, decimal? Net, DateOnly? DateDetachement, DateOnly? DatePaiement);
+/// <summary>
+/// Un versement de dividende, par action d'aujourd'hui, en FCFA. BrutVerse : le montant versé à l'époque par ancienne
+/// action, s'il est antérieur à une division ; sinon null.
+/// </summary>
+public sealed record DividendeDto(int Exercice, decimal Brut, decimal? Net, DateOnly? DateDetachement, DateOnly? DatePaiement, decimal? BrutVerse = null);

@@ -13,6 +13,7 @@ import { SqueletteTableau } from '../ui/Squelettes'
 import Tableau from '../ui/Tableau'
 import BulletinAutomatique from './BulletinAutomatique'
 import FormulaireSaisie from './FormulaireSaisie'
+import Fractionnements from './Fractionnements'
 import ImportBulletin from './ImportBulletin'
 import ImportFichier from './ImportFichier'
 import PreparationAnnee from './PreparationAnnee'
@@ -127,6 +128,8 @@ export default function PageRubrique({ rubrique, onModifie, onSessionExpiree }) 
           onSessionExpiree={onSessionExpiree}
         />
       )}
+
+      {rubrique.fractionnements && <Fractionnements onModifie={apresEnregistrement} onSessionExpiree={onSessionExpiree} />}
 
       <div className="mb-3 flex flex-wrap gap-2" role="search">
         <label className="relative min-w-0 flex-[1_1_16rem]">

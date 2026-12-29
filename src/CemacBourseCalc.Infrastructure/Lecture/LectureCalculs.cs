@@ -31,8 +31,9 @@ public sealed class LectureCalculs(NpgsqlDataSource source) : ILectureCalculs
         """;
 
     // Le dernier exercice seulement, ses versements additionnés (index ix_dividende_titre_id_exercice).
+    // Un versement antérieur à une division est ramené à l'action d'aujourd'hui.
     // Le net n'est sommé que si chaque versement en a un : sinon le total serait faux.
-    private const string SqlDernierDividende = $"""
+    private static readonly string SqlDernierDividende = $"""
         SELECT t.nom          AS Nom,
                d.exercice     AS Exercice,
                d.brut         AS Brut,
@@ -42,10 +43,11 @@ public sealed class LectureCalculs(NpgsqlDataSource source) : ILectureCalculs
         JOIN action a ON a.titre_id = t.id
         LEFT JOIN LATERAL (
             SELECT exercice,
-                   SUM(montant_brut) AS brut,
-                   CASE WHEN COUNT(montant_net) = COUNT(*) THEN SUM(montant_net) END AS net,
+                   ROUND(SUM(montant_brut / v.diviseur), 4) AS brut,
+                   CASE WHEN COUNT(montant_net) = COUNT(*) THEN ROUND(SUM(montant_net / v.diviseur), 4) END AS net,
                    COUNT(*) AS versements
             FROM dividende
+            CROSS JOIN LATERAL {SqlFractionnement.Diviseur("t.id", SqlFractionnement.DateDividende)} v(diviseur)
             WHERE titre_id = t.id
             GROUP BY exercice
             ORDER BY exercice DESC

@@ -4,6 +4,7 @@ using CemacBourseCalc.Application.Assistant.Interfaces;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Calculs.Interfaces;
 using CemacBourseCalc.Application.Common.Interfaces;
+using CemacBourseCalc.Application.Fractionnements.Interfaces;
 using CemacBourseCalc.Application.Marche.Interfaces;
 using CemacBourseCalc.Application.Place.Interfaces;
 using CemacBourseCalc.Application.Presence.Interfaces;
@@ -57,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<IResumeSeanceLecture, ResumeSeanceLecture>();
         services.AddScoped<IParametresEcriture, ParametresEcriture>();
         services.AddScoped<ITitresEcriture, TitresEcriture>();
+        services.AddScoped<IFractionnementsEcriture, FractionnementsEcriture>();
+        services.AddScoped<IFractionnementsLecture, FractionnementsLecture>();
         services.AddScoped<ITitresLecture, TitresLecture>();
         services.AddScoped<IHistoriqueCoursLecture, HistoriqueCoursLecture>();
         services.AddScoped<ILectureCalculs, LectureCalculs>();

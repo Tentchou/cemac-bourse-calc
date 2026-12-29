@@ -1,3 +1,5 @@
+using CemacBourseCalc.Application.Fractionnements.Interfaces;
+using Fractionnement = CemacBourseCalc.Domain.Titres.Fractionnement;
 using CemacBourseCalc.Application.Bulletins.Interfaces;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Common.Interfaces;
@@ -75,6 +77,20 @@ internal sealed class FausseBase : IUniteDeTravail
 }
 
 /// <summary>La synthèse des séances (table seance), enregistrée par l'unité de travail.</summary>
+/// <summary>Les divisions « en base » ; Cours : les séances déjà enregistrées pour l'action.</summary>
+internal sealed class FauxFractionnements : IFractionnementsEcriture
+{
+    public List<Fractionnement> Toutes { get; } = [];
+    public HashSet<DateOnly> Cours { get; init; } = [];
+
+    public Task<Fractionnement?> TrouverAsync(Guid id, CancellationToken ct) => Task.FromResult(Toutes.SingleOrDefault(f => f.Id == id));
+    public Task<Fractionnement?> EnAttenteAsync(Guid titreId, CancellationToken ct) => Task.FromResult(Toutes.SingleOrDefault(f => f.TitreId == titreId && f.AppliqueLe is null));
+    public Task<bool> DejaDiviseeAsync(Guid titreId, CancellationToken ct) => Task.FromResult(Toutes.Any(f => f.TitreId == titreId && f.AppliqueLe is not null));
+    public Task<bool> CoursDepuisAsync(Guid titreId, DateOnly date, CancellationToken ct) => Task.FromResult(Cours.Any(d => d >= date));
+    public void Ajouter(Fractionnement fractionnement) => Toutes.Add(fractionnement);
+    public void Supprimer(Fractionnement fractionnement) => Toutes.Remove(fractionnement);
+}
+
 internal sealed class FaussesSeances(FausseBase base_) : ISeancesEcriture
 {
     public List<Seance> Seances { get; } = [];

@@ -186,6 +186,19 @@ export default function Marche() {
                     {infoBouge.bouton}
                   </h2>
                   {infoBouge.bulle}
+                  {r.divisions?.length > 0 && (
+                    <ul className="mt-2 divide-y divide-bordure border-b border-bordure last:border-b-0">
+                      {r.divisions.map((d) => (
+                        <LigneTitre
+                          key={d.titreId}
+                          id={d.titreId}
+                          nom={d.nom}
+                          sous={t('marche.division.detail', { facteur: d.facteur })}
+                          droite={<span className="chiffres shrink-0 rounded-full bg-voile px-2.5 py-1 text-xs font-bold">{t('marche.division', { facteur: d.facteur })}</span>}
+                        />
+                      ))}
+                    </ul>
+                  )}
                   {r.mouvements.length ? (
                     <ul className="mt-2 divide-y divide-bordure">
                       {r.mouvements.map((m) => (
@@ -199,7 +212,7 @@ export default function Marche() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-sm text-texte-2">{t('marche.aBouge.vide')}</p>
+                    !r.divisions?.length && <p className="mt-2 text-sm text-texte-2">{t('marche.aBouge.vide')}</p>
                   )}
                 </Carte>
 

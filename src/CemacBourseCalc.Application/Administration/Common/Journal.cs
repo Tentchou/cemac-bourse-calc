@@ -16,6 +16,7 @@ public static class Journal
     public const string EntiteTitre = "titre";
     public const string EntiteCours = "cours";
     public const string EntiteDividende = "dividende";
+    public const string EntiteFractionnement = "fractionnement";
     public const string EntiteJourNonOuvre = "jour_non_ouvre";
     public const string EntiteFraisBourse = "frais_bourse";
     public const string EntiteWouri = "wouri";

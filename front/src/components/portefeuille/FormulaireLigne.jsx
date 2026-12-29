@@ -4,7 +4,7 @@ import { QUANTITE_MAXIMUM } from '../calendrier/calendrier'
 import Bouton from '../ui/Bouton'
 import Champ from '../ui/Champ'
 import ChampChoix from '../ui/ChampChoix'
-import { estObligation, prixSaisi } from './portefeuille'
+import { derniereDivision, estObligation, prixSaisi } from './portefeuille'
 
 /** La quantité saisie si c'est un entier de 1 à QUANTITE_MAXIMUM ; sinon null (le message d'erreur s'affiche). */
 function quantiteValide(texte) {
@@ -40,7 +40,12 @@ export default function FormulaireLigne({ titres, dejaPresents, initiale, onEnre
     }
     setErreurs(nouvelles)
     if (nouvelles.titre || nouvelles.quantite || nouvelles.prix) return
-    onEnregistrer(action && p ? { titreId, quantite: q, prix: p } : { titreId, quantite: q })
+    const ligne = { titreId, quantite: q }
+    if (action && p) ligne.prix = p
+    // Un titre ajouté aujourd'hui compte déjà les nouvelles actions ; en modifiant une ligne, la question reste posée.
+    const vue = initiale ? initiale.divisionVue : derniereDivision(titre)
+    if (vue) ligne.divisionVue = vue
+    onEnregistrer(ligne)
   }
 
   return (

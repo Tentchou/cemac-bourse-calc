@@ -29,6 +29,16 @@ export function moinsMois(iso, mois) {
 }
 
 /**
+ * Les divisions visibles sur la courbe : [{ facteur, dateEffet, indice }], indice étant la première séance d'après.
+ * Une division avant la première séance montrée n'a pas de repère.
+ */
+export function divisionsVisibles(points, divisions = []) {
+  return divisions
+    .map((d) => ({ ...d, indice: points.findIndex((p) => p.dateSeance >= d.dateEffet) }))
+    .filter((d) => d.indice > 0)
+}
+
+/**
  * Les séances de la période, comptée depuis la dernière séance (pas depuis aujourd'hui : un titre
  * sans cours récent garde sa courbe). Le début est trouvé par dichotomie : les points sont triés.
  */

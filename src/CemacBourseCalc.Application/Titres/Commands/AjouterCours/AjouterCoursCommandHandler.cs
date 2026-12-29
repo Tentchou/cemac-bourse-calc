@@ -2,6 +2,7 @@ using CemacBourseCalc.Application.Administration.Common;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Common;
 using CemacBourseCalc.Application.Common.Interfaces;
+using CemacBourseCalc.Application.Fractionnements.Common;
 using CemacBourseCalc.Application.Titres.Interfaces;
 using CemacBourseCalc.Domain.Calculs;
 using CemacBourseCalc.Domain.Communs;
@@ -12,6 +13,7 @@ namespace CemacBourseCalc.Application.Titres.Commands.AjouterCours;
 
 public sealed class AjouterCoursCommandHandler(
     ITitresEcriture ecriture,
+    ApplicationFractionnements fractionnements,
     IAdministrateurCourant courant,
     IJournalAdmin journal,
     IUniteDeTravail uniteDeTravail) : IRequestHandler<AjouterCoursCommand, Result<Guid>>
@@ -43,6 +45,7 @@ public sealed class AjouterCoursCommandHandler(
         }
 
         ecriture.AjouterCours(cours);
+        if (type == TypeTitre.Action) await fractionnements.AppliquerAsync(c.TitreId, c.DateSeance, auteur, cancellationToken);
         journal.Noter(auteur, Journal.Creation, Journal.EntiteCours, cours.Id.ToString(), apres: c);
         await uniteDeTravail.EnregistrerAsync(cancellationToken);
         return Result<Guid>.Succes(cours.Id, $"Le cours du {c.DateSeance:dd/MM/yyyy} est enregistré.");

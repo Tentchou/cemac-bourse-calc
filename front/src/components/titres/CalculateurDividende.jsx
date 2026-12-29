@@ -14,12 +14,13 @@ import Resultat from './Resultat'
 
 /** Rendement du dividende d'une action (sa requête, son skeleton), puis l'historique des dividendes. */
 export default function CalculateurDividende({ titre }) {
-  const { t, nombre, montant, pourcent, date, langue } = usePreferences()
+  const { t, nombre, prix, pourcent, date, langue } = usePreferences()
   const coursInitial = titre.dernierCours != null ? String(titre.dernierCours) : ''
   const [cours, setCours] = useState(coursInitial)
   const [demande, setDemande] = useState(() => lireNombreSaisi(coursInitial))
   const [erreurCours, setErreurCours] = useState(false)
   const dividendes = titre.action?.dividendes ?? []
+  const divise = dividendes.find((d) => d.brutVerse != null) // versé avant une division de l'action
 
   const calcul = useRequete(
     (signal) => (demande ? calculsService.rendementDividende(titre.id, { cours: demande }, signal) : null),
@@ -116,14 +117,18 @@ export default function CalculateurDividende({ titre }) {
             legende={t('div.historique')}
             colonnes={[
               { cle: 'exercice', titre: t('col.exercice') },
-              { cle: 'brut', titre: t('col.brut'), droite: true, rendu: (d) => montant(d.brut, 0) },
-              { cle: 'net', titre: t('col.net'), droite: true, rendu: (d) => (d.net == null ? '—' : montant(d.net, 0)) },
+              { cle: 'brut', titre: t('col.brut'), droite: true, rendu: (d) => prix(d.brut) },
+              ...(divise ? [{ cle: 'verse', titre: t('col.verse'), droite: true, rendu: (d) => (d.brutVerse == null ? '—' : prix(d.brutVerse)) }] : []),
+              { cle: 'net', titre: t('col.net'), droite: true, rendu: (d) => (d.net == null ? '—' : prix(d.net)) },
               { cle: 'detachement', titre: t('col.detachement'), rendu: (d) => (d.dateDetachement ? date(d.dateDetachement) : '—') },
               { cle: 'paiement', titre: t('col.paiement'), rendu: (d) => (d.datePaiement ? date(d.datePaiement) : '—') },
             ]}
             lignes={dividendes}
             cleLigne={(d, i) => `${d.exercice}-${i}`}
           />
+          {divise && (
+            <p className="chiffres mt-3 text-sm text-texte-2">{t('div.division', { verse: nombre(divise.brutVerse, 0), facteur: nombre(divise.brutVerse / divise.brut, 0), brut: prix(divise.brut) })}</p>
+          )}
         </Section>
       )}
     </>

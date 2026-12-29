@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddScoped<ExecuteurEnMasse>();
         services.AddScoped<Annonces.Common.AnnoncesAutomatiques>();
+        services.AddScoped<Fractionnements.Common.ApplicationFractionnements>();
         services.AddScoped<Administration.Common.AuteurSysteme>();
         services.AddSingleton(TimeProvider.System);
         return services;

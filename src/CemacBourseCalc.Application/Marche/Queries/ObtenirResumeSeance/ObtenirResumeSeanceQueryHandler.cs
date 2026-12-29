@@ -19,8 +19,14 @@ public sealed class ObtenirResumeSeanceQueryHandler(IResumeSeanceLecture lecture
     /// <summary>Le calcul du résumé, sans base : testé seul.</summary>
     public static ResumeSeanceDto Resumer(SeancesVoisines voisines, SyntheseSeanceLue? synthese, IReadOnlyList<CoursDuJour> cours)
     {
+        var divisions = cours
+            .Where(c => c.Division > 1)
+            .OrderBy(c => c.Nom, StringComparer.CurrentCulture)
+            .Select(c => new DivisionSeanceDto(c.TitreId, c.Nom, c.Division, c.CoursPrecedent, c.Cours))
+            .ToList();
+
         var mouvements = cours
-            .Where(c => c is { Cours: > 0m, CoursPrecedent: > 0m } && c.Cours != c.CoursPrecedent)
+            .Where(c => c is { Division: 1, Cours: > 0m, CoursPrecedent: > 0m } && c.Cours != c.CoursPrecedent)
             .Select(c => new MouvementSeanceDto(c.TitreId, c.Nom, c.TypeTitre, c.CoursPrecedent!.Value, c.Cours!.Value,
                 Math.Round((c.Cours.Value / c.CoursPrecedent.Value - 1m) * 100m, 2, MidpointRounding.AwayFromZero)))
             .OrderByDescending(m => Math.Abs(m.Apres / m.Avant - 1m))
@@ -34,7 +40,7 @@ public sealed class ObtenirResumeSeanceQueryHandler(IResumeSeanceLecture lecture
             .ThenByDescending(e => e.Volume)
             .ToList();
 
-        var bouge = mouvements.Select(m => m.TitreId).ToHashSet();
+        var bouge = mouvements.Select(m => m.TitreId).Concat(divisions.Select(d => d.TitreId)).ToHashSet();
         var stables = cours
             .Where(c => !bouge.Contains(c.TitreId))
             .OrderBy(c => c.TypeTitre == nameof(TypeTitre.Action) ? 0 : 1)
@@ -49,7 +55,7 @@ public sealed class ObtenirResumeSeanceQueryHandler(IResumeSeanceLecture lecture
             synthese?.ValeurActions ?? Somme(echanges, nameof(TypeTitre.Action)),
             synthese?.ValeurObligations ?? Somme(echanges, nameof(TypeTitre.Obligation)),
             mouvements.Count(m => m.Variation > 0m), mouvements.Count(m => m.Variation < 0m),
-            mouvements, echanges, stables);
+            mouvements, echanges, stables, divisions);
     }
 
     private static decimal? Montant(CoursDuJour c)

@@ -74,6 +74,8 @@ export function PreferencesProvider({ children, textes }) {
       t,
       nombre: (v, d) => format.nombre(langue, v, d),
       montant: (v, d) => format.montant(langue, v, d),
+      /** Un prix en FCFA, avec ses centimes seulement s'il en a (« 53 000 », « 3 312,50 »). */
+      prix: (v) => format.montant(langue, v, format.decimalesUtiles(v)),
       pourcent: (v, d) => format.pourcent(langue, v, d),
       date: (iso) => format.date(langue, iso),
       dateLongue: (iso) => format.dateLongue(langue, iso),

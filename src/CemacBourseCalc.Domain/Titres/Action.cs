@@ -32,6 +32,13 @@ public sealed class Action : Titre
         NombreTitres = nombreTitres;
     }
 
+    /// <summary>1 action en devient plusieurs : la valeur totale de la société ne change pas.</summary>
+    internal void Diviser(int facteur)
+    {
+        NombreTitres = checked(NombreTitres * facteur);
+        if (Nominal is { } nominal) AppliquerCommun(Nom, EmetteurId, nominal / facteur, DateAdmission, Statut);
+    }
+
     private static void VerifierNombre(long nombreTitres)
     {
         if (nombreTitres <= 0) throw new DomainException("Le nombre de titres de la société doit être supérieur à 0.");

@@ -42,7 +42,8 @@ export function phraseDuJour(r, { t, nombre, montant }) {
     : total == null
       ? t('marche.phrase.echangesSansMontant', { titres })
       : t('marche.phrase.echanges', { titres, montant: montant(total, 0) })
-  const phrase = `${debut} ${fin}`
+  const divisions = (r.divisions ?? []).map((d) => ` ${t('marche.phrase.division', { nom: d.nom, facteur: d.facteur })}`).join('')
+  const phrase = `${debut} ${fin}${divisions}`
   return phrase.charAt(0).toUpperCase() + phrase.slice(1)
 }
 

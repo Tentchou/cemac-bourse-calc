@@ -76,7 +76,7 @@ public class ImportAutomatiqueTests
     {
         Assert.Null(ControleBulletinAutomatique.Raison(Analyse(), Seance, 0));
         Assert.Contains("coupon", ControleBulletinAutomatique.Raison(Analyse(identique: false), Seance, 0));
-        Assert.Contains("inconnu", ControleBulletinAutomatique.Raison(Analyse(probleme: "Titre inconnu"), Seance, 0));
+        Assert.Contains("Titre inconnu", ControleBulletinAutomatique.Raison(Analyse(probleme: "Titre inconnu"), Seance, 0));
         Assert.Contains("déjà", ControleBulletinAutomatique.Raison(Analyse(deja: 3), Seance, 0));
         Assert.Contains("porte la séance", ControleBulletinAutomatique.Raison(Analyse(seance: Seance.AddDays(-1)), Seance, 0));
     }

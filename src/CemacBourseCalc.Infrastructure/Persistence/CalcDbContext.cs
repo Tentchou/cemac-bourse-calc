@@ -15,6 +15,7 @@ public sealed class CalcDbContext(DbContextOptions<CalcDbContext> options) : DbC
     public DbSet<Titre> Titres => Set<Titre>();
     public DbSet<Cours> Cours => Set<Cours>();
     public DbSet<Dividende> Dividendes => Set<Dividende>();
+    public DbSet<Fractionnement> Fractionnements => Set<Fractionnement>();
     public DbSet<DocumentSource> DocumentsSource => Set<DocumentSource>();
     public DbSet<JourNonOuvre> JoursNonOuvres => Set<JourNonOuvre>();
     public DbSet<Parametre> Parametres => Set<Parametre>();

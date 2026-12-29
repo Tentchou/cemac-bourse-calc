@@ -29,6 +29,10 @@ public static class ContexteWouri
                 Remboursement(x),
                 $"/titres/{x.Id}"));
 
+        foreach (var x in titres)
+            foreach (var f in x.Fractionnements ?? [])
+                t.AppendLine($"DIVISION : {x.Nom}, 1 ancienne action = {f.Facteur} nouvelles depuis le {f.DateEffet.ToString("yyyy-MM-dd", d)}. La valeur totale n'a pas changé.");
+
         if (seance is null)
         {
             t.AppendLine("DERNIÈRE SÉANCE : aucune.");
@@ -40,6 +44,8 @@ public static class ContexteWouri
         t.AppendLine($"Montant actions {seance.MontantActions?.ToString("0.####", c) ?? "-"} FCFA ; montant obligations {seance.MontantObligations?.ToString("0.####", c) ?? "-"} FCFA ; hausses {seance.Hausses} ; baisses {seance.Baisses}");
         foreach (var m in seance.Mouvements)
             t.AppendLine($"Mouvement : {m.Nom} de {m.Avant.ToString("0.####", c)} à {m.Apres.ToString("0.####", c)} ({m.Variation.ToString("0.####", c)} %)");
+        foreach (var v in seance.Divisions ?? [])
+            t.AppendLine($"Division : {v.Nom}, divisée par {v.Facteur} (ni hausse ni baisse)");
         foreach (var e in seance.Echanges)
             t.AppendLine($"Échange : {e.Nom}, {e.Volume.ToString("0.####", c)} titres, {e.Montant?.ToString("0.####", c) ?? "-"} FCFA");
         return t.ToString();

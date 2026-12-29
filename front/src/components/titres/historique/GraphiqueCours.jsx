@@ -26,8 +26,9 @@ function decimalesPas(pas) {
  *
  * points : [{ dateSeance, cours, volume }], de la plus ancienne à la plus récente (au moins 2).
  * formatCours(v) : le cours tel qu'affiché (« 100,50 % » ou « 32 000 FCFA »).
+ * divisions : [{ facteur, indice }], un repère vertical entre la séance d'avant et celle d'après.
  */
-export default function GraphiqueCours({ points, formatCours, libelle }) {
+export default function GraphiqueCours({ points, formatCours, libelle, divisions = [] }) {
   const { t, nombre, date } = usePreferences()
   const cadre = useRef(null)
   const [largeur, setLargeur] = useState(0)
@@ -140,6 +141,20 @@ export default function GraphiqueCours({ points, formatCours, libelle }) {
 
             <path d={dessin.surface} fill={`url(#${idDegrade})`} className="fondu" />
             <path key={`${n}-${dernier.dateSeance}`} d={dessin.ligne} pathLength="1" fill="none" stroke="var(--cbc-action)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="trace" />
+
+            {/* Une division de l'action : les cours d'avant sont ramenés à la nouvelle action */}
+            {divisions.map((d) => {
+              const xd = dessin.x(d.indice - 0.5)
+              const aGauche = xd > largeur - 60
+              return (
+                <g key={d.dateEffet}>
+                  <line x1={xd} x2={xd} y1={MARGE_HAUTE} y2={hautVolume + HAUTEUR_VOLUME} stroke="var(--cbc-orange)" strokeWidth="1.5" strokeDasharray="4 4" />
+                  <text x={xd + (aGauche ? -6 : 6)} y={MARGE_HAUTE + 10} textAnchor={aGauche ? 'end' : 'start'} fontSize="12" fontWeight="700" fill="var(--cbc-texte)">
+                    {`÷ ${d.facteur}`}
+                  </text>
+                </g>
+              )
+            })}
 
             {/* Volumes, sous la courbe, sur leur propre ligne de base */}
             <line x1={MARGE_GAUCHE} x2={largeur - MARGE_DROITE} y1={hautVolume + HAUTEUR_VOLUME} y2={hautVolume + HAUTEUR_VOLUME} stroke="var(--cbc-bordure)" />

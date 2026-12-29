@@ -2,6 +2,7 @@ using CemacBourseCalc.Application.Administration.Common;
 using CemacBourseCalc.Application.Administration.Interfaces;
 using CemacBourseCalc.Application.Common;
 using CemacBourseCalc.Application.Common.Interfaces;
+using CemacBourseCalc.Application.Fractionnements.Interfaces;
 using CemacBourseCalc.Application.Titres.Interfaces;
 using CemacBourseCalc.Domain.Communs;
 using CemacBourseCalc.Domain.Titres;
@@ -11,6 +12,7 @@ namespace CemacBourseCalc.Application.Titres.Commands.AjouterDividende;
 
 public sealed class AjouterDividendeCommandHandler(
     ITitresEcriture ecriture,
+    IFractionnementsEcriture fractionnements,
     IAdministrateurCourant courant,
     IJournalAdmin journal,
     IUniteDeTravail uniteDeTravail) : IRequestHandler<AjouterDividendeCommand, Result<Guid>>
@@ -24,6 +26,10 @@ public sealed class AjouterDividendeCommandHandler(
             return Result<Guid>.Echec("Le titre choisi n'existe pas : rechargez la page et choisissez-le dans la liste.");
         if (type != TypeTitre.Action)
             return Result<Guid>.Echec("Un dividende ne se saisit que pour une action.");
+
+        // Sans date, impossible de savoir si le montant est par ancienne ou par nouvelle action.
+        if (c.DateDetachement is null && c.DatePaiement is null && await fractionnements.DejaDiviseeAsync(c.TitreId, cancellationToken))
+            return Result<Guid>.Echec("Cette action a été divisée : indiquez la date de détachement ou de paiement du dividende.");
 
         Dividende dividende;
         try

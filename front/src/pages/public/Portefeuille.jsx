@@ -6,6 +6,7 @@ import FormulaireLigne from '../../components/portefeuille/FormulaireLigne'
 import LignePortefeuille from '../../components/portefeuille/LignePortefeuille'
 import PaiementsPortefeuille from '../../components/portefeuille/PaiementsPortefeuille'
 import { calculerPortefeuille, estObligation, LIGNES_MAXIMUM, periodeSuivie } from '../../components/portefeuille/portefeuille'
+import QuestionDivision from '../../components/portefeuille/QuestionDivision'
 import ResumePortefeuille from '../../components/portefeuille/ResumePortefeuille'
 import { usePortefeuille } from '../../components/portefeuille/usePortefeuille'
 import Bouton from '../../components/ui/Bouton'
@@ -105,7 +106,11 @@ export default function Portefeuille() {
           </div>
         ) : (
           <div className="apparition flex flex-col gap-6">
-            {lignes.length > 0 && <ResumePortefeuille calcul={calcul} nombreLignes={lignes.length} />}
+            {calcul.details.filter((d) => d.division).map((d) => (
+              <QuestionDivision key={d.ligne.titreId} detail={d} onReponse={enregistrer} />
+            ))}
+
+            {lignes.length > 0 && !calcul.aRepondre && <ResumePortefeuille calcul={calcul} nombreLignes={lignes.length} />}
 
             <div className="grid items-start gap-6 lg:grid-cols-[1.45fr_1fr]">
               <section aria-labelledby="pf-titres" className="min-w-0">

@@ -4,11 +4,13 @@ import {
   CLE_PORTEFEUILLE,
   LIGNES_MAXIMUM,
   calculerPortefeuille,
+  divisionADemander,
   ecrireLignes,
   enregistrerLigne,
   lireLignes,
   periodeSuivie,
   prixSaisi,
+  repondreDivision,
   retirerLigne,
 } from './portefeuille.js'
 
@@ -116,4 +118,44 @@ test('le prix saisi accepte les espaces et la virgule, refuse le vide et le nég
   assert.equal(prixSaisi(''), null)
   assert.equal(prixSaisi('-3'), null)
   assert.equal(prixSaisi('abc'), null)
+})
+
+test('une action divisée : la question est posée une fois, et la valeur ne change pas', () => {
+  const division = { facteur: 16, dateEffet: '2027-01-15' }
+  const titre = { ...SEMC, dernierCours: 3312.5, fractionnements: [division] }
+  const ligne = { titreId: SEMC.id, quantite: 10, prix: 50000 }
+
+  assert.equal(divisionADemander(SEMC, ligne), null)
+  assert.deepEqual(divisionADemander(titre, ligne), division)
+
+  const oui = repondreDivision(ligne, division, true)
+  assert.deepEqual(oui, { titreId: SEMC.id, quantite: 160, prix: 3125, divisionVue: '2027-01-15' })
+  assert.equal(oui.quantite * titre.dernierCours, 10 * 53000)
+  assert.equal(divisionADemander(titre, oui), null)
+
+  const non = repondreDivision(ligne, division, false)
+  assert.deepEqual(non, { ...ligne, divisionVue: '2027-01-15' })
+  assert.equal(divisionADemander(titre, non), null)
+
+  // Sans réponse, aucune valeur ni perte n'est inventée.
+  const attente = calculerPortefeuille([ligne], [titre], [], '2027-01-20')
+  assert.equal(attente.aRepondre, true)
+  assert.deepEqual([attente.details[0].valeur, attente.gain], [null, null])
+  const apres = calculerPortefeuille([oui], [titre], [], '2027-01-20')
+  assert.deepEqual([apres.aRepondre, apres.total, apres.gain], [false, 530_000, 30_000])
+
+  // Une seconde division se demande à part ; deux divisions jamais vues se demandent ensemble.
+  const deux = { ...titre, fractionnements: [{ facteur: 2, dateEffet: '2028-01-10' }, division] }
+  assert.deepEqual(divisionADemander(deux, oui), { facteur: 2, dateEffet: '2028-01-10' })
+  assert.deepEqual(divisionADemander(deux, ligne), { facteur: 32, dateEffet: '2028-01-10' })
+})
+
+test('la réponse à une division est gardée sur l’appareil, même au-delà de la quantité permise à la saisie', () => {
+  let contenu = null
+  const stockage = { getItem: () => contenu, setItem: (_, v) => { contenu = v } }
+  const ligne = { titreId: SEMC.id, quantite: 16_000_000, prix: 3125, divisionVue: '2027-01-15' }
+  ecrireLignes(stockage, [ligne])
+  assert.deepEqual(lireLignes(stockage), [ligne])
+  ecrireLignes(stockage, [{ ...ligne, divisionVue: 'hier' }])
+  assert.equal(lireLignes(stockage)[0].divisionVue, undefined)
 })

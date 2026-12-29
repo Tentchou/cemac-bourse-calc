@@ -15,7 +15,7 @@ namespace CemacBourseCalc.Application.Bulletins.Queries.AnalyserBulletin;
 /// Les règles validées : un titre inconnu (ou de type différent) bloque tout l'import, sauf une action
 /// nouvellement cotée que le bulletin suffit à décrire (nom, émetteur, nombre de titres prouvé par la
 /// capitalisation) : elle sera créée à l'enregistrement. Une obligation inconnue bloque toujours (sans son
-/// échéancier, pas de coupon couru). Un écart de coupon couru est signalé sans bloquer (la valeur publiée
+/// échéancier, pas de coupon couru). Un nombre d'actions qui a changé d'un coup bloque aussi (division oubliée). Un écart de coupon couru est signalé sans bloquer (la valeur publiée
 /// est enregistrée) ; une séance déjà saisie n'est pas réimportée.
 /// </summary>
 public sealed class AnalyserBulletinQueryHandler(ILecteurPdf pdf, IBulletinsLecture lecture, ILectureCalculs calculs)
@@ -35,16 +35,18 @@ public sealed class AnalyserBulletinQueryHandler(ILecteurPdf pdf, IBulletinsLect
 
         var nouvelles = await NouvellesActionsAsync(bulletin, titres, cancellationToken);
 
+        var nombres = bulletin.Capitalisations.ToDictionary(a => a.Isin, a => a.NombreTitres, StringComparer.Ordinal);
         var rapprochees = bulletin.Cours.Select(c =>
         {
             titres.TryGetValue(c.Isin, out var titre);
             nouvelles.TryGetValue(c.Isin, out var nouvelle);
+            var division = titre is null ? new() : ControleNombreTitres.Verifier(titre, nombres.TryGetValue(c.Isin, out var n) ? n : null, bulletin.DateSeance);
             var probleme = titre is null
                 ? nouvelle is null ? ProblemeInconnu(c) : null
                 : titre.TypeTitre != c.Section
                     ? $"Le bulletin le cote comme {c.Section.ToLowerInvariant()}, la base comme {titre.TypeTitre.ToLowerInvariant()}."
-                    : null;
-            return (Cours: c, Titre: titre, Probleme: probleme, Nouvelle: nouvelle);
+                    : division.Probleme;
+            return (Cours: c, Titre: titre, Probleme: probleme, Nouvelle: nouvelle, Division: division);
         }).ToList();
 
         var controles = await ControleCouponCouru.ControlerAsync(calculs, rapprochees
@@ -55,7 +57,7 @@ public sealed class AnalyserBulletinQueryHandler(ILecteurPdf pdf, IBulletinsLect
 
         var lignes = rapprochees.Select((r, i) => new LigneBulletinDto(
                 r.Cours.Isin, r.Titre?.Nom ?? r.Cours.Libelle, r.Cours.Section, r.Titre?.Id,
-                r.Cours.CoursCloture, r.Cours.Volume, r.Cours.CouponCouruPublie, controles[i], r.Probleme, r.Nouvelle))
+                r.Cours.CoursCloture, r.Cours.Volume, r.Cours.CouponCouruPublie, controles[i], r.Probleme, r.Nouvelle, r.Division.Suspecte, r.Division.Appliquee))
             .ToList();
 
         var lus = bulletin.Cours.Select(c => c.Isin).ToHashSet(StringComparer.Ordinal);

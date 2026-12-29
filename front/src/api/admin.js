@@ -160,6 +160,11 @@ export const modifierFraisBourse = (commande) => appeler('frais-bourse', { metho
 export const lireReglagesWouri = (signal) => appeler('wouri', { signal })
 export const modifierReglagesWouri = (commande) => appeler('wouri', { methode: 'PUT', corps: commande })
 
+// Les divisions d'actions : enregistrées avant leur bulletin, figées ensuite.
+export const listerFractionnements = (signal) => appeler('fractionnements', { signal })
+export const enregistrerFractionnement = (id, commande) => appeler(id ? `fractionnements/${encodeURIComponent(id)}` : 'fractionnements', { methode: id ? 'PUT' : 'POST', corps: commande })
+export const supprimerFractionnement = (id) => appeler(`fractionnements/${encodeURIComponent(id)}`, { methode: 'DELETE' })
+
 // Annonces (comptes Admin seulement) : écrites, automatiques, et leurs interrupteurs.
 export const lireAnnonces = (signal) => appeler('annonces', { signal })
 export const enregistrerAnnonce = (id, commande) => appeler(id ? `annonces/${encodeURIComponent(id)}` : 'annonces', { methode: id ? 'PUT' : 'POST', corps: commande })

@@ -13,9 +13,12 @@ public sealed class BulletinsLecture(NpgsqlDataSource source) : IBulletinsLectur
         SELECT t.id AS Id, t.isin AS Isin, t.nom AS Nom, t.type_titre AS TypeTitre, t.statut AS Statut, t.nominal AS Nominal,
                o.taux_facial AS TauxFacial, o.periodicite AS Periodicite, o.date_jouissance AS DateJouissance,
                o.date_premier_coupon AS DatePremierCoupon, o.date_echeance AS DateEcheance,
-               o.mode_remboursement AS ModeRemboursement, o.differe_echeances AS DiffereEcheances, o.code_convention AS CodeConvention
+               o.mode_remboursement AS ModeRemboursement, o.differe_echeances AS DiffereEcheances, o.code_convention AS CodeConvention,
+               a.nombre_titres AS NombreTitres, f.facteur AS Facteur, f.date_effet AS DateEffet
         FROM titre t
         LEFT JOIN obligation o ON o.titre_id = t.id
+        LEFT JOIN action a ON a.titre_id = t.id
+        LEFT JOIN fractionnement f ON f.titre_id = t.id AND f.applique_le IS NULL
         """;
 
     private const string SqlEmetteurs = "SELECT id AS Id, nom AS Nom FROM emetteur";
@@ -33,7 +36,8 @@ public sealed class BulletinsLecture(NpgsqlDataSource source) : IBulletinsLectur
                         DateOnly.FromDateTime(l.DateJouissance!.Value), LecturePaginee.Date(l.DatePremierCoupon),
                         DateOnly.FromDateTime(l.DateEcheance!.Value), Enum.Parse<ModeRemboursement>(l.ModeRemboursement!),
                         l.DiffereEcheances!.Value, l.CodeConvention!)
-                    : null))
+                    : null,
+                l.NombreTitres, l.Facteur is { } facteur ? new DivisionEnAttente(facteur, DateOnly.FromDateTime(l.DateEffet!.Value)) : null))
             .ToList();
     }
 
@@ -66,5 +70,8 @@ public sealed class BulletinsLecture(NpgsqlDataSource source) : IBulletinsLectur
         public string? ModeRemboursement { get; init; }
         public int? DiffereEcheances { get; init; }
         public string? CodeConvention { get; init; }
+        public long? NombreTitres { get; init; }
+        public int? Facteur { get; init; }
+        public DateTime? DateEffet { get; init; }
     }
 }

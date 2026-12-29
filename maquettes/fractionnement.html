@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : fractionnement</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#efece4;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--bordure:#d8d3c7;--orange:#f08a24;--orange-t:#9a4b00;--wa:#167a43;--sur-wa:#fff}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#243560;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--bordure:#2e3f66;--orange-t:#ffb877;--wa:#4ade80;--sur-wa:#14213d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#e9e6dd;color:#14213d;padding:24px 16px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.outils{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.outils button{border:1px solid #c9c3b4;background:#fff;color:#14213d;border-radius:999px;padding:8px 14px;font-size:14px}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+h1.m{font-size:20px;margin-bottom:6px}
+.note{font-size:14px;color:#4a5568;max-width:900px;margin-bottom:16px}
+.cadre{background:var(--fond);color:var(--texte);border:1px solid #c9c3b4;border-radius:16px;padding:28px;max-width:1040px}
+.cadre.tel{width:360px;max-width:100%;padding:16px}
+.tete{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ic{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action);display:grid;place-items:center;flex:none}
+.tete h2{font-size:28px;font-weight:800;line-height:1.2}.tel .tete h2{font-size:22px}
+.intro{color:var(--texte-2);margin-bottom:18px;font-size:15px}
+.pilules{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pilules button{min-height:40px;border:1px solid var(--bordure);background:var(--surface);border-radius:999px;padding:0 16px;font-size:14px;font-weight:500}
+.pilules button[aria-pressed=true]{background:var(--texte);color:var(--fond);border-color:var(--texte)}
+.liste{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.tel .liste{grid-template-columns:1fr}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.une{grid-column:1/-1;flex-direction:row}.une .visuel{width:44%;min-height:230px}.tel .une{flex-direction:column}.tel .une .visuel{width:100%;min-height:150px}
+.visuel{background:linear-gradient(135deg,#1f5bd6,#14213d);display:grid;place-items:center;color:#fff}
+.dedans{padding:18px;flex:1;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--texte-2);flex-wrap:wrap}
+.tag{border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;background:color-mix(in srgb,var(--action) 12%,transparent);color:var(--action)}
+.tag.o{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange-t)}
+.carte h3{font-size:18px;line-height:1.3}.une h3{font-size:22px}.tel .une h3{font-size:18px}
+.carte p{font-size:15px;color:var(--texte-2)}
+.source{font-size:13px;color:var(--texte-2)}.lien{color:var(--action);font-weight:600;font-size:14px;text-decoration:none}
+.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{min-height:44px;border-radius:999px;border:1px solid var(--bordure);background:var(--surface);padding:0 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.wa{background:var(--wa);color:var(--sur-wa);border-color:transparent}.btn.bleu{background:var(--action);color:var(--sur-action);border-color:transparent}
+.tel .btn.wa{flex:1}
+.mention{font-size:13px;color:var(--texte-2);margin-top:18px}
+/* fractionnement */
+.pile{display:grid;gap:16px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.tel .duo{grid-template-columns:1fr}
+.bandeau{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in srgb,var(--action) 35%,transparent);background:color-mix(in srgb,var(--action) 8%,transparent);border-radius:16px;padding:14px 16px;font-size:15px}
+.bandeau.o{border-color:color-mix(in srgb,var(--orange) 55%,transparent);background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.bandeau svg{flex:none;margin-top:2px;color:var(--action)}.bandeau.o svg{color:var(--orange-t)}
+.bandeau b{display:block}.bandeau p{color:var(--texte-2);font-size:14px}.bandeau .actions{margin-top:12px}
+.cours{font-size:32px;font-weight:800;line-height:1.2}.cours+p{color:var(--texte-2);font-size:14px}
+.chiffres3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.tel .chiffres3{grid-template-columns:1fr;gap:0}
+.chiffres3 div{font-size:13px;color:var(--texte-2)}.chiffres3 b{display:block;font-size:17px;color:var(--texte)}.chiffres3 small{display:block}
+.tel .chiffres3 div{padding:10px 0;border-top:1px solid var(--bordure)}
+.graph{width:100%;height:auto;display:block;margin-top:12px}.graph text{font-size:12px;fill:var(--texte-2)}
+.aide{font-size:13px;color:var(--texte-2);margin-top:8px}
+.tab{width:100%;border-collapse:collapse;font-size:14px}.tab th,.tab td{padding:10px 0;border-bottom:1px solid var(--bordure);text-align:right;font-variant-numeric:tabular-nums}.tab th:first-child,.tab td:first-child{text-align:left}.tab th{font-size:13px;color:var(--texte-2);font-weight:600}.tab tr:last-child td{border:0}
+.ligne{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ligne strong{font-size:19px;white-space:nowrap}.ligne small{display:block;color:var(--texte-2);font-size:14px}
+.pied{border-top:1px dashed var(--bordure);margin-top:12px;padding-top:10px;font-size:14px;color:var(--texte-2)}.plus{color:#167a43;font-weight:600}[data-theme=sombre] .plus{color:#4ade80}
+.rapport{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0 14px;flex-wrap:wrap}.rapport input{width:84px;min-height:46px;border:1px solid #8b93a5;border-radius:12px;background:var(--fond);padding:10px 14px;font-weight:700;text-align:center}
+/* admin */
+.deux{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}.tel .deux{grid-template-columns:1fr}
+.bloc{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:18px}
+.bloc h3{font-size:17px;margin-bottom:12px}
+.champ{display:block;margin-bottom:14px;font-size:14px;font-weight:600}.champ small{font-weight:400;color:var(--texte-2)}
+.champ input,.champ textarea,.champ select{display:block;width:100%;margin-top:6px;min-height:46px;border:1px solid #8b93a5;border-radius:12px;background:var(--fond);padding:10px 14px;font-size:15px;font-weight:400}
+.depot{border:1.5px dashed #8b93a5;border-radius:12px;padding:18px;text-align:center;font-size:14px;color:var(--texte-2);margin:6px 0 14px}
+.coche{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:14px}.coche input{width:20px;height:20px;flex:none}
+.l{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bordure);font-size:14px}.l:last-of-type{border:0}.l>div{flex:1;min-width:0}.l b{display:block;font-weight:600}.l small{color:var(--texte-2)}
+.r{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;font-size:14px;border-bottom:1px solid var(--bordure)}.r:last-child{border:0}
+.r input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div class="outils">
+ <button data-k="vue" data-v="fiche">1. La fiche SEMC</button><button data-k="vue" data-v="pf">2. Le portefeuille</button><button data-k="vue" data-v="admin">3. Ton administration</button>
+</div>
+<div class="outils">
+ <button data-k="theme" data-v="clair">Clair</button><button data-k="theme" data-v="sombre">Sombre</button><button data-k="langue" data-v="fr">FR</button><button data-k="langue" data-v="en">EN</button><button data-k="largeur" data-v="large">Ordinateur</button><button data-k="largeur" data-v="tel">Téléphone 360 px</button>
+</div>
+<h1 class="m">Quand une action est divisée</h1>
+<p class="note" id="note"></p>
+<p class="note"><b>Les dates de janvier 2027 et le cours de 3 312 FCFA sont des exemples.</b> La BVMAC n’a pas encore annoncé la date d’effet.</p>
+<main id="cadre"></main>
+<script>
+const svg=(d,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const I={div:'<circle cx="12" cy="6" r="1"/><path d="M5 12h14"/><circle cx="12" cy="18" r="1"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',al:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',por:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',co:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'}
+const T={
+fr:{fiche:{h:'SEMC',i:'Société des Eaux Minérales du Cameroun',tag:'Action',b:'Action divisée par 16 le 15 janvier 2027',p:'1 ancienne action = 16 nouvelles. La valeur totale ne change pas.',l:'Lire l’avis de la BVMAC',c:'3 312 FCFA',cd:'Dernier cours · 22 janvier 2027',
+ k:[['Valeur nominale','625 FCFA','avant : 10 000 FCFA'],['Nombre d’actions','3 079 568','avant : 192 473'],['Capitalisation','10,2 milliards FCFA','inchangée']],
+ g:'Cours de clôture',ga:'Les cours d’avant le 15 janvier 2027 sont divisés par 16, pour comparer avec les cours d’aujourd’hui. 53 000 FCFA devient 3 312,50 FCFA.',rep:'÷ 16',d1:'16 nov. 2026',d2:'22 janv. 2027',
+ dv:'Dividendes',dt:['Exercice','Par action','Versé à l’époque'],dl:['2025','50 FCFA','800 FCFA'],da:'800 ÷ 16 = 50 FCFA par nouvelle action. Le rendement se calcule sur ce montant.'},
+pf:{h:'Mon portefeuille',i:'Vos titres restent dans ce téléphone.',q:'SEMC a été divisée par 16 le 15 janvier 2027',qp:'Vos 10 actions sont devenues 160, et votre prix d’achat passe de 50 000 à 3 125 FCFA. Votre valeur ne change pas.',oui:'Oui, mettre à jour',non:'Non, c’est déjà fait',
+ av:['10 × 3 312 FCFA','33 120 FCFA','À mettre à jour : la valeur affichée est fausse.'],ap:['160 × 3 312 FCFA','529 920 FCFA','Payé 3 125 FCFA par action · '],gain:'+ 29 920 FCFA',non2:['10 × 3 312 FCFA','33 120 FCFA','Payé 50 000 FCFA par action'],fait:'Portefeuille mis à jour : 160 actions SEMC.',garde:'Ligne gardée telle quelle : 10 actions SEMC.',re:'Rejouer la question',tag:'Action'},
+ad:{h:'Diviser une action',t:'Titre',r:['1 ancienne action devient','nouvelles actions'],d:'Date d’effet',dv:'15/01/2027',l:'Lien vers l’avis de la BVMAC',v:'Vérifiez avant d’enregistrer',th:['','Avant','Après'],
+ tr:[['Valeur nominale','10 000 FCFA','625 FCFA'],['Nombre d’actions','192 473','3 079 568'],['Dernier cours','53 000 FCFA','≈ 3 312,50 FCFA'],['Dividende 2025','800 FCFA','50 FCFA']],n:'Le changement se fera avec le premier bulletin à partir de cette date. Rien ne bouge avant.',b:'Enregistrer',
+ li:'Actions divisées',x:'SEMC ÷ 16',xs:'15/01/2027 · En attente du bulletin',m:'Modifier',s:'La sécurité de l’import',a:'Import arrêté : SEMC à vérifier',ap:'Le bulletin annonce 3 079 568 actions ; le site en a 192 473, soit 16 fois moins. Aucun cours n’a été enregistré.',ab:'Enregistrer la division par 16',an:'Ce message s’affiche seulement si le bulletin change avant que vous ayez enregistré l’opération.'}},
+en:{fiche:{h:'SEMC',i:'Société des Eaux Minérales du Cameroun',tag:'Share',b:'Share split 16 for 1 on 15 January 2027',p:'1 old share = 16 new ones. The total value does not change.',l:'Read the BVMAC notice',c:'3,312 XAF',cd:'Last price · 22 January 2027',
+ k:[['Nominal value','625 XAF','before: 10,000 XAF'],['Number of shares','3,079,568','before: 192,473'],['Market value','10.2 billion XAF','unchanged']],
+ g:'Closing price',ga:'Prices before 15 January 2027 are divided by 16, to compare with today’s prices. 53,000 XAF becomes 3,312.50 XAF.',rep:'÷ 16',d1:'16 Nov 2026',d2:'22 Jan 2027',
+ dv:'Dividends',dt:['Year','Per share','Paid at the time'],dl:['2025','50 XAF','800 XAF'],da:'800 ÷ 16 = 50 XAF per new share. The yield uses this amount.'},
+pf:{h:'My portfolio',i:'Your securities stay on this phone.',q:'SEMC was split 16 for 1 on 15 January 2027',qp:'Your 10 shares became 160, and your purchase price goes from 50,000 to 3,125 XAF. Your value does not change.',oui:'Yes, update',non:'No, already done',
+ av:['10 × 3,312 XAF','33,120 XAF','To update: the value shown is wrong.'],ap:['160 × 3,312 XAF','529,920 XAF','Paid 3,125 XAF per share · '],gain:'+ 29,920 XAF',non2:['10 × 3,312 XAF','33,120 XAF','Paid 50,000 XAF per share'],fait:'Portfolio updated: 160 SEMC shares.',garde:'Line kept as it is: 10 SEMC shares.',re:'Replay the question',tag:'Share'},
+ad:{h:'Split a share',t:'Security',r:['1 old share becomes','new shares'],d:'Effective date',dv:'15/01/2027',l:'Link to the BVMAC notice',v:'Check before saving',th:['','Before','After'],
+ tr:[['Nominal value','10,000 XAF','625 XAF'],['Number of shares','192,473','3,079,568'],['Last price','53,000 XAF','≈ 3,312.50 XAF'],['2025 dividend','800 XAF','50 XAF']],n:'The change will happen with the first bulletin from this date. Nothing moves before.',b:'Save',
+ li:'Split shares',x:'SEMC ÷ 16',xs:'15/01/2027 · Waiting for the bulletin',m:'Edit',s:'The import safeguard',a:'Import stopped: check SEMC',ap:'The bulletin shows 3,079,568 shares; the site has 192,473, 16 times fewer. No price was saved.',ab:'Save the 16 for 1 split',an:'This message appears only if the bulletin changes before you have saved the operation.'}}}
+const NOTES={fiche:'La fiche dit ce qui s’est passé en une phrase. La courbe reste continue, sans fausse chute, avec un repère au jour de la division.',
+ pf:'Le site ne sait pas si le visiteur a noté ses actions avant ou après. Il pose donc la question, une seule fois. Touche les boutons pour essayer.',
+ admin:'Une seule saisie, réutilisable pour une autre société. Le tableau montre le résultat avant d’enregistrer. À droite : l’alerte si tu as oublié.'}
+const e={vue:'fiche',theme:'clair',langue:'fr',largeur:'large',rep:null}
+const tete=(ic,h,i,x='')=>`<div class="tete"><span class="ic">${svg(ic,20)}</span><h2>${h}</h2>${x}</div><p class="intro">${i}</p>`
+function courbe(f){const tel=e.largeur==='tel',L=tel?290:900,H=170,x=L-(tel?46:110);return `<svg class="graph" viewBox="0 0 ${L} ${H}" role="img" aria-label="${f.ga}"><path d="M0 130H${L}M0 90H${L}M0 50H${L}" stroke="var(--bordure)"/><path d="M0 90H${x}L${L} 90V140H0z" fill="var(--action)" opacity=".1"/><path d="M0 90H${L}" stroke="var(--action)" stroke-width="3" fill="none"/><path d="M${x} 34V140" stroke="var(--orange)" stroke-width="2" stroke-dasharray="4 4"/><rect x="${x-24}" y="10" width="48" height="24" rx="12" fill="var(--orange)"/><text x="${x}" y="26" text-anchor="middle" style="fill:#14213d;font-weight:700">${f.rep}</text><text x="0" y="82">${e.langue==='fr'?'3 312,50':'3,312.50'}</text><text x="0" y="160">${f.d1}</text><text x="${L}" y="160" text-anchor="end">${f.d2}</text></svg>`}
+const vues={
+fiche(t){const f=t.fiche;return tete(I.co,f.h,f.i,`<span class="tag o">${f.tag}</span>`)+`<div class="pile"><div class="bandeau">${svg(I.div,20)}<div><b>${f.b}</b><p>${f.p}</p><a class="lien" href="#">${f.l} →</a></div></div>
+ <section class="bloc"><div class="cours">${f.c}</div><p>${f.cd}</p><div class="chiffres3">${f.k.map(([a,b,c])=>`<div>${a}<b>${b}</b><small>${c}</small></div>`).join('')}</div></section>
+ <section class="bloc"><h3>${f.g}</h3>${courbe(f)}<p class="aide">${f.ga}</p></section>
+ <section class="bloc"><h3>${f.dv}</h3><table class="tab"><tr>${f.dt.map(x=>`<th>${x}</th>`).join('')}</tr><tr>${f.dl.map((x,i)=>`<td>${i===1?`<b>${x}</b>`:x}</td>`).join('')}</tr></table><p class="aide">${f.da}</p></section></div>`},
+pf(t){const p=t.pf,v=e.rep==='oui'?p.ap:e.rep==='non'?p.non2:p.av;return tete(I.por,p.h,p.i)+`<div class="pile">${e.rep?`<div class="bandeau" role="status">${svg(I.ok,20)}<div><b>${e.rep==='oui'?p.fait:p.garde}</b><div class="actions"><button class="btn" data-r="">${p.re}</button></div></div></div>`:`<div class="bandeau o">${svg(I.div,20)}<div><b>${p.q}</b><p>${p.qp}</p><div class="actions"><button class="btn bleu" data-r="oui">${p.oui}</button><button class="btn" data-r="non">${p.non}</button></div></div></div>`}
+ <section class="bloc"><div class="ligne"><div><b>SEMC</b> <span class="tag o">${p.tag}</span><small>${v[0]}</small></div><strong>${v[1]}</strong></div><div class="pied">${v[2]}${e.rep==='oui'?`<span class="plus">${p.gain}</span>`:''}</div></section></div>`},
+admin(t){const a=t.ad;return `<div class="deux"><section class="bloc"><h3>${a.h}</h3><label class="champ">${a.t}<select><option>SEMC · CM0000010009</option></select></label>
+ <div class="rapport"><span>${a.r[0]}</span><input value="16" inputmode="numeric" aria-label="${a.r.join(' … ')}"><span>${a.r[1]}</span></div>
+ <label class="champ">${a.d}<input value="${a.dv}"></label><label class="champ">${a.l}<input value="https://www.bvm-ac.org/…"></label>
+ <h3>${a.v}</h3><table class="tab"><tr>${a.th.map(x=>`<th>${x}</th>`).join('')}</tr>${a.tr.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</table><p class="aide">${a.n}</p><div class="actions" style="margin-top:16px"><button class="btn bleu">${a.b}</button></div></section>
+ <div class="pile"><section class="bloc"><h3>${a.li}</h3><div class="l"><div><b>${a.x}</b><small>${a.xs}</small></div><button class="btn">${a.m}</button></div></section>
+ <section class="bloc"><h3>${a.s}</h3><div class="bandeau o">${svg(I.al,20)}<div><b>${a.a}</b><p>${a.ap}</p><div class="actions"><button class="btn bleu">${a.ab}</button></div></div></div><p class="aide">${a.an}</p></section></div></div>`}}
+function rendre(){const c=document.getElementById('cadre');c.className='cadre'+(e.largeur==='tel'?' tel':'');c.dataset.theme=e.theme;c.lang=e.langue;c.innerHTML=vues[e.vue](T[e.langue]);document.getElementById('note').textContent=NOTES[e.vue]
+ document.querySelectorAll('.outils button').forEach(b=>b.setAttribute('aria-pressed',e[b.dataset.k]===b.dataset.v))}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button,a');if(!b)return;if(b.matches('a'))ev.preventDefault();if(b.dataset.k){e[b.dataset.k]=b.dataset.v;rendre()}else if('r' in b.dataset){e.rep=b.dataset.r||null;rendre()}})
+rendre()
+</script>
+</body>
+</html>

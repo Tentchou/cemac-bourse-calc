@@ -1,3 +1,4 @@
+using CemacBourseCalc.Application.Fractionnements.Dtos;
 using CemacBourseCalc.Application.Titres.Dtos;
 using CemacBourseCalc.Application.Titres.Interfaces;
 using CemacBourseCalc.Domain.Communs;
@@ -77,13 +78,22 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
         WHERE t.id = @Id AND t.statut <> '{nameof(StatutTitre.Radie)}'
         """;
 
+    // Les divisions qui ont pris effet ; sans identifiant, celles de tous les titres (quelques lignes).
+    private const string SqlDivisions = """
+        SELECT titre_id AS TitreId, facteur AS Facteur, date_effet AS DateEffet, lien_avis AS LienAvis
+        FROM fractionnement
+        WHERE applique_le IS NOT NULL AND (@Id::uuid IS NULL OR titre_id = @Id)
+        ORDER BY date_effet DESC
+        """;
+
     // Index ix_dividende_titre_id_exercice. Borné : une fiche n'affiche pas un historique sans fin.
-    private const string SqlDividendes = """
+    private static readonly string SqlDividendes = $"""
         SELECT exercice         AS Exercice,
                montant_brut     AS Brut,
                montant_net      AS Net,
                date_detachement AS DateDetachement,
-               date_paiement    AS DatePaiement
+               date_paiement    AS DatePaiement,
+               {SqlFractionnement.Diviseur("dividende.titre_id", SqlFractionnement.DateDividende)} AS Diviseur
         FROM dividende
         WHERE titre_id = @Id
         ORDER BY exercice DESC, date_paiement DESC NULLS LAST
@@ -94,10 +104,12 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
     {
         await using var connexion = await source.OpenConnectionAsync(ct);
         var lignes = await connexion.QueryAsync<LigneTitre>(new CommandDefinition(SqlListe, cancellationToken: ct));
+        var divisions = await DivisionsAsync(connexion, null, ct);
         return lignes.Select(l => new TitreResumeDto(
                 l.Id, l.Isin, l.Nom, l.Emetteur, l.Pays, l.TypeTitre, l.Nominal, l.Statut,
                 l.TauxFacial, Date(l.DateEcheance), l.DernierCours, Date(l.DateDernierCours),
-                l.ModeRemboursement, DiffereMois(l.Periodicite, l.DiffereEcheances)))
+                l.ModeRemboursement, DiffereMois(l.Periodicite, l.DiffereEcheances),
+                divisions.Contains(l.Id) ? divisions[l.Id].ToList() : null))
             .ToList();
     }
 
@@ -119,13 +131,20 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
             var dividendes = await connexion.QueryAsync<LigneDividende>(
                 new CommandDefinition(SqlDividendes, new { Id = id }, cancellationToken: ct));
             action = new FicheActionDto(nombre, dividendes
-                .Select(d => new DividendeDto(d.Exercice, d.Brut, d.Net, Date(d.DateDetachement), Date(d.DatePaiement)))
-                .ToList());
+                .Select(d => new DividendeDto(d.Exercice, SqlFractionnement.Ramener(d.Brut, d.Diviseur),
+                    d.Net is { } net ? SqlFractionnement.Ramener(net, d.Diviseur) : null,
+                    Date(d.DateDetachement), Date(d.DatePaiement), d.Diviseur > 1 ? d.Brut : null))
+                .ToList(),
+                (await DivisionsAsync(connexion, id, ct))[id].ToList());
         }
 
         return new FicheTitreDto(l.Id, l.Isin, l.Nom, l.Emetteur, l.Pays, l.TypeTitre, l.Nominal, l.Statut,
             l.DernierCours, Date(l.DateDernierCours), obligation, action);
     }
+
+    private static async Task<ILookup<Guid, FractionnementDto>> DivisionsAsync(NpgsqlConnection connexion, Guid? id, CancellationToken ct) =>
+        (await connexion.QueryAsync<LigneDivision>(new CommandDefinition(SqlDivisions, new { Id = id }, cancellationToken: ct)))
+            .ToLookup(l => l.TitreId, l => new FractionnementDto(l.Facteur, DateOnly.FromDateTime(l.DateEffet), l.LienAvis));
 
     /// <summary>Le différé en mois : nombre d'échéances × mois entre deux échéances (la valeur de Periodicite).</summary>
     private static int? DiffereMois(string? periodicite, int? echeances) =>
@@ -161,8 +180,17 @@ public sealed class TitresLecture(NpgsqlDataSource source) : ITitresLecture
         public long? NombreTitres { get; init; }
     }
 
+    private sealed class LigneDivision
+    {
+        public Guid TitreId { get; init; }
+        public int Facteur { get; init; }
+        public DateTime DateEffet { get; init; }
+        public string LienAvis { get; init; } = null!;
+    }
+
     private sealed class LigneDividende
     {
+        public int Diviseur { get; init; }
         public int Exercice { get; init; }
         public decimal Brut { get; init; }
         public decimal? Net { get; init; }

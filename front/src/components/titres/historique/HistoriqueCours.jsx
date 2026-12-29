@@ -13,7 +13,7 @@ import Statistique from '../../ui/Statistique'
 import Tableau from '../../ui/Tableau'
 import Variation from '../../ui/Variation'
 import GraphiqueCours from './GraphiqueCours'
-import { filtrerPeriode, lignesTableau, lirePeriode, PERIODES, resumer } from './historique'
+import { divisionsVisibles, filtrerPeriode, lignesTableau, lirePeriode, PERIODES, resumer } from './historique'
 
 // Période choisie par le visiteur : simple confort, mémorisée si le stockage le permet.
 const CLE_PERIODE = 'cbc-periode-cours'
@@ -31,17 +31,18 @@ function periodeMemorisee() {
  * période ne rappelle pas l'API. Ce bloc charge ses données à part, avec ses propres skeletons.
  */
 export default function HistoriqueCours({ titre }) {
-  const { t, montant, nombre, pourcent, date } = usePreferences()
+  const { t, prix, nombre, pourcent, date } = usePreferences()
   const { donnees, erreur, recharger } = useRequete((signal) => titresService.historique(titre.id, signal), [titre.id])
   const [periode, setPeriode] = useState(periodeMemorisee)
   const [page, setPage] = useState(1)
   const [taille, setTaille] = useState(TAILLES_PAGE[0])
 
   const obligation = titre.typeTitre === 'Obligation'
-  const formatCours = (v) => (obligation ? pourcent(v, 2) : montant(v, 0))
+  const formatCours = (v) => (obligation ? pourcent(v, 2) : prix(v))
 
   const points = useMemo(() => (donnees ? filtrerPeriode(donnees, periode) : []), [donnees, periode])
   const resume = useMemo(() => resumer(points), [points])
+  const divisions = useMemo(() => divisionsVisibles(points, titre.action?.fractionnements), [points, titre])
   const lignes = useMemo(() => lignesTableau(points), [points])
   const pagination = useMemo(() => paginer(lignes, page, taille), [lignes, page, taille])
 
@@ -123,8 +124,12 @@ export default function HistoriqueCours({ titre }) {
               key={periode}
               points={points}
               formatCours={formatCours}
+              divisions={divisions}
               libelle={t('hist.graphique', { debut: date(resume.premier.dateSeance), fin: date(resume.dernier.dateSeance) })}
             />
+            {divisions.map((d) => (
+              <p key={d.dateEffet} className="chiffres mt-4 text-sm text-texte-2">{t('hist.division', { date: date(d.dateEffet), facteur: d.facteur })}</p>
+            ))}
             <p className="chiffres mt-4 border-t border-bordure pt-4 text-sm text-texte-2">
               {t('hist.bilan', { n: nombre(resume.seances, 0), e: nombre(resume.seancesEchange, 0), v: nombre(resume.volume, 0) })}
             </p>

@@ -9,6 +9,7 @@ import Etiquette from '../ui/Etiquette'
 import Panneau from '../ui/Panneau'
 import Tableau from '../ui/Tableau'
 import ControleCoupon from './ControleCoupon'
+import FormulaireFractionnement from './FormulaireFractionnement'
 
 function Alerte({ ton, icone: Icone, titre, children }) {
   const couleurs = ton === 'erreur' ? 'border-erreur/30 bg-erreur/8' : ton === 'orange' ? 'border-orange/45 bg-orange/10' : 'border-action/30 bg-action/8'
@@ -42,9 +43,13 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
   const [erreur, setErreur] = useState(null)
   const [refus, setRefus] = useState([])
   const [filtre, setFiltre] = useState('tout')
+  const [division, setDivision] = useState(null) // la division à enregistrer avant de reprendre l'import
+  const [version, setVersion] = useState(0) // relit le bulletin publié
+  const dernierFichier = useRef(null)
 
   async function lire(nouveau) {
     if (!nouveau) return
+    dernierFichier.current = nouveau
     setFichier(nouveau.name)
     setAnalyse(null)
     setErreur(null)
@@ -86,7 +91,7 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
     return () => {
       actif = false
     }
-  }, [seancePubliee])
+  }, [seancePubliee, version])
 
   const commande = useMemo(() => commandeSeance(analyse), [analyse])
   const nouvelles = useMemo(() => nouvellesActions(analyse), [analyse])
@@ -113,6 +118,17 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
       if (e.statut === 401) onSessionExpiree()
       setErreur(e.message)
       setEtat('pret')
+    }
+  }
+
+  /** La division est enregistrée : le même bulletin est relu, il doit maintenant passer. */
+  function reprendre() {
+    setDivision(null)
+    if (dernierFichier.current) lire(dernierFichier.current)
+    else {
+      setAnalyse(null)
+      setEtat('lecture')
+      setVersion((v) => v + 1)
     }
   }
 
@@ -149,7 +165,11 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
       rendu: (l) =>
         l.probleme ? (
           <Etiquette ton="erreur" point title={l.probleme}>
-            {l.probleme}
+            {l.titreId ? t('admin.auto.averifier') : l.probleme}
+          </Etiquette>
+        ) : l.divisionAppliquee ? (
+          <Etiquette ton="action" point>
+            {t('admin.bulletin.division', { facteur: l.divisionAppliquee })}
           </Etiquette>
         ) : l.nouvelleAction ? (
           <Etiquette ton="action" point>
@@ -164,7 +184,13 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
   ]
 
   const comptes = { tout: resume.lus, ecarts: resume.ecarts, problemes: resume.problemes, transactions: resume.transactions }
-  const inconnus = analyse?.lignes.filter((l) => l.probleme) ?? []
+  const inconnus = analyse?.lignes.filter((l) => l.probleme && !l.titreId) ?? []
+  const aVerifier = analyse?.lignes.filter((l) => l.probleme && l.titreId) ?? []
+
+  if (division)
+    return (
+      <FormulaireFractionnement division={division} onFermer={() => setDivision(null)} onEnregistre={reprendre} onSessionExpiree={onSessionExpiree} />
+    )
 
   return (
     <Panneau
@@ -265,6 +291,20 @@ export default function ImportBulletin({ seancePubliee = null, onFermer, onImpor
                 {t('admin.bulletin.inconnus.aide')}
               </Alerte>
             )}
+            {aVerifier.map((l) => (
+              <Alerte key={l.isin} ton="erreur" icone={CircleAlert} titre={t('admin.bulletin.arret', { nom: l.nom })}>
+                <p>{l.probleme} {t('admin.bulletin.arret.aide')}</p>
+                {l.divisionSuspecte && (
+                  <Bouton
+                    taille="petite"
+                    className="mt-2"
+                    onClick={() => setDivision({ titreId: l.titreId, facteur: l.divisionSuspecte, dateEffet: analyse.dateSeance })}
+                  >
+                    {t('admin.bulletin.arret.diviser', { facteur: l.divisionSuspecte })}
+                  </Bouton>
+                )}
+              </Alerte>
+            ))}
             {nouvelles.length > 0 && etat !== 'termine' && (
               <Alerte
                 ton="action"

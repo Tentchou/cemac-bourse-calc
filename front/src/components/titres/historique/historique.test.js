@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   axeCours,
+  divisionsVisibles,
   filtrerPeriode,
   indiceProche,
   indicesDates,
@@ -79,4 +80,13 @@ test('le point le plus proche du pointeur, borné aux séances', () => {
   assert.equal(indiceProche(84, 56, 10, 30), 3)
   assert.equal(indiceProche(-50, 56, 10, 30), 0)
   assert.equal(indiceProche(9999, 56, 10, 30), 29)
+})
+
+test('le repère d’une division : entre la séance d’avant et celle d’après, rien hors de la période', () => {
+  const points = ['2027-01-13', '2027-01-14', '2027-01-18'].map((dateSeance) => ({ dateSeance, cours: 1 }))
+  const d = { facteur: 16, dateEffet: '2027-01-15' }
+  assert.deepEqual(divisionsVisibles(points, [d]), [{ ...d, indice: 2 }])
+  assert.deepEqual(divisionsVisibles(points.slice(2), [d]), [])
+  assert.deepEqual(divisionsVisibles(points.slice(0, 2), [d]), [])
+  assert.deepEqual(divisionsVisibles(points), [])
 })

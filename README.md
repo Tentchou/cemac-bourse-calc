@@ -6,7 +6,7 @@ Coupon couru, prix plein coupon, échéancier des coupons et des remboursements,
 rendement du dividende : chaque calcul est fait au centime, expliqué pas à pas, et **comparé
 automatiquement aux chiffres publiés par la Bourse des valeurs mobilières de l'Afrique centrale**.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-614%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-627%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
 
 **En ligne : [cemac-bourse-calc.pages.dev](https://cemac-bourse-calc.pages.dev)**
 
@@ -77,6 +77,7 @@ les retire de la liste.
   - PDF à télécharger, marqué « outil éducatif ».
 - **Fiche action :** le dernier cours, le nombre d'actions, la capitalisation, les dividendes et le rendement du dividende.
 - **Historique des cours, sur chaque fiche :** la courbe des cours de clôture avec les volumes, sur 1 mois, 3 mois, 6 mois, 1 an ou tout l'historique ; le plus haut, le plus bas, la variation sur la période, et le tableau des séances. Survol à la souris, au doigt ou au clavier.
+- **Actions divisées (fractionnement) :** quand une société divise son action, la fiche le dit et la courbe reste comparable. Les cours et dividendes d'avant sont ramenés à la nouvelle action à la lecture ; les chiffres publiés ne sont jamais modifiés. Le portefeuille demande une fois s'il faut mettre à jour la quantité et le prix d'achat.
 - **Annonces :** les nouvelles de la finance en zone CEMAC, par type (marché, paiements, sociétés, institutions, infos). Une seule à la une, les autres dans un fil par mois ; chacune a sa page, avec un texte aussi long qu'il faut, des tableaux et jusqu'à cinq images.
   - Le site en fait trois sortes seul, à partir de ses données : résumé de chaque séance, paiements des obligations 2 jours avant, nouveau titre à la cote.
   - Les autres sont écrites dans l'administration, avec leur source ; la suite et les images sont facultatives.
@@ -91,6 +92,7 @@ les retire de la liste.
   - En développement, l'administration reste sous `/admin`.
 - **Deux rôles :** Admin (tous les droits) et Éditeur (titres et cours).
 - **Sept rubriques :** obligations, actions, cours, dividendes, émetteurs, jours non ouvrés et frais de bourse (Admin seulement : les taux de la simulation, avec un exemple sur 1 000 000 FCFA mis à jour pendant la saisie). Chacune a une liste paginée par le serveur, une saisie à l'unité et un import de fichier (Excel ou CSV), avec des modèles à télécharger.
+- **Diviser une action :** saisie avant le bulletin, avec le lien de l'avis et un tableau avant / après. Elle prend effet avec le premier cours enregistré à partir de sa date, puis ne change plus. Si le nombre d'actions du bulletin ne correspond pas à celui du site, l'import s'arrête et propose d'enregistrer la division.
 - **Annonces (Admin seulement) :** écrire, publier ou garder en brouillon, avec le français, l'anglais facultatif, une suite mise en forme et cinq images au plus. Chaque sorte d'annonce automatique s'allume ou s'éteint, et une annonce peut être cachée.
   - L'image est réduite dans le navigateur (1 200 px, JPG), ce qui retire aussi les données cachées de la photo. L'API refuse au-delà de 1 Mo et reconnaît JPG, PNG et WebP à leur contenu.
   - « Mettre en statut » reste éteint pour les séances tant que l'administrateur ne l'a pas permis.

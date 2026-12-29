@@ -752,6 +752,49 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CemacBourseCalc.Domain.Titres.Fractionnement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("AppliqueLe")
+                        .HasColumnType("date")
+                        .HasColumnName("applique_le");
+
+                    b.Property<DateOnly>("DateEffet")
+                        .HasColumnType("date")
+                        .HasColumnName("date_effet");
+
+                    b.Property<int>("Facteur")
+                        .HasColumnType("integer")
+                        .HasColumnName("facteur");
+
+                    b.Property<string>("LienAvis")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("lien_avis");
+
+                    b.Property<Guid>("TitreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("titre_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fractionnement");
+
+                    b.HasIndex("TitreId", "DateEffet")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fractionnement_titre_id_date_effet");
+
+                    b.ToTable("fractionnement", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fractionnement_applique_le", "applique_le IS NULL OR applique_le >= date_effet");
+
+                            t.HasCheckConstraint("ck_fractionnement_facteur", "facteur BETWEEN 2 AND 1000");
+                        });
+                });
+
             modelBuilder.Entity("CemacBourseCalc.Domain.Titres.Titre", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1026,6 +1069,16 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_document_source_titres_titre_id");
+                });
+
+            modelBuilder.Entity("CemacBourseCalc.Domain.Titres.Fractionnement", b =>
+                {
+                    b.HasOne("CemacBourseCalc.Domain.Titres.Action", null)
+                        .WithMany()
+                        .HasForeignKey("TitreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_fractionnement_action_titre_id");
                 });
 
             modelBuilder.Entity("CemacBourseCalc.Domain.Titres.Titre", b =>

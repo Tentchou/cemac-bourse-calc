@@ -18,6 +18,7 @@ internal static class Montage
         services.AddApplication();
         services.AddSingleton<IUniteDeTravail>(base_);
         services.AddSingleton<IJoursNonOuvresEcriture>(new FauxJoursNonOuvres(base_));
+        services.AddSingleton<Fractionnements.Interfaces.IFractionnementsEcriture>(new FauxFractionnements());
         services.AddSingleton<ISeancesEcriture>(new FaussesSeances(base_));
         services.AddSingleton<IJournalAdmin>(new FauxJournal(base_));
         services.AddSingleton<IAdministrateursEcriture>(new FauxAdministrateurs(base_));

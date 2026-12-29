@@ -32,16 +32,17 @@ public sealed class ResumeSeanceLecture(NpgsqlDataSource source) : IResumeSeance
         FROM seance WHERE date_seance = @Seance
         """;
 
-    private const string SqlCours = $"""
+    private static readonly string SqlCours = $"""
         SELECT t.id AS TitreId, t.nom AS Nom, t.type_titre AS TypeTitre, t.nominal AS Nominal,
                (o.mode_remboursement = '{nameof(ModeRemboursement.InFine)}') AS InFine,
                c.cours_cloture AS Cours, p.cours_cloture AS CoursPrecedent, c.volume AS Volume,
-               c.coupon_couru_publie AS CouponCouruPublie
+               c.coupon_couru_publie AS CouponCouruPublie,
+               {SqlFractionnement.Diviseur("c.titre_id", "p.date_seance", "c.date_seance")} AS Division
         FROM cours c
         JOIN titre t ON t.id = c.titre_id
         LEFT JOIN obligation o ON o.titre_id = t.id
         LEFT JOIN LATERAL (
-            SELECT x.cours_cloture FROM cours x
+            SELECT x.cours_cloture, x.date_seance FROM cours x
             WHERE x.titre_id = c.titre_id AND x.date_seance < c.date_seance AND x.cours_cloture IS NOT NULL
             ORDER BY x.date_seance DESC LIMIT 1
         ) p ON TRUE
@@ -71,7 +72,7 @@ public sealed class ResumeSeanceLecture(NpgsqlDataSource source) : IResumeSeance
         var lignes = await connexion.QueryAsync<LigneCours>(new CommandDefinition(
             SqlCours, new { Seance = seance.ToDateTime(TimeOnly.MinValue) }, cancellationToken: ct));
         return lignes.Select(l => new CoursDuJour(l.TitreId, l.Nom, l.TypeTitre, l.Nominal, l.InFine ?? false,
-            l.Cours, l.CoursPrecedent, l.Volume, l.CouponCouruPublie)).ToList();
+            l.Cours, l.CoursPrecedent, l.Volume, l.CouponCouruPublie, l.Division)).ToList();
     }
 
     private static DateOnly? Date(DateTime? d) => d is { } v ? DateOnly.FromDateTime(v) : null;
@@ -95,5 +96,6 @@ public sealed class ResumeSeanceLecture(NpgsqlDataSource source) : IResumeSeance
         public decimal? CoursPrecedent { get; init; }
         public long? Volume { get; init; }
         public decimal? CouponCouruPublie { get; init; }
+        public int Division { get; init; }
     }
 }

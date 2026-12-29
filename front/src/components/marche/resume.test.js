@@ -53,3 +53,8 @@ test("l'image à partager reprend les chiffres de la séance", () => {
   assert.equal(image.echanges.texte, '16 titres échangés')
   assert.equal(contenuImage({ ...le09, indice: null }, preferences).indice, null)
 })
+
+test('une action divisée est dite comme telle, pas comme une baisse', () => {
+  const r = { ...le09, mouvements: [], hausses: 0, baisses: 0, volumeTotal: 0, divisions: [{ nom: 'SEMC', facteur: 16 }] }
+  assert.equal(sp(phraseDuJour(r, preferences)), 'Aucun cours n’a changé. Aucun titre n’a été échangé. SEMC a été divisée par 16 : ce n’est pas une baisse.')
+})

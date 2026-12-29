@@ -13,8 +13,9 @@ namespace CemacBourseCalc.Infrastructure.Lecture;
 /// </summary>
 public sealed class HistoriqueCoursLecture(NpgsqlDataSource source) : IHistoriqueCoursLecture
 {
-    private const string SqlHistorique = $"""
-        SELECT h.date_seance AS DateSeance, h.cours AS Cours, h.volume AS Volume
+    private static readonly string SqlHistorique = $"""
+        SELECT h.date_seance AS DateSeance, h.cours AS Cours, h.volume AS Volume,
+               {SqlFractionnement.Diviseur("@Id", "h.date_seance")} AS Diviseur
         FROM (
             SELECT c.date_seance, COALESCE(c.cours_cloture, c.cours_reference) AS cours, c.volume
             FROM cours c
@@ -40,7 +41,8 @@ public sealed class HistoriqueCoursLecture(NpgsqlDataSource source) : IHistoriqu
             return existe ? [] : null;
         }
 
-        return lignes.Select(l => new PointCoursDto(DateOnly.FromDateTime(l.DateSeance), l.Cours, l.Volume)).ToList();
+        return lignes.Select(l => new PointCoursDto(
+            DateOnly.FromDateTime(l.DateSeance), SqlFractionnement.Ramener(l.Cours, l.Diviseur), l.Volume * l.Diviseur)).ToList();
     }
 
     private sealed class LignePoint
@@ -48,5 +50,6 @@ public sealed class HistoriqueCoursLecture(NpgsqlDataSource source) : IHistoriqu
         public DateTime DateSeance { get; init; }
         public decimal Cours { get; init; }
         public long? Volume { get; init; }
+        public int Diviseur { get; init; }
     }
 }
