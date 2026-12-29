@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : Wouri explique la fiche d'un titre</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--voile:#f0ede5;--texte:#14213d;--texte-2:#4a5568;--action:#1f5bd6;--sur-action:#fff;--orange:#f08a24;--orange-texte:#a9520b;--bordure:#d8d3c7;--champ:#8a8d92;--ombre:0 2px 4px rgb(20 33 61/.06),0 18px 40px -14px rgb(20 33 61/.35)}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--voile:#1b2949;--texte:#f7f5ef;--texte-2:#bfd0ea;--action:#7fa7f5;--sur-action:#14213d;--orange-texte:#f08a24;--bordure:#2e3f66;--champ:#7e90b4;--ombre:0 2px 4px rgb(0 0 0/.3),0 18px 40px -12px rgb(0 0 0/.7)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--fond);color:var(--texte);line-height:1.5;font-size:16px;padding-bottom:60vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+h1,h2,.titre{font-family:"Plus Jakarta Sans",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.nb{font-variant-numeric:tabular-nums}
+/* Réglages de la maquette (hors du site) */
+.outils{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#e4dfd2;color:#14213d;font-size:14px;align-items:center}
+.outils button{border:1px solid #b9b2a0;background:#fff;color:#14213d;border-radius:999px;padding:6px 13px}
+.outils button[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+.outils i{width:1px;height:22px;background:#b9b2a0}
+.page{max-width:1184px;margin:0 auto;padding:24px 24px 0}
+.tete{display:grid;gap:24px}
+.tete h1{font-size:28px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.puces span{border:1px solid var(--bordure);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.puces .t{color:var(--action)}
+.emetteur{margin-top:12px;font-size:14px;color:var(--texte-2)}
+.carte{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:20px}
+.cours small{font-size:14px;color:var(--texte-2)}
+.cours b{display:block;font-size:34px;line-height:1.1;margin-top:6px}
+/* 1. L'invitation, dans la page */
+.invite{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:24px;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--action) 35%,var(--bordure));background:color-mix(in srgb,var(--action) 7%,var(--surface))}
+.invite div{flex:1 1 200px;min-width:0}
+.invite b{display:block}
+.invite small{display:block;color:var(--texte-2);font-size:14px}
+.av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--action);border:1px solid var(--bordure)}
+.av svg{width:66%;height:66%}
+.oeil{transform-box:fill-box;transform-origin:center;animation:cligne 5s infinite}
+@keyframes cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.plein{border:0;border-radius:999px;background:var(--action);color:var(--sur-action);font-weight:700;padding:0 20px;min-height:44px}
+.vide{border:1px solid var(--champ);border-radius:999px;background:none;font-weight:600;padding:0 16px;min-height:44px}
+.plein:hover,.vide:hover{filter:brightness(1.08)}
+.vide:disabled{opacity:.4;cursor:default}
+h2{font-size:22px;margin:40px 0 16px}
+.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--bordure);border:1px solid var(--bordure);border-radius:16px;overflow:hidden}
+.grille>*{background:var(--surface);padding:16px;min-width:0}
+.res{display:grid;gap:12px}
+.res>*{background:var(--surface);border:1px solid var(--bordure);border-radius:16px;padding:16px}
+.lib{display:block;font-size:13px;color:var(--texte-2)}
+.val{display:block;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.res .val{font-size:24px;font-family:"Plus Jakarta Sans",Inter,sans-serif}
+/* 2. Un chiffre que Wouri sait expliquer : un petit « ? », tout le bloc se touche */
+.x{position:relative;text-align:left;border:0;width:100%;transition:background .15s,box-shadow .2s}
+.cours.x,.res .x{border:1px solid var(--bordure)}
+.x:hover{background:color-mix(in srgb,var(--action) 7%,var(--surface))}
+.x::after{content:"?";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,system-ui,sans-serif;color:var(--action);background:color-mix(in srgb,var(--action) 13%,transparent)}
+.x .lib{padding-right:26px}
+.x.vu{z-index:2;box-shadow:inset 0 0 0 3px var(--orange)}
+.x.vu::after{background:var(--orange);color:#14213d}
+/* 3. Le guide de Wouri */
+.guide{position:fixed;z-index:20;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--bordure);border-radius:20px 20px 0 0;box-shadow:var(--ombre);max-height:62vh;display:flex;flex-direction:column;animation:monte .28s ease-out}
+@keyframes monte{from{transform:translateY(40px);opacity:0}}
+.guide header{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;border-bottom:1px solid var(--bordure)}
+.guide header .av{width:36px;height:36px}
+.guide header p{flex:1;font-weight:700;line-height:1.25}
+.guide header small{display:block;font-weight:500;color:var(--texte-2);font-size:13px}
+.croix{width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:18px}
+.croix:hover{background:var(--voile)}
+.corps{padding:14px 16px;overflow:auto}
+.corps .haut{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.corps .haut span{color:var(--texte-2);font-size:14px;font-weight:600}
+.corps .haut b{font-size:20px;color:var(--orange-texte);font-family:"Plus Jakarta Sans",Inter,sans-serif}
+.corps p{margin-top:8px}
+.savoir{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--voile);font-size:14px;border-left:3px solid var(--orange)}
+.points{display:flex;gap:5px}
+.points i{width:7px;height:7px;border-radius:50%;background:var(--bordure);transition:.2s}
+.points i.a{width:20px;border-radius:5px;background:var(--action)}
+.pied button{white-space:nowrap;padding:0 16px}
+.pied{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 14px;border-top:1px solid var(--bordure)}
+.idees{display:grid;gap:8px;margin-top:12px}
+.idees button{text-align:left;border:1px solid var(--bordure);background:var(--fond);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;min-height:44px}
+.idees button:hover{border-color:var(--action)}
+.bul{margin-top:10px;padding:10px 13px;border-radius:16px;font-size:15px;max-width:92%}
+.bul.moi{margin-left:auto;width:fit-content;background:var(--action);color:var(--sur-action);border-bottom-right-radius:5px}
+.bul.elle{background:var(--fond);border:1px solid var(--bordure);border-bottom-left-radius:5px;white-space:pre-line}
+.saisie{display:flex;gap:8px;width:100%}
+.saisie input{flex:1;min-width:0;border:1px solid var(--champ);border-radius:999px;background:var(--fond);padding:0 15px;min-height:44px}
+.saisie button{flex:none;width:44px;height:44px;padding:0}
+.reste{font-size:13px;color:var(--texte-2);margin-top:6px}
+.flottant{position:fixed;right:16px;bottom:16px;z-index:10;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 6px;border:0;border-radius:999px;background:var(--action);color:var(--sur-action);font-weight:700;box-shadow:var(--ombre)}
+[hidden]{display:none!important}
+.mention{margin-top:14px;font-size:14px;color:var(--texte-2)}
+@media(max-width:639px){.invite .plein{width:100%}}
+@media(min-width:640px){
+ .guide{inset:auto 16px 16px auto;width:400px;border:1px solid var(--bordure);border-radius:18px;max-height:min(520px,70vh)}
+ .res{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+ .tete{grid-template-columns:minmax(0,1fr) 290px;align-items:end}
+ .tete h1{font-size:42px}.cours b{font-size:38px}
+ .grille{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="outils">
+  <button data-r="titre" data-v="obligation">Obligation</button><button data-r="titre" data-v="action">Action</button><i></i>
+  <button data-r="theme" data-v="clair">Clair</button><button data-r="theme" data-v="sombre">Sombre</button><i></i>
+  <button data-r="langue" data-v="fr">FR</button><button data-r="langue" data-v="en">EN</button>
+</div>
+<main class="page" id="page"></main>
+<button class="flottant" id="flottant"></button>
+<section class="guide" id="guide" role="dialog" aria-labelledby="guide-titre" hidden></section>
+
+<script>
+const ROBOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8v2.7"/><circle cx="12" cy="2.5" r="1.1" fill="currentColor"/><rect x="3.5" y="5.5" width="17" height="14" rx="6"/><ellipse class="oeil" cx="9" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none"/><ellipse class="oeil" cx="15" cy="11" rx="1.5" ry="1.9" fill="currentColor" stroke="none"/><path d="M7.5 15.3c1.1-1 2.1-1 3 0s2 1 3 0 2-1 3 0"/></svg>'
+const AV='<span class="av">'+ROBOT+'</span>'
+
+// Textes et chiffres : fiches en ligne du 29/12/2026 (séance du 24/12/2026).
+const T={
+fr:{
+ invite:'Ces chiffres sont nouveaux pour vous ?',inviteTexte:'Wouri les explique un par un, simplement. Gratuit et sans limite.',lancer:'Expliquer cette fiche',
+ demander:'Demander à Wouri',carac:'Caractéristiques',regle:'Outil éducatif, pas un conseil en investissement.',
+ sous:'explique cette fiche',avant:'Précédent',suite:'Suivant',poser:'Une question ?',fermer:'Fermer Wouri',savoir:'À savoir : ',
+ finTitre:'Une autre question sur ce titre ?',finTexte:'Wouri répond avec les chiffres de cette fiche. Elle explique, elle ne conseille pas.',champ:'Écrivez votre question…',envoyer:'Envoyer',reste:'Il vous reste 5 questions aujourd’hui',resteUn:'Il vous reste 4 questions aujourd’hui',maquette:'(Maquette : cliquez sur une question prête pour voir une réponse.)',
+ obligation:{nom:'ECMR 6,25% NET 2022-2029',puces:['Obligation','CM0000020305','Cameroun','Actif'],em:'État du Cameroun',coursLib:'Dernier cours · 24/12/2026',cours:'100,00 %',calcul:'Calculer',
+  carac:[['Nominal','10 000 FCFA'],['Taux','6,25 %','taux'],['Coupon','Annuel'],['Remboursement','Amortissement constant','remb'],['Jouissance','27/05/2022'],['Échéance','27/05/2029'],['Convention','Exact/365'],['Fiscalité','Net']],
+  res:[['Vous payez','6 228,08 FCFA'],['Coupon couru','228,08 FCFA','couru'],['Rendement actuariel','6,21 %','rdt']],
+  etapes:[
+   ['cours','Le prix : 100 % de quoi ?','Le prix se donne en % du capital qui reste à rembourser. Il reste 6 000 FCFA par titre. À 100 %, un titre coûte donc 6 000 FCFA, plus le coupon couru.','personne n’a échangé ce titre pendant les 29 dernières séances. C’est pour cela que son cours n’a pas bougé.'],
+   ['taux','Les intérêts de chaque année','L’État du Cameroun verse chaque année 6,25 % du capital restant. Le prochain versement est de 375 FCFA par titre, le 27/05/2027.'],
+   ['remb','Le capital revient petit à petit','Le capital est rendu en parts égales, pas en une seule fois. Il reste 3 parts de 2 000 FCFA par titre : en 2027, 2028 et 2029.','les intérêts baissent chaque année, car il reste moins de capital.'],
+   ['couru','Les intérêts dus au vendeur','Le vendeur a gardé le titre 222 jours depuis le dernier coupon. Vous lui payez ces 228,08 FCFA à l’achat. En mai, le coupon entier est pour vous.'],
+   ['rdt','Ce que cela fait par an','6,21 % par an : c’est le résultat si on achète à ce prix et qu’on garde le titre jusqu’en 2029.','ce calcul suppose que l’émetteur paie à chaque date. Les frais ne sont pas comptés.']],
+  idees:[['Pourquoi le nominal est 10 000 et le prix 6 000 ?','Le titre valait 10 000 FCFA au départ. L’État du Cameroun a déjà rendu 4 000 FCFA de capital.\nIl reste donc 6 000 FCFA à rembourser. C’est sur ces 6 000 FCFA que se calculent le prix et les intérêts.'],
+         ['Est-ce que je dois l’acheter ?','Je ne donne pas de conseil d’achat. Je peux vous dire quoi regarder :\n- le rendement : 6,21 % par an ;\n- la durée : jusqu’en mai 2029 ;\n- les échanges : aucun sur 29 séances, donc revendre peut prendre du temps ;\n- les frais de votre société de bourse.']]},
+ action:{nom:'SOCAPALM',puces:['Action','CM0000010025','Cameroun','Actif'],em:'Société Camerounaise de Palmeraies',coursLib:'Dernier cours · 24/12/2026',cours:'48 500 FCFA',calcul:'Dividende et historique',
+  carac:[['Nominal','10 000 FCFA','nominal'],['Actions émises','4 575 789'],['Capitalisation','221 925 766 500 FCFA','capi'],['Exercice','2025']],
+  res:[['Rendement brut (dividende 2025)','4,79 %','rdt'],['Variation depuis le 16/11/2026','−1,02 %','var'],['Titres échangés en 29 séances','317','ech']],
+  etapes:[
+   ['cours','Le prix d’une action','C’est le prix d’une action à la clôture de la dernière séance. Pour 10 actions, il faut 485 000 FCFA, plus les frais.'],
+   ['nominal','Le nominal n’est pas le prix','10 000 FCFA est la valeur écrite à la création de l’action. Le vrai prix se fixe à la bourse : 48 500 FCFA aujourd’hui.'],
+   ['capi','La valeur de toute la société','On multiplie le cours par le nombre d’actions : 48 500 × 4 575 789. C’est ce que vaut toute la société en bourse, environ 222 milliards de FCFA.'],
+   ['rdt','Ce que verse l’action','Pour 2025, la société a versé 2 325 FCFA par action, avant impôt. Par rapport au prix de 48 500 FCFA, cela fait 4,79 %.','c’est le passé. Le prochain dividende peut être plus grand, plus petit, ou absent.'],
+   ['var','Le mouvement du prix','L’action est passée de 49 000 à 48 500 FCFA depuis le 16/11/2026. Elle a donc baissé de 1,02 %.','ce chiffre ne dit pas ce que le prix fera demain.'],
+   ['ech','Beaucoup ou peu d’échanges ?','317 actions échangées en 29 séances, soit environ 11 par séance.','avec peu d’échanges, acheter ou revendre peut prendre du temps.']],
+  idees:[['C’est quoi un dividende ?','C’est la part du bénéfice que la société verse à ses actionnaires.\nExemple : avec 10 actions SOCAPALM, le dividende 2025 fait 23 250 FCFA, avant impôt.'],
+         ['Est-ce que le prix va monter ?','Personne ne peut le savoir, et je ne donne pas de conseil. Je peux vous dire quoi regarder :\n- le dividende : 2 325 FCFA pour 2025 ;\n- le mouvement passé : −1,02 % depuis le 16/11/2026 ;\n- les échanges : environ 11 actions par séance.']]}
+},
+en:{
+ invite:'Are these figures new to you?',inviteTexte:'Wouri explains them one by one, simply. Free, no limit.',lancer:'Explain this page',
+ demander:'Ask Wouri',carac:'Key facts',regle:'An educational tool, not investment advice.',
+ sous:'explains this page',avant:'Back',suite:'Next',poser:'A question?',fermer:'Close Wouri',savoir:'Good to know: ',
+ finTitre:'Another question about this security?',finTexte:'Wouri answers with the figures on this page. She explains, she does not advise.',champ:'Type your question…',envoyer:'Send',reste:'5 questions left today',resteUn:'4 questions left today',maquette:'(Mockup: click a ready-made question to see an answer.)',
+ obligation:{nom:'ECMR 6,25% NET 2022-2029',puces:['Bond','CM0000020305','Cameroon','Active'],em:'État du Cameroun',coursLib:'Last price · 24 Dec 2026',cours:'100.00%',calcul:'Calculate',
+  carac:[['Face value','XAF 10,000'],['Rate','6.25%','taux'],['Coupon','Annual'],['Repayment','Equal instalments','remb'],['Interest from','27 May 2022'],['Maturity','27 May 2029'],['Day count','Actual/365'],['Tax','Net']],
+  res:[['You pay','XAF 6,228.08'],['Accrued interest','XAF 228.08','couru'],['Yield to maturity','6.21%','rdt']],
+  etapes:[
+   ['cours','The price: 100% of what?','The price is a % of the capital still to be repaid. XAF 6,000 is left per bond. At 100%, one bond costs XAF 6,000, plus accrued interest.','nobody traded this bond in the last 29 sessions. That is why its price has not moved.'],
+   ['taux','The interest each year','Each year, the State of Cameroon pays 6.25% of the remaining capital. The next payment is XAF 375 per bond, on 27 May 2027.'],
+   ['remb','The capital comes back bit by bit','The capital is repaid in equal parts, not all at once. 3 parts of XAF 2,000 per bond are left: in 2027, 2028 and 2029.','interest goes down each year, because less capital is left.'],
+   ['couru','The interest owed to the seller','The seller has held the bond for 222 days since the last coupon. You pay them this XAF 228.08 when you buy. In May, the full coupon is yours.'],
+   ['rdt','What it makes per year','6.21% per year: this is the result if you buy at this price and hold the bond until 2029.','this assumes the issuer pays on every date. Fees are not included.']],
+  idees:[['Why is the face value 10,000 but the price 6,000?','The bond was worth XAF 10,000 at the start. The State of Cameroon has already repaid XAF 4,000 of capital.\nSo XAF 6,000 is left. The price and the interest are worked out on that XAF 6,000.'],
+         ['Should I buy it?','I do not give buying advice. I can tell you what to look at:\n- the yield: 6.21% per year;\n- the term: until May 2029;\n- trading: none in 29 sessions, so selling may take time;\n- your broker’s fees.']]},
+ action:{nom:'SOCAPALM',puces:['Share','CM0000010025','Cameroon','Active'],em:'Société Camerounaise de Palmeraies',coursLib:'Last price · 24 Dec 2026',cours:'XAF 48,500',calcul:'Dividend and history',
+  carac:[['Face value','XAF 10,000','nominal'],['Shares issued','4,575,789'],['Market value','XAF 221,925,766,500','capi'],['Financial year','2025']],
+  res:[['Gross yield (2025 dividend)','4.79%','rdt'],['Change since 16 Nov 2026','−1.02%','var'],['Shares traded in 29 sessions','317','ech']],
+  etapes:[
+   ['cours','The price of one share','This is the price of one share at the close of the last session. For 10 shares, you need XAF 485,000, plus fees.'],
+   ['nominal','Face value is not the price','XAF 10,000 is the value written when the share was created. The real price is set on the exchange: XAF 48,500 today.'],
+   ['capi','The value of the whole company','Multiply the price by the number of shares: 48,500 × 4,575,789. This is what the whole company is worth on the exchange, about XAF 222 billion.'],
+   ['rdt','What the share pays','For 2025, the company paid XAF 2,325 per share, before tax. Compared with the price of XAF 48,500, that is 4.79%.','this is the past. The next dividend may be higher, lower, or nothing.'],
+   ['var','How the price moved','The share went from XAF 49,000 to 48,500 since 16 Nov 2026. So it fell by 1.02%.','this figure does not say what the price will do tomorrow.'],
+   ['ech','A lot of trading, or little?','317 shares traded in 29 sessions, about 11 per session.','with little trading, buying or selling may take time.']],
+  idees:[['What is a dividend?','It is the part of the profit that the company pays to its shareholders.\nExample: with 10 SOCAPALM shares, the 2025 dividend is XAF 23,250, before tax.'],
+         ['Will the price go up?','Nobody can know, and I do not give advice. I can tell you what to look at:\n- the dividend: XAF 2,325 for 2025;\n- the past move: −1.02% since 16 Nov 2026;\n- trading: about 11 shares per session.']]}
+}}
+
+const e={titre:'obligation',theme:'clair',langue:'fr',pas:null,fil:[]}
+const $=s=>document.querySelector(s)
+// En français, « ? », « : », « ; », « % » et FCFA ne commencent jamais une ligne.
+const typo=s=>e.langue==='fr'?s.replace(/ ([?:;!%]|FCFA)/g,'\u00a0$1').replace(/(\d) (?=\d)/g,'$1\u00a0'):s.replace(/XAF /g,'XAF\u00a0')
+const bloc=([lib,val,cle])=>cle?`<button class="x" data-x="${cle}"><span class="lib">${typo(lib)}</span><span class="val nb">${typo(val)}</span></button>`:`<div><span class="lib">${typo(lib)}</span><span class="val nb">${typo(val)}</span></div>`
+
+function page(){
+ const t=T[e.langue],d=t[e.titre]
+ document.documentElement.lang=e.langue;document.documentElement.dataset.theme=e.theme
+ document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',e[b.dataset.r]===b.dataset.v))
+ $('#page').innerHTML=`<div class="tete"><div><h1>${d.nom}</h1><div class="puces">${d.puces.map((p,i)=>`<span class="${i?'':'t'}">${p}</span>`).join('')}</div><p class="emetteur">${d.em}</p></div>
+  <button class="carte cours x" data-x="cours"><small class="lib">${d.coursLib}</small><b class="titre nb">${typo(d.cours)}</b></button></div>
+  <div class="invite">${AV}<div><b>${typo(t.invite)}</b><small>${t.inviteTexte}</small></div><button class="plein" data-lancer>${t.lancer}</button></div>
+  <h2>${t.carac}</h2><div class="grille">${d.carac.map(bloc).join('')}</div>
+  <h2>${d.calcul}</h2><div class="res">${d.res.map(bloc).join('')}</div><p class="mention">${t.regle}</p>`
+ $('#flottant').innerHTML=AV+t.demander
+ guide(false)
+}
+function guide(defiler=true){
+ const t=T[e.langue],d=t[e.titre],g=$('#guide'),n=d.etapes.length
+ g.hidden=e.pas===null;$('#flottant').hidden=e.pas!==null
+ document.querySelectorAll('.x.vu').forEach(x=>x.classList.remove('vu'))
+ if(e.pas===null)return
+ const fin=e.pas===n
+ const tete=`<header>${AV}<p id="guide-titre">Wouri<small>${t.sous}</small></p><button class="croix" data-fermer aria-label="${t.fermer}">✕</button></header>`
+ if(fin){
+  const f=e.fil.map(m=>`<div class="bul ${m[0]}">${typo(m[1])}</div>`).join('')
+  g.innerHTML=tete+`<div class="corps" aria-live="polite">${f||`<b class="titre">${typo(t.finTitre)}</b><p>${t.finTexte}</p>`}<div class="idees">${d.idees.filter(i=>!e.fil.some(m=>m[1]===i[0])).map(i=>`<button data-idee="${d.idees.indexOf(i)}">${typo(i[0])}</button>`).join('')}</div></div>
+   <div class="pied" style="display:block"><form class="saisie"><input placeholder="${t.champ}" aria-label="${t.champ}"><button class="plein" aria-label="${t.envoyer}">➤</button></form><p class="reste">${e.fil.length?t.resteUn:t.reste}</p></div>`
+  const c=g.querySelector('.corps');if(f)c.scrollTop=c.scrollHeight
+ }else{
+  const [cle,titre,texte,savoir]=d.etapes[e.pas],cible=$(`[data-x=${cle}]`)
+  const val=cible.querySelector('.val,b').textContent,lib=cible.querySelector('.lib').textContent
+  g.innerHTML=tete+`<div class="corps" aria-live="polite"><div class="haut"><span>${lib}</span><b class="nb">${val}</b></div><p class="titre"><b>${typo(titre)}</b></p><p>${typo(texte)}</p>${savoir?`<p class="savoir"><b>${typo(t.savoir)}</b>${typo(savoir)}</p>`:''}</div>
+   <div class="pied"><button class="vide" data-pas="-1" ${e.pas?'':'disabled'}>${t.avant}</button><span class="points" aria-label="${e.pas+1} / ${n}">${d.etapes.map((_,i)=>`<i class="${i===e.pas?'a':''}"></i>`).join('')}</span><button class="plein" data-pas="1">${e.pas===n-1?typo(t.poser):t.suite}</button></div>`
+  cible.classList.add('vu')
+  // Le chiffre expliqué se place au-dessus du panneau : on voit toujours les deux.
+  if(defiler)window.scrollTo({top:cible.getBoundingClientRect().top+scrollY-90})
+ }
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return
+ const s=b.dataset,d=T[e.langue][e.titre]
+ if(s.r){if(s.r!=='theme')e.fil=[];if(s.r==='titre')e.pas=null;e[s.r]=s.v;page()}
+ else if(s.x){e.pas=d.etapes.findIndex(x=>x[0]===s.x);guide()}
+ else if('lancer' in s){e.pas=0;guide()}
+ else if(b.id==='flottant'){e.pas=d.etapes.length;guide()}
+ else if('fermer' in s){e.pas=null;guide()}
+ else if(s.pas){e.pas+=+s.pas;guide()}
+ else if(s.idee){const q=d.idees[s.idee];e.fil=[['moi',q[0]],['elle',q[1]]];guide()}
+})
+document.addEventListener('submit',ev=>{ev.preventDefault();e.fil=[['elle',T[e.langue].maquette]];guide()})
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&e.pas!==null){e.pas=null;guide()}})
+page()
+</script>
+</body>
+</html>

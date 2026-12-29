@@ -16,6 +16,8 @@ import {
   SqueletteFormulaire,
   SqueletteResultat,
 } from '../../components/ui/Squelettes'
+import GuideFiche from '../../components/wouri/fiche/GuideFiche'
+import InviteGuide from '../../components/wouri/fiche/InviteGuide'
 import { usePreferences } from '../../contexte/Preferences'
 import { useReferencement } from '../../referencement/useReferencement'
 
@@ -70,35 +72,39 @@ export default function FicheTitre({ id }) {
   const elements = o
     ? [
         { icone: Banknote, libelle: t('carac.nominal'), valeur: montant(titre.nominal, 0) },
-        { icone: Percent, libelle: t('carac.taux'), valeur: pourcent(o.tauxFacial) },
+        { icone: Percent, libelle: t('carac.taux'), valeur: pourcent(o.tauxFacial), guide: 'taux' },
         { icone: CalendarClock, libelle: t('carac.coupon'), valeur: t(`periodicite.${o.periodicite}`) },
-        { icone: Undo2, libelle: t('carac.remboursement'), valeur: t(`remboursement.${o.modeRemboursement}`) },
+        { icone: Undo2, libelle: t('carac.remboursement'), valeur: t(`remboursement.${o.modeRemboursement}`), guide: 'remboursement' },
         { icone: CalendarCheck, libelle: t('carac.jouissance'), valeur: date(o.dateJouissance) },
         { icone: Flag, libelle: t('carac.echeance'), valeur: date(o.dateEcheance) },
         { icone: Ruler, libelle: t('carac.convention'), valeur: o.convention },
         { icone: Receipt, libelle: t('carac.fiscal'), valeur: t(`fiscal.${o.regimeFiscal}`) },
       ]
     : [
-        { icone: Banknote, libelle: t('carac.nominal'), valeur: titre.nominal == null ? t('carac.nominalNonPublie') : prix(titre.nominal), detail: nominalAvant },
+        { icone: Banknote, libelle: t('carac.nominal'), valeur: titre.nominal == null ? t('carac.nominalNonPublie') : prix(titre.nominal), detail: nominalAvant, guide: 'nominal' },
         { icone: Layers, libelle: t('carac.nbactions'), valeur: a?.nombreTitres ? nombre(a.nombreTitres, 0) : '—', detail: nombreAvant },
         {
           icone: Coins,
           libelle: t('carac.capitalisation'),
           valeur: a?.nombreTitres && titre.dernierCours ? montant(a.nombreTitres * titre.dernierCours, 0) : '—',
+          guide: 'capitalisation',
         },
         { icone: CalendarRange, libelle: t('col.exercice'), valeur: a?.dividendes?.[0]?.exercice ?? '—' },
       ]
 
   return (
-    <Page>
-      <EnTeteFiche titre={titre} />
-      <DivisionsAction divisions={a?.fractionnements} />
-      <Section titre={t('fiche.caracteristiques')} icone={FileText}>
-        <Caracteristiques elements={elements} />
-      </Section>
-      {o ? <CalculateurObligation key={titre.id} titre={titre} /> : <CalculateurDividende key={titre.id} titre={titre} />}
-      {o && <SimulationObligation key={`simulation-${titre.id}`} titre={titre} />}
-      <HistoriqueCours key={`historique-${titre.id}`} titre={titre} />
-    </Page>
+    <GuideFiche key={titre.id} titre={titre}>
+      <Page>
+        <EnTeteFiche titre={titre} />
+        <InviteGuide />
+        <DivisionsAction divisions={a?.fractionnements} />
+        <Section titre={t('fiche.caracteristiques')} icone={FileText}>
+          <Caracteristiques elements={elements} />
+        </Section>
+        {o ? <CalculateurObligation key={titre.id} titre={titre} /> : <CalculateurDividende key={titre.id} titre={titre} />}
+        {o && <SimulationObligation key={`simulation-${titre.id}`} titre={titre} />}
+        <HistoriqueCours key={`historique-${titre.id}`} titre={titre} />
+      </Page>
+    </GuideFiche>
   )
 }

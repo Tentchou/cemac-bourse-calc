@@ -1,6 +1,7 @@
 using CemacBourseCalc.Application.Assistant.Common;
 using CemacBourseCalc.Application.Assistant.Dtos;
 using CemacBourseCalc.Application.Assistant.Interfaces;
+using CemacBourseCalc.Application.Assistant.Queries.LireContexteFiche;
 using CemacBourseCalc.Application.Marche.Queries.ObtenirResumeSeance;
 using CemacBourseCalc.Application.Titres.Queries.ListerTitres;
 using MediatR;
@@ -43,7 +44,8 @@ public sealed class PoserQuestionWouriCommandHandler(
         {
             var titres = await mediator.Send(new ListerTitresQuery(), cancellationToken);
             var seance = await mediator.Send(new ObtenirResumeSeanceQuery(null), cancellationToken);
-            var demande = new DemandeIa(c.Langue, ContexteWouri.Construire(titres, seance), c.Historique, c.Question.Trim());
+            var fiche = c.TitreId is { } id ? await mediator.Send(new LireContexteFicheQuery(id), cancellationToken) : string.Empty;
+            var demande = new DemandeIa(c.Langue, fiche + ContexteWouri.Construire(titres, seance), c.Historique, c.Question.Trim());
 
             var reponse = await ia.RepondreAsync(demande, cancellationToken);
             if (!reponse.Reussi || string.IsNullOrWhiteSpace(reponse.Valeur?.Texte))

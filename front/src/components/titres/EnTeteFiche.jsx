@@ -3,6 +3,7 @@ import { usePreferences } from '../../contexte/Preferences'
 import Bouton from '../ui/Bouton'
 import Carte from '../ui/Carte'
 import Etiquette from '../ui/Etiquette'
+import PointGuide from '../wouri/fiche/PointGuide'
 
 /** Le haut d'une fiche : retour, nom, étiquettes, émetteur ; à droite, la carte du dernier cours. */
 export default function EnTeteFiche({ titre }) {
@@ -36,13 +37,14 @@ export default function EnTeteFiche({ titre }) {
         </p>
       </div>
 
-      <Carte className="lg:text-right">
-        <p className="flex items-center gap-2 text-sm text-texte-2 lg:justify-end">
+      <Carte className="relative lg:text-right">
+        <p className="flex items-center gap-2 pr-5 text-sm text-texte-2 lg:justify-end">
           <CalendarDays aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
           {t('fiche.dernier')}
           {titre.dateDernierCours && <span className="chiffres">· {date(titre.dateDernierCours)}</span>}
         </p>
         <p className="chiffres mt-2 font-titre text-4xl leading-none font-bold">{cours}</p>
+        <PointGuide couvre cle={obligation ? 'cours' : 'prix'} libelle={t('fiche.dernier')} />
       </Carte>
     </header>
   )

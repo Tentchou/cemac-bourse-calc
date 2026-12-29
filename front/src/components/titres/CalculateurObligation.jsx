@@ -14,6 +14,7 @@ import ChampDate from '../ui/date/ChampDate'
 import { MessageErreur } from '../ui/Etats'
 import { SqueletteGraphique, SqueletteResultat, SqueletteStatistiques, SqueletteTableau } from '../ui/Squelettes'
 import Tableau from '../ui/Tableau'
+import { useChiffresGuide } from '../wouri/fiche/contexteGuide'
 import Composition from './Composition'
 import Echeancier from './Echeancier'
 import Partage from './Partage'
@@ -93,6 +94,9 @@ export default function CalculateurObligation({ titre }) {
   const c = couru.donnees
   const r = rendement.donnees
   const e = echeancier.donnees
+  useChiffresGuide('couru', c)
+  useChiffresGuide('rendement', r)
+  useChiffresGuide('echeancier', e)
   // Pendant un nouveau calcul, l'ancien résultat reste affiché, estompé.
   const estompe = (bloc) => `transition-opacity duration-250 ${bloc.chargement && bloc.donnees ? 'opacity-50' : ''}`
 
@@ -196,6 +200,7 @@ export default function CalculateurObligation({ titre }) {
                     className={`apparition ${estompe(couru)}`}
                     icone={Clock}
                     ton="orange"
+                    guide="couru"
                     libelle={t('res.couru')}
                     valeur={montant(c.couponCouruTotal)}
                     aide={t('res.couru.aide', { montant: montant(c.couponCouruParTitre) })}
@@ -220,6 +225,7 @@ export default function CalculateurObligation({ titre }) {
                       className={`apparition ${estompe(rendement)}`}
                       style={{ '--rang': 1 }}
                       icone={TrendingUp}
+                      guide="rendement"
                       libelle={t('res.actuariel')}
                       valeur={pourcent(r.rendementActuariel, expert ? 4 : 2)}
                       aide={t('res.actuariel.aide')}

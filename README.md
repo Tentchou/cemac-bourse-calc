@@ -6,7 +6,7 @@ Coupon couru, prix plein coupon, échéancier des coupons et des remboursements,
 rendement du dividende : chaque calcul est fait au centime, expliqué pas à pas, et **comparé
 automatiquement aux chiffres publiés par la Bourse des valeurs mobilières de l'Afrique centrale**.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-648%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791) ![Tests](https://img.shields.io/badge/tests-660%20verts-2ea44f) ![Langues](https://img.shields.io/badge/FR%20%7C%20EN-clair%20%2F%20sombre-1F5BD6)
 
 **En ligne : [cemac-bourse-calc.pages.dev](https://cemac-bourse-calc.pages.dev)**
 
@@ -77,6 +77,7 @@ les retire de la liste.
   - PDF à télécharger, marqué « outil éducatif ».
 - **Fiche action :** le dernier cours, le nombre d'actions, la capitalisation, les dividendes et le rendement du dividende.
 - **Historique des cours, sur chaque fiche :** la courbe des cours de clôture avec les volumes, sur 1 mois, 3 mois, 6 mois, 1 an ou tout l'historique ; le plus haut, le plus bas, la variation sur la période, et le tableau des séances. Survol à la souris, au doigt ou au clavier.
+- **Wouri explique la fiche :** un « ? » sur chaque chiffre important ouvre une explication courte, écrite d'avance et remplie avec les chiffres de la page (sans IA, sans limite). Pour une question libre, l'assistante IA reçoit les chiffres du titre, relus par le serveur. Elle explique, elle ne conseille jamais.
 - **Actions divisées (fractionnement) :** quand une société divise son action, la fiche le dit et la courbe reste comparable. Les cours et dividendes d'avant sont ramenés à la nouvelle action à la lecture ; les chiffres publiés ne sont jamais modifiés. Le portefeuille demande une fois s'il faut mettre à jour la quantité et le prix d'achat.
 - **Annonces :** les nouvelles de la finance en zone CEMAC, par type (marché, paiements, sociétés, institutions, infos). Une seule à la une, les autres dans un fil par mois ; chacune a sa page, avec un texte aussi long qu'il faut, des tableaux et jusqu'à cinq images.
   - Le site en fait trois sortes seul, à partir de ses données : résumé de chaque séance, paiements des obligations 2 jours avant, nouveau titre à la cote.

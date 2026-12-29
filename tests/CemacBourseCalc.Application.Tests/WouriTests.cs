@@ -1,4 +1,6 @@
 using CemacBourseCalc.Application.Assistant.Commands.ModifierReglagesWouri;
+using CemacBourseCalc.Application.Calculs.Dtos;
+using CemacBourseCalc.Application.Assistant.Queries.LireContexteFiche;
 using CemacBourseCalc.Application.Assistant.Commands.PoserQuestionWouri;
 using CemacBourseCalc.Application.Assistant.Common;
 using CemacBourseCalc.Application.Assistant.Dtos;
@@ -80,6 +82,7 @@ public class WouriTests
                 ],
                 ObtenirResumeSeanceQuery => new ResumeSeanceDto(new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 14), null, true, 2660,
                     1113.72m, 0m, 4, 20, 1_122_250m, 0m, 0, 0, [], [new(Socapalm, "SOCAPALM", "Action", 10, 485_000m)], []),
+                LireContexteFicheQuery q => $"FICHE {q.TitreId}\n",
                 _ => throw new NotSupportedException(request.GetType().Name),
             };
             return Task.FromResult((TResponse)reponse);
@@ -136,6 +139,49 @@ public class WouriTests
         Assert.Contains("2030-06-30 | amortissable, différé 24 mois | /titres/", contexte);
         Assert.Contains("2030-06-30 | amortissable, sans différé | /titres/", contexte);
         Assert.Contains("2030-06-30 | in fine | /titres/", contexte);
+    }
+
+    [Fact]
+    public async Task Sur_une_fiche_Wouri_recoit_ses_chiffres_relus_par_le_serveur()
+    {
+        var ia = new FausseIa();
+        var h = new PoserQuestionWouriCommandHandler(Allume(), Quota(NouvelleHorloge()), ia, new FausseLecture());
+
+        await h.Handle(Question() with { TitreId = Socapalm }, default);
+        await h.Handle(Question(), default);
+
+        Assert.StartsWith($"FICHE {Socapalm}", ia.Recues[0].Contexte);
+        Assert.StartsWith("TITRES", ia.Recues[1].Contexte);
+    }
+
+    [Fact]
+    public void Le_contexte_d_une_obligation_donne_le_capital_restant_et_les_versements()
+    {
+        var fiche = new FicheTitreDto(Socapalm, "CM0000020305", "ECMR", "État du Cameroun", "CM", "Obligation", 10_000m, "Actif", 100m, new(2026, 12, 24),
+            new FicheObligationDto(6.25m, "Annuelle", "AmortissementConstant", new(2022, 5, 27), null, new(2029, 5, 27), "Exact/365", "Net"), null);
+        var couru = new CalculCouponCouruDto("ECMR", new(2026, 12, 29), 3, new(2027, 1, 4), new(2026, 5, 27), new(2027, 5, 27), "Exact/365", 222, 365,
+            6_000m, 6.25m, 1, 228.08m, 228.08m, 100m, 6_000m, 6_000m, 6_228.08m);
+        var echeancier = new EcheancierDto("ECMR", "Exact/365", 1, null, null,
+            [new(5, new(2026, 5, 27), new(2027, 5, 27), new(2027, 5, 27), true, 6_000m, 375m, 2_000m, 4_000m, 375m, 2_000m, 2_375m)], 375m, 2_000m, 2_375m);
+        PointCoursDto[] cours = [new(new(2025, 1, 2), 90m, 500), new(new(2026, 11, 16), 100m, 0), new(new(2026, 12, 24), 100m, null)];
+
+        var texte = ContexteFiche.Construire(new ChiffresFiche(fiche, cours, couru, null, echeancier));
+
+        Assert.StartsWith("FICHE OUVERTE par le visiteur : ECMR", texte);
+        Assert.Contains("Capital restant par titre 6000 FCFA", texte);
+        Assert.Contains("4000 FCFA par titre ont déjà été remboursés", texte);
+        Assert.Contains("Versement par titre le 2027-05-27 : 375 FCFA d'intérêts, 2000 FCFA de capital.", texte);
+        Assert.Contains("Depuis le 2026-11-16 : cours de 100 à 100 ; 2 séances, dont 0 avec des échanges, 0 titres échangés.", texte); // un an, comme la fiche
+        Assert.DoesNotContain("Rendement", texte);
+    }
+
+    [Fact]
+    public void Sans_cours_ni_historique_la_fiche_reste_lisible()
+    {
+        var fiche = new FicheTitreDto(Socapalm, "CM0000010082", "RENAPROV", "RENAPROV FINANCE S.A", "CM", "Action", null, "Actif", null, null, null, new FicheActionDto(10, [], []));
+        var texte = ContexteFiche.Construire(new ChiffresFiche(fiche, []));
+        Assert.Contains("Dernier cours - FCFA", texte);
+        Assert.DoesNotContain("Depuis le", texte);
     }
 
     [Fact]

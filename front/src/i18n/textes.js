@@ -9,6 +9,7 @@ import { marcheEn, marcheFr } from './marche.js'
 import { methodesEn, methodesFr } from './methodes.js'
 import { seoEn, seoFr } from './seo.js'
 import { wouriEn, wouriFr } from './wouri.js'
+import { wouriFicheEn, wouriFicheFr } from './wouriFiche.js'
 
 export const fr = {
   ...methodesFr,
@@ -19,6 +20,7 @@ export const fr = {
   ...installationFr,
   ...seoFr,
   ...wouriFr,
+  ...wouriFicheFr,
   'site.nom': 'CEMAC Bourse Calc',
   'site.avertissement': 'Outil éducatif, pas un conseil en investissement.',
   'site.exemple': 'Données d’exemple',
@@ -478,6 +480,7 @@ export const en = {
   ...installationEn,
   ...seoEn,
   ...wouriEn,
+  ...wouriFicheEn,
   'site.nom': 'CEMAC Bourse Calc',
   'site.avertissement': 'Educational tool, not investment advice.',
   'site.exemple': 'Sample data',

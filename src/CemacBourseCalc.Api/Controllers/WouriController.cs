@@ -11,8 +11,8 @@ namespace CemacBourseCalc.Api.Controllers;
 [Route("api/wouri")]
 public sealed class WouriController(ISender mediator) : ControllerBase
 {
-    /// <summary>Ce que le navigateur envoie : son identifiant, la question, la langue du site et les derniers messages.</summary>
-    public sealed record QuestionRequete(Guid Visiteur, string Question, string Langue, IReadOnlyList<EchangeWouriDto>? Historique);
+    /// <summary>Ce que le navigateur envoie : son identifiant, la question, la langue du site, les derniers messages et la fiche ouverte.</summary>
+    public sealed record QuestionRequete(Guid Visiteur, string Question, string Langue, IReadOnlyList<EchangeWouriDto>? Historique, Guid? TitreId = null);
 
     /// <summary>Une question fait au plus 500 caractères et l'historique 6 messages : 32 ko suffisent largement.</summary>
     private const long TailleRequeteMaximum = 32_000;
@@ -27,7 +27,7 @@ public sealed class WouriController(ISender mediator) : ControllerBase
     [RequestSizeLimit(TailleRequeteMaximum)]
     public async Task<ActionResult<ReponseWouriDto>> Poser(QuestionRequete requete, CancellationToken ct) =>
         Ok(await mediator.Send(new PoserQuestionWouriCommand(
-            requete.Visiteur, Adresse(), requete.Question ?? string.Empty, requete.Langue ?? string.Empty, requete.Historique ?? []), ct));
+            requete.Visiteur, Adresse(), requete.Question ?? string.Empty, requete.Langue ?? string.Empty, requete.Historique ?? [], requete.TitreId), ct));
 
     private string Adresse() => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "inconnue";
 }

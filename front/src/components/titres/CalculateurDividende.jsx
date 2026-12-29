@@ -10,6 +10,7 @@ import Champ from '../ui/Champ'
 import { MessageErreur } from '../ui/Etats'
 import { SqueletteResultat } from '../ui/Squelettes'
 import Tableau from '../ui/Tableau'
+import { useChiffresGuide } from '../wouri/fiche/contexteGuide'
 import Resultat from './Resultat'
 
 /** Rendement du dividende d'une action (sa requête, son skeleton), puis l'historique des dividendes. */
@@ -27,6 +28,7 @@ export default function CalculateurDividende({ titre }) {
     [demande],
   )
   const r = calcul.donnees
+  useChiffresGuide('dividende', r)
 
   function calculer(evenement) {
     evenement.preventDefault()
@@ -70,6 +72,7 @@ export default function CalculateurDividende({ titre }) {
                       className="apparition"
                       icone={Coins}
                       ton="orange"
+                      guide="dividende"
                       libelle={t('div.brut')}
                       valeur={pourcent(r.rendementBrut)}
                       aide={t('div.exercice', { exercice: r.exercice })}

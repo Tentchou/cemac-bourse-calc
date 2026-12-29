@@ -6,6 +6,8 @@ import { wouriService } from '../../services'
 import { EVENEMENT_VISITE, visiteOuverte } from '../accueil/visite'
 import AvatarWouri from './AvatarWouri'
 import PanneauWouri from './PanneauWouri'
+import { EVENEMENT_OUVRIR, noterPartage } from './partage'
+import { usePartage } from './usePartage'
 import { ROLES, STATUTS, amorceAMontrer, historiquePourApi, identifiantVisiteur, marquerAmorceVue } from './conversation'
 
 /** Wouri demande son état un peu après l'affichage de la page : la page d'abord, l'assistante ensuite. */
@@ -19,10 +21,10 @@ const BULLES_AMORCE = [
 ]
 
 /**
- * Pages où les bulles d'accueil restent cachées : elles couvriraient les montants ou le contact.
+ * Pages où les bulles d'accueil restent cachées : elles couvriraient les montants ou le contact (la fiche a son invitation).
  * Rien n'est marqué « vu » : le visiteur les verra sur une autre page.
  */
-const PAGES_SANS_BULLES = ['calendrier', 'portefeuille', 'annonces', 'annonce', 'apropos']
+const PAGES_SANS_BULLES = ['calendrier', 'portefeuille', 'annonces', 'annonce', 'apropos', 'fiche']
 
 /** Sur l'accueil, les bulles attendent que le visiteur ait dépassé le bandeau : elles couvriraient l'affiche et la recherche. */
 const PAGE_BANDEAU = 'accueil'
@@ -49,6 +51,7 @@ export default function Wouri() {
   const { route } = useRoute()
   const [bandeauPasse, setBandeauPasse] = useState(false)
   const bullesPermises = !PAGES_SANS_BULLES.includes(route.page) && (route.page !== PAGE_BANDEAU || bandeauPasse)
+  const { guide, invite, fiche } = usePartage()
   const [etat, setEtat] = useState(null)
   const [ouvert, setOuvert] = useState(false)
   const [amorces, setAmorces] = useState([])
@@ -99,6 +102,18 @@ export default function Wouri() {
     }
   }, [route.page])
 
+  // Le guide de la fiche doit savoir s'il peut proposer de poser une question, et il peut ouvrir le panneau.
+  useEffect(() => noterPartage({ actif: Boolean(etat?.actif) }), [etat?.actif])
+  useEffect(() => {
+    const suivre = () => {
+      marquerAmorceVue(stockageLocal())
+      setAmorces([])
+      setOuvert(true)
+    }
+    document.addEventListener(EVENEMENT_OUVRIR, suivre)
+    return () => document.removeEventListener(EVENEMENT_OUVRIR, suivre)
+  }, [])
+
   const fermerAmorce = () => {
     marquerAmorceVue(stockageLocal())
     setAmorces([])
@@ -144,7 +159,7 @@ export default function Wouri() {
     setMessages((m) => [...m, visiteurMessage])
     setAttente(true)
     try {
-      const r = await wouriService.poser({ visiteur: identifiant(), question, langue, historique })
+      const r = await wouriService.poser({ visiteur: identifiant(), question, langue, historique, titreId: fiche?.id })
       setMessages((m) => [...m, { id: ++suivant.current, role: ROLES.wouri, texte: r.texte, liens: r.liens, statut: r.statut }])
       setEtat((e) => ({ ...e, actif: r.statut !== STATUTS.pause, questionsRestantes: r.questionsRestantes }))
     } catch (erreur) {
@@ -155,11 +170,12 @@ export default function Wouri() {
     }
   }
 
-  if (!etat?.actif && !ouvert) return null
+  // L'explication d'un chiffre occupe le même coin : Wouri revient, avec sa conversation, quand elle se ferme.
+  if (guide || (!etat?.actif && !ouvert)) return null
 
   return (
     <>
-      {!ouvert && !visite && (
+      {!ouvert && !visite && !invite && (
         <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-2.5">
           {bullesPermises && amorces.length > 0 && (
             <div role="status" className="flex flex-col items-end gap-2">
@@ -205,7 +221,7 @@ export default function Wouri() {
         </div>
       )}
       {ouvert && (
-        <PanneauWouri etat={etat} messages={messages} attente={attente} onEnvoyer={envoyer} onFermer={fermer} onLien={surLien} />
+        <PanneauWouri etat={etat} messages={messages} attente={attente} idees={fiche?.idees} onEnvoyer={envoyer} onFermer={fermer} onLien={surLien} />
       )}
     </>
   )

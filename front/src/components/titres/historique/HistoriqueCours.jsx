@@ -12,6 +12,8 @@ import { Forme, SqueletteStatistiques, SqueletteTableau } from '../../ui/Squelet
 import Statistique from '../../ui/Statistique'
 import Tableau from '../../ui/Tableau'
 import Variation from '../../ui/Variation'
+import { useChiffresGuide } from '../../wouri/fiche/contexteGuide'
+import PointGuide from '../../wouri/fiche/PointGuide'
 import GraphiqueCours from './GraphiqueCours'
 import { divisionsVisibles, filtrerPeriode, lignesTableau, lirePeriode, PERIODES, resumer } from './historique'
 
@@ -42,6 +44,7 @@ export default function HistoriqueCours({ titre }) {
 
   const points = useMemo(() => (donnees ? filtrerPeriode(donnees, periode) : []), [donnees, periode])
   const resume = useMemo(() => resumer(points), [points])
+  useChiffresGuide('seances', resume)
   const divisions = useMemo(() => divisionsVisibles(points, titre.action?.fractionnements), [points, titre])
   const lignes = useMemo(() => lignesTableau(points), [points])
   const pagination = useMemo(() => paginer(lignes, page, taille), [lignes, page, taille])
@@ -109,6 +112,7 @@ export default function HistoriqueCours({ titre }) {
         <Statistique className="max-sm:p-4" libelle={t('hist.dernier')} valeur={formatCours(resume.dernier.cours)} point="orange" detail={t('hist.seanceDu', { date: date(resume.dernier.dateSeance) })} />
         <Statistique
           className="max-sm:p-4"
+          guide="variation"
           libelle={t('hist.variation')}
           valeur={<Variation valeur={resume.seances > 1 ? resume.variationPourcent : null} />}
           detail={resume.seances > 1 ? t('hist.depuis', { date: date(resume.premier.dateSeance) }) : undefined}
@@ -130,8 +134,9 @@ export default function HistoriqueCours({ titre }) {
             {divisions.map((d) => (
               <p key={d.dateEffet} className="chiffres mt-4 text-sm text-texte-2">{t('hist.division', { date: date(d.dateEffet), facteur: d.facteur })}</p>
             ))}
-            <p className="chiffres mt-4 border-t border-bordure pt-4 text-sm text-texte-2">
+            <p className="chiffres relative mt-4 border-t border-bordure py-3 pr-11 pl-3 text-sm text-texte-2">
               {t('hist.bilan', { n: nombre(resume.seances, 0), e: nombre(resume.seancesEchange, 0), v: nombre(resume.volume, 0) })}
+              <PointGuide couvre cle="echanges" libelle={t('guide.echanges.libelle')} />
             </p>
           </>
         ) : (
