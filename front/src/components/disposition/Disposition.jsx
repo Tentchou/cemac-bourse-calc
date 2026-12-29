@@ -43,7 +43,7 @@ export default function Disposition({ children }) {
       </p>
 
       {/* tabIndex -1 : le lien d'évitement et « Haut de page » peuvent y poser le focus. */}
-      <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
+      <main id="contenu" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
         {children}
       </main>
 

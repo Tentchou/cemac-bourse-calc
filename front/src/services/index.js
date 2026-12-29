@@ -11,7 +11,7 @@
 //     calculsService.js        coupon couru, rendements, échéancier, dividende
 //     annoncesService.js       page « Annonces »
 //     calendrierService.js     calendrier des paiements de toutes les obligations
-//     marcheService.js         résumé d'une séance (« Le marché aujourd'hui »)
+//     marcheService.js         résumé d'une séance (« Le marché aujourd'hui »), titres de l'affiche de l'accueil
 //     wouriService.js          Wouri, l'assistante : état du jour et questions
 //     useRequete.js            état d'une requête dans un écran (chargement, erreur, recharger, annulation)
 

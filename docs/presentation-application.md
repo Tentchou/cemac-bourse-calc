@@ -23,7 +23,7 @@ Les réponses existent, mais elles sont dispersées. Il y a d'un côté le bulle
 - Les titres cotés à la BVMAC : aujourd’hui 33 obligations et 8 actions, de 15 émetteurs.
 - Une recherche, des filtres par type et par pays, et une pagination.
 - Une carte des 6 pays de la CEMAC, avec le nombre de titres de chaque pays.
-- Un « aperçu du calcul » animé et un compteur des visiteurs en ligne. Le compteur ne pose aucun cookie et ne garde pas d'adresse IP.
+- Une affiche où cinq titres de la cote défilent seuls, avec leurs vrais chiffres, et un compteur des visiteurs en ligne. Le compteur ne pose aucun cookie et ne garde pas d'adresse IP.
 
 ### 3.2 La fiche d'une obligation
 On saisit une date, une quantité et un cours. Le site donne :

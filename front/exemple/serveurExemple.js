@@ -151,6 +151,7 @@ function annonces() {
 
 function repondre(chemin) {
   if (chemin === '/api/titres') return titres
+  if (chemin === '/api/marche/affiche') return [] // l'accueil garde alors son affiche par défaut
   if (chemin === '/api/presence') return { enLigne: 3 }
   if (chemin === '/api/calendrier') return calendrier()
   if (chemin === '/api/annonces') return annonces()

@@ -35,9 +35,9 @@ function tailleMemorisee() {
 }
 
 /**
- * L'accueil : bandeau (recherche, chiffres clés, aperçu d'un calcul), deux portes (« Je débute », « Le marché
+ * L'accueil : bandeau (recherche, chiffres clés, affiche où défilent quelques titres), deux portes (« Je débute », « Le marché
  * aujourd'hui »), carte des 6 pays, liste filtrable, 3 étapes. À la première visite, une visite guidée en 3 bulles.
- * Un seul appel (la liste des titres) alimente les chiffres, la carte et le tableau ; chacun a
+ * Un appel (la liste des titres) alimente les chiffres, la carte et le tableau, un autre l'affiche ; chacun a
  * son skeleton à sa place pendant le chargement.
  */
 export default function Accueil() {
@@ -102,11 +102,7 @@ export default function Accueil() {
         onChercher={allerALaListe}
         chiffres={chiffres}
         chargement={chargement}
-        lienExemple={
-          titreExemple
-            ? `/titres/${titreExemple.id}?date=${OBLIGATION.dateNegociation}&quantite=${OBLIGATION.quantite}&cours=${OBLIGATION.cours}`
-            : null
-        }
+        idExemple={titreExemple?.id}
       />
 
       <div className="flex flex-col gap-3">

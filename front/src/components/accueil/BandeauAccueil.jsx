@@ -5,20 +5,20 @@ import { suiviPresence } from '../../services'
 import Bouton from '../ui/Bouton'
 import LienInstitution from '../ui/LienInstitution'
 import { Forme } from '../ui/Squelettes'
-import ApercuCalcul from './ApercuCalcul'
+import Affiche from './affiche/Affiche'
 
 /**
  * Bandeau d'accueil, sur fond clair : à gauche le titre, la recherche et les chiffres clés ;
- * à droite l'aperçu d'un calcul qui se joue tout seul. Une trame de points très légère,
+ * à droite l'affiche, où défilent quelques titres de la cote. Une trame de points très légère,
  * estompée sur les bords, donne de la profondeur sans charger.
  */
-export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, chargement, lienExemple }) {
+export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, chargement, idExemple }) {
   const { t } = usePreferences()
   const icones = { obligations: Banknote, actions: ChartNoAxesCombined, pays: Globe }
   const enLigne = useSyncExternalStore(suiviPresence.abonner, suiviPresence.lire)
 
   return (
-    <section className="relative -mx-4 overflow-x-clip px-4 sm:-mx-6 sm:px-6">
+    <section className="relative -mx-4 px-4 sm:-mx-6 sm:px-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-8 -bottom-8 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]"
@@ -28,9 +28,9 @@ export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, c
         }}
       />
 
-      <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-4 lg:grid-cols-[minmax(0,1fr)_440px] lg:py-10">
-        <div className="apparition min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 pt-4 lg:gap-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:py-10">
+        <div className="apparition relative z-10 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 lg:max-w-[28rem]">
             <p className="inline-flex h-7 items-center gap-2 rounded-full border border-bordure bg-surface px-3 text-xs font-semibold tracking-wide text-texte-2">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-orange" />
               {t('institution.marche')}
@@ -99,8 +99,8 @@ export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, c
           </dl>
         </div>
 
-        <div className="apparition min-w-0" style={{ '--rang': 3 }}>
-          <ApercuCalcul lienExemple={lienExemple} />
+        <div className="min-w-0 self-stretch">
+          <Affiche idParDefaut={idExemple} />
         </div>
       </div>
     </section>

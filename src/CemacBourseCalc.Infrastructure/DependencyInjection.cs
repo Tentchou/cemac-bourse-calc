@@ -15,6 +15,7 @@ using CemacBourseCalc.Infrastructure.Assistant;
 using CemacBourseCalc.Infrastructure.Bulletins;
 using CemacBourseCalc.Infrastructure.Ecriture;
 using CemacBourseCalc.Infrastructure.Lecture;
+using CemacBourseCalc.Infrastructure.Marche;
 using CemacBourseCalc.Infrastructure.Pdf;
 using CemacBourseCalc.Infrastructure.Persistence;
 using CemacBourseCalc.Infrastructure.Presence;
@@ -77,6 +78,11 @@ public static class DependencyInjection
         services.AddScoped<IAnnoncesEcriture, AnnoncesEcriture>();
         services.AddScoped<IAnnoncesLecture, AnnoncesLecture>();
         services.AddSingleton<IMemoireAnnonces, MemoireAnnonces>();
+
+        // Affiche de l'accueil : les titres choisis dans la configuration, gardés en mémoire quelques minutes.
+        services.Configure<OptionsAffiche>(configuration.GetSection(OptionsAffiche.Section));
+        services.AddScoped<IAfficheLecture, AfficheLecture>();
+        services.AddSingleton<IMemoireAffiche, MemoireAffiche>();
 
         // Compteur « en ligne » : en mémoire, une seule instance pour toute l'API.
         services.Configure<OptionsPresence>(configuration.GetSection(OptionsPresence.Section));
