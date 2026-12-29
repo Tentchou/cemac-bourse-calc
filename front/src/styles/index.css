@@ -41,6 +41,7 @@
   /* Institutions (couleurs relevées sur bvm-ac.org et cosumaf.org) : l'or en pastille, le texte foncé pour rester lisible. */
   --cbc-bvmac: #bd923f;
   --cbc-bvmac-texte: #6e4a14;
+  --cbc-bvmac-titre: #a87b26; /* le même or, un peu foncé : très grands textes seulement (contraste 3,5) */
   --cbc-cosumaf: #b6852b;
   --cbc-cosumaf-texte: #111827;
   --cbc-ombre: 0 1px 2px rgb(20 33 61 / 0.05), 0 4px 16px -8px rgb(20 33 61 / 0.12);
@@ -65,6 +66,7 @@
   --cbc-bordure: #2e3f66;
   --cbc-bvmac: #cfaa54;
   --cbc-bvmac-texte: #cfaa54;
+  --cbc-bvmac-titre: #cfaa54;
   --cbc-cosumaf: #cc9f52;
   --cbc-cosumaf-texte: #cc9f52;
   --cbc-ombre: 0 1px 2px rgb(0 0 0 / 0.25), 0 4px 16px -8px rgb(0 0 0 / 0.45);
@@ -101,6 +103,7 @@
   --color-bordure: var(--cbc-bordure);
   --color-bvmac: var(--cbc-bvmac);
   --color-bvmac-texte: var(--cbc-bvmac-texte);
+  --color-bvmac-titre: var(--cbc-bvmac-titre);
   --color-cosumaf: var(--cbc-cosumaf);
   --color-cosumaf-texte: var(--cbc-cosumaf-texte);
   --color-bordure-champ: var(--cbc-bordure-champ);

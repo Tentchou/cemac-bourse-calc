@@ -14,6 +14,8 @@ import Affiche from './affiche/Affiche'
  */
 export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, chargement, idExemple }) {
   const { t } = usePreferences()
+  // « BVMAC » porte la couleur de la bourse, dans les deux langues.
+  const [avantBvmac, apresBvmac] = t('accueil.titre.2').split('BVMAC')
   const icones = { obligations: Banknote, actions: ChartNoAxesCombined, pays: Globe }
   const enLigne = useSyncExternalStore(suiviPresence.abonner, suiviPresence.lire)
 
@@ -41,7 +43,11 @@ export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, c
             </span>
           </div>
           <h1 className="mt-6 text-[2.125rem] leading-[1.08] font-extrabold sm:text-5xl lg:text-[3.5rem]">
-            {t('accueil.titre.1')} <span className="text-action">{t('accueil.titre.2')}</span>
+            {t('accueil.titre.1')} <span className="text-action">
+              {avantBvmac}
+              <span className="text-bvmac-titre">BVMAC</span>
+              {apresBvmac}
+            </span>
           </h1>
           <p className="mt-6 max-w-xl text-base text-texte-2 sm:text-lg">{t('accueil.accroche')}</p>
 
