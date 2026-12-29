@@ -20,7 +20,7 @@ export default function BandeauAccueil({ texte, onTexte, onChercher, chiffres, c
   const enLigne = useSyncExternalStore(suiviPresence.abonner, suiviPresence.lire)
 
   return (
-    <section className="relative -mx-4 px-4 sm:-mx-6 sm:px-6">
+    <section data-bandeau className="relative -mx-4 px-4 sm:-mx-6 sm:px-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-8 -bottom-8 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]"

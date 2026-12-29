@@ -24,6 +24,10 @@ const BULLES_AMORCE = [
  */
 const PAGES_SANS_BULLES = ['calendrier', 'portefeuille', 'annonces', 'annonce', 'apropos']
 
+/** Sur l'accueil, les bulles attendent que le visiteur ait dépassé le bandeau : elles couvriraient l'affiche et la recherche. */
+const PAGE_BANDEAU = 'accueil'
+const HAUTEUR_ENTETE = 64
+
 /** Durée de l'animation de sortie d'une bulle (cbc-wouri-sortie). */
 const DUREE_SORTIE = 300
 
@@ -43,7 +47,8 @@ const stockageLocal = () => {
 export default function Wouri() {
   const { t, langue } = usePreferences()
   const { route } = useRoute()
-  const bullesPermises = !PAGES_SANS_BULLES.includes(route.page)
+  const [bandeauPasse, setBandeauPasse] = useState(false)
+  const bullesPermises = !PAGES_SANS_BULLES.includes(route.page) && (route.page !== PAGE_BANDEAU || bandeauPasse)
   const [etat, setEtat] = useState(null)
   const [ouvert, setOuvert] = useState(false)
   const [amorces, setAmorces] = useState([])
@@ -82,6 +87,17 @@ export default function Wouri() {
     suivre()
     return () => document.removeEventListener(EVENEMENT_VISITE, suivre)
   }, [])
+
+  useEffect(() => {
+    const bandeau = route.page === PAGE_BANDEAU && document.querySelector('[data-bandeau]')
+    if (!bandeau) return undefined
+    const observateur = new IntersectionObserver(([entree]) => setBandeauPasse(!entree.isIntersecting), { rootMargin: `-${HAUTEUR_ENTETE}px 0px 0px` })
+    observateur.observe(bandeau)
+    return () => {
+      observateur.disconnect()
+      setBandeauPasse(false)
+    }
+  }, [route.page])
 
   const fermerAmorce = () => {
     marquerAmorceVue(stockageLocal())
