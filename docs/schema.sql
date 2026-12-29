@@ -334,3 +334,27 @@ INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
 VALUES ('20261228152729_Annonces', '10.0.15');
 
 COMMIT;
+
+START TRANSACTION;
+DROP INDEX ix_annonce_image_annonce_id;
+
+ALTER TABLE annonce_image ADD legende character varying(160);
+
+ALTER TABLE annonce_image ADD ordre integer NOT NULL DEFAULT 0;
+
+ALTER TABLE annonce ADD corps character varying(12000);
+
+ALTER TABLE annonce ADD corps_en character varying(12000);
+
+ALTER TABLE annonce ADD titre_id uuid;
+
+CREATE INDEX ix_annonce_image_annonce_id_ordre ON annonce_image (annonce_id, ordre);
+
+CREATE INDEX ix_annonce_titre_id ON annonce (titre_id);
+
+ALTER TABLE annonce ADD CONSTRAINT fk_annonce_titres_titre_id FOREIGN KEY (titre_id) REFERENCES titre (id) ON DELETE SET NULL;
+
+INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+VALUES ('20261229095653_AnnoncesSuiteEtImages', '10.0.15');
+
+COMMIT;

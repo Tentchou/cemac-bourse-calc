@@ -19,11 +19,15 @@ public sealed class ModifierAnnonceCommandHandler(
     {
         if (courant.Id is not { } auteur) return Result<Guid>.Echec(Journal.MessageSessionRequise);
         if (await annonces.TrouverAsync(c.Id, cancellationToken) is not { } annonce) return Result<Guid>.Echec(MessageIntrouvable);
+        if (c.TitreId is { } titre && !await annonces.TitreExisteAsync(titre, cancellationToken)) return Result<Guid>.Echec(SaisieAnnonce.MessageTitreIntrouvable);
 
         var avant = annonce.PourJournal();
         annonce.Modifier(c.Contenu(), c.Publier, auteur, horloge.GetUtcNow());
-        if (c.Image is { } image) annonce.MettreImage(new ImageAnnonce(annonce.Id, image));
-        else if (c.RetirerImage) annonce.RetirerImage();
+        if (c.Images is { } saisies)
+        {
+            if (saisies.Assembler(annonce) is not { } images) return Result<Guid>.Echec(SaisieAnnonce.MessageImageIntrouvable);
+            annonce.DefinirImages(images);
+        }
 
         journal.Noter(auteur, Journal.Modification, Journal.EntiteAnnonce, annonce.Id.ToString(), avant, annonce.PourJournal());
         await uniteDeTravail.EnregistrerAsync(cancellationToken);

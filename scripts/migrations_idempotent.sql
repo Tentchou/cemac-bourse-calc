@@ -580,3 +580,77 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    DROP INDEX ix_annonce_image_annonce_id;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    ALTER TABLE annonce_image ADD legende character varying(160);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    ALTER TABLE annonce_image ADD ordre integer NOT NULL DEFAULT 0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    ALTER TABLE annonce ADD corps character varying(12000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    ALTER TABLE annonce ADD corps_en character varying(12000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    ALTER TABLE annonce ADD titre_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    CREATE INDEX ix_annonce_image_annonce_id_ordre ON annonce_image (annonce_id, ordre);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    CREATE INDEX ix_annonce_titre_id ON annonce (titre_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    ALTER TABLE annonce ADD CONSTRAINT fk_annonce_titres_titre_id FOREIGN KEY (titre_id) REFERENCES titre (id) ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261229095653_AnnoncesSuiteEtImages') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261229095653_AnnoncesSuiteEtImages', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

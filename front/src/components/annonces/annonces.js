@@ -18,6 +18,34 @@ export function enumerer(noms, t) {
   return t('annonces.et', { debut: uniques.slice(0, -1).join(', '), fin: uniques.at(-1) })
 }
 
+/** Le jour montré dans le fil : celui du paiement pour un paiement (annoncé deux jours avant), sinon celui de l'annonce. */
+export const jourAnnonce = (a) => a.paiements?.datePaiement ?? a.date
+
+/** Les annonces par mois, du plus récent au plus ancien : [{ mois: 'AAAA-MM', annonces }]. */
+export function parMois(annonces) {
+  const groupes = []
+  for (const a of [...annonces].sort((x, y) => jourAnnonce(y).localeCompare(jourAnnonce(x)))) {
+    const mois = jourAnnonce(a).slice(0, 7)
+    if (groupes.at(-1)?.mois !== mois) groupes.push({ mois, annonces: [] })
+    groupes.at(-1).annonces.push(a)
+  }
+  return groupes
+}
+
+/** La page d'une annonce : « /annonces/{id} » si elle est écrite, « /annonces/seance-2026-12-24 » si le site l'a faite. */
+export const cheminAnnonce = (a) => `/annonces/${a.cle.replace(/^annonce:/, '').replace(':', '-')}`
+
+const ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+/** Lit l'adresse d'une annonce : { cle, id } si elle est écrite ; { cle, repli }, la page du site dont elle parle, sinon. */
+export function lireAdresse(partie) {
+  if (new RegExp(`^${ID}$`, 'i').test(partie)) return { cle: `annonce:${partie.toLowerCase()}`, id: partie.toLowerCase() }
+  const auto = new RegExp(`^(seance|paiement|titre)-(\\d{4}-\\d{2}-\\d{2}|${ID})$`, 'i').exec(partie)
+  if (!auto) return null
+  const [, type, valeur] = auto
+  return { cle: `${type}:${valeur}`, repli: type === 'seance' ? `/marche?date=${valeur}` : type === 'titre' ? `/titres/${valeur}` : '/calendrier' }
+}
+
 const cleNombre = (prefixe, n) => `${prefixe}.${n === 0 ? '0' : n === 1 ? '1' : 'n'}`
 
 function phraseCours(s, t) {
@@ -39,6 +67,10 @@ function deSeance(s, p) {
   const chiffres = transactions && total ? t('annonces.seance.pour', { transactions, montant: total }) : (transactions ?? total)
   const echanges = s.titresEchanges.length ? t('annonces.seance.echanges', { noms: enumerer(s.titresEchanges, t) }) : t('marche.phrase.rienEchange')
   return {
+    court: {
+      titre: transactions ? t('annonces.deuxPoints', { debut: humeur, fin: transactions }) : humeur,
+      texte: `${total ? `${t('annonces.seance.montant', { montant: total })} ` : ''}${phraseCours(s, t)}`,
+    },
     titre: chiffres ? t('annonces.deuxPoints', { debut: humeur, fin: chiffres }) : humeur,
     texte: `${echanges} ${phraseCours(s, t)}`,
     source: s.numeroBulletin ? t('annonces.source.bulletin', { n: s.numeroBulletin }) : t('annonces.source.bvmac'),
@@ -61,7 +93,9 @@ function dePaiements(x, p) {
   const n = x.titres.length
   const titre = t(n === 1 ? 'annonces.paiement.titre.1' : 'annonces.paiement.titre.n', { date: dateLongue(x.datePaiement), n })
   return {
+    court: { titre: t(n === 1 ? 'annonces.paiement.court.1' : 'annonces.paiement.court.n', { n }), texte: `${enumerer(x.titres, t)}.` },
     titre,
+    noms: x.titres,
     texte: t(x.avecCapital ? 'annonces.paiement.texte.capital' : 'annonces.paiement.texte', { noms: enumerer(x.titres, t) }),
     source: t('annonces.source.calendrier'),
     lien: { vers: '/calendrier', libelle: t('annonces.lien.calendrier') },
@@ -82,8 +116,12 @@ function deNouveauTitre(x, a, p) {
   }
 }
 
-function deRedigee(r, a, p) {
+export const adresseImage = (id) => `/api/annonces/images/${id}`
+
+function deRedigee(r, p) {
   const anglais = p.langue === 'en' && r.titreEn && r.texteEn
+  // Une suite sans traduction reste en français, sous un titre anglais.
+  const suiteAnglaise = anglais && r.corpsEn
   const titre = anglais ? r.titreEn : r.titre
   const texte = anglais ? r.texteEn : r.texte
   return {
@@ -93,17 +131,20 @@ function deRedigee(r, a, p) {
     langue: p.langue === 'en' && !anglais ? 'fr' : undefined,
     source: r.source,
     lien: r.lienSource ? { href: r.lienSource, libelle: p.t('annonces.lien.source') } : null,
-    image: r.imageId ? `/api/annonces/images/${r.imageId}` : null,
+    corps: suiteAnglaise ? r.corpsEn : (r.corps ?? null),
+    langueCorps: p.langue === 'en' && !suiteAnglaise ? 'fr' : undefined,
+    image: r.imageId ? adresseImage(r.imageId) : null,
     statut: { titre, sousTitre: '', texte },
   }
 }
 
 /**
- * Les mots d'une annonce : { titre, texte, source, lien, image, langue, statut }. preferences : langue, t et les
+ * Les mots d'une annonce : { titre, texte, source, lien, statut }, et selon sa sorte { court } (la ligne du fil),
+ * { image, corps, langue, langueCorps } (écrite) ou { noms } (les obligations payées). preferences : langue, t et les
  * mises en forme (nombre, montant, dateLongue).
  */
 export function direAnnonce(a, preferences) {
-  if (a.redigee) return deRedigee(a.redigee, a, preferences)
+  if (a.redigee) return deRedigee(a.redigee, preferences)
   if (a.seance) return deSeance(a.seance, preferences)
   if (a.paiements) return dePaiements(a.paiements, preferences)
   return deNouveauTitre(a.nouveauTitre, a, preferences)
@@ -111,9 +152,6 @@ export function direAnnonce(a, preferences) {
 
 /** L'image d'une séance porte des chiffres de la BVMAC : proposée seulement si l'administrateur l'a permis. */
 export const statutPermis = (a, imageSeance) => !a.seance || imageSeance
-
-/** L'adresse à partager : la page dont parle l'annonce, ou l'annonce elle-même si elle est écrite. */
-export const adresseAnnonce = (a, dite, origine) => `${origine}${a.redigee ? `/annonces?a=${encodeURIComponent(a.cle)}` : dite.lien.vers}`
 
 /** Coupe un texte en lignes qui tiennent dans la largeur ; mesurer(ligne) rend sa largeur. Au-delà du maximum, « … ». */
 export function couperEnLignes(texte, largeur, maximum, mesurer) {

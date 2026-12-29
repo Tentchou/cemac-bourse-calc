@@ -9,8 +9,10 @@ public sealed record AnnonceDto(
     AnnonceRedigeeDto? Redigee = null, AnnonceSeanceDto? Seance = null,
     AnnoncePaiementsDto? Paiements = null, AnnonceNouveauTitreDto? NouveauTitre = null);
 
+/// <summary>ImageId : la première image. Suite : la page de l'annonce en dit plus.</summary>
 public sealed record AnnonceRedigeeDto(
-    string Titre, string Texte, string? TitreEn, string? TexteEn, string Source, string? LienSource, bool ALaUne, Guid? ImageId);
+    string Titre, string Texte, string? TitreEn, string? TexteEn, string Source, string? LienSource, bool ALaUne,
+    Guid? ImageId, int NombreImages, bool Suite);
 
 /// <summary>Le résumé d'une séance. Montant : null si un montant échangé n'est pas connu.</summary>
 public sealed record AnnonceSeanceDto(

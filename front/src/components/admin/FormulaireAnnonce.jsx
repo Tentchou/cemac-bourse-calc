@@ -1,14 +1,20 @@
-import { CircleAlert, ImagePlus, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { LIEN_MAX, reduireImage, saisieAnnonce, SOURCE_MAX, TEXTE_MAX, TITRE_MAX, verifierAnnonce } from '../../admin/annonces'
+import { CircleAlert, Eye, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { adresseImageAdmin, LIEN_MAX, saisieAnnonce, SOURCE_MAX, suivreImages, TEXTE_MAX, TITRE_MAX, verifierAnnonce } from '../../admin/annonces'
 import { enregistrerAnnonce, supprimerAnnonce } from '../../api/admin'
 import { usePreferences } from '../../contexte/Preferences'
 import { CATEGORIES } from '../annonces/annonces'
+import { decouperCorps } from '../annonces/corps'
+import CorpsAnnonce, { ImageAnnonce } from '../annonces/CorpsAnnonce'
 import Bouton from '../ui/Bouton'
 import Carte from '../ui/Carte'
 import Champ from '../ui/Champ'
 import ChampChoix from '../ui/ChampChoix'
+import Panneau from '../ui/Panneau'
 import ZoneTexte from '../ui/ZoneTexte'
+import { titresService, useRequete } from '../../services'
+import ImagesAnnonce from './ImagesAnnonce'
+import SuiteAnnonce from './SuiteAnnonce'
 
 function Coche({ libelle, erreur, ...entree }) {
   return (
@@ -30,25 +36,26 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
   const [message, setMessage] = useState(null)
   const [envoi, setEnvoi] = useState(null) // 'publier', 'brouillon' ou 'supprimer'
   const [confirmation, setConfirmation] = useState(false)
-  const [survol, setSurvol] = useState(false)
-  const fichier = useRef(null)
+  const [apercu, setApercu] = useState(false)
+  const titres = useRequete((signal) => titresService.lister(signal), [])
 
   const changer = (champ, valeur) => {
     setSaisie((s) => ({ ...s, [champ]: valeur }))
     setErreurs((e) => ({ ...e, [champ]: undefined }))
   }
+  function changerImages(images) {
+    setSaisie((s) => ({
+      ...s,
+      images,
+      corps: suivreImages(s.corps, s.images, images),
+      corpsEn: suivreImages(s.corpsEn, s.images, images),
+      // Une image de plus : le droit de l'utiliser est redemandé.
+      droitImage: images.length > s.images.length ? false : s.droitImage,
+    }))
+    setErreurs((e) => ({ ...e, images: undefined }))
+  }
   const erreurDe = (champ) => (erreurs[champ] ? t(erreurs[champ]) : undefined)
   const texte = (champ) => ({ value: saisie[champ], onChange: (e) => changer(champ, e.target.value), erreur: erreurDe(champ) })
-
-  async function choisirImage(choisi) {
-    if (!choisi) return
-    try {
-      changer('image', { dataUrl: await reduireImage(choisi) })
-      changer('droitImage', false)
-    } catch {
-      setErreurs((e) => ({ ...e, image: 'admin.annonces.err.image' }))
-    }
-  }
 
   async function agir(nom, action) {
     if (envoi) return
@@ -65,7 +72,7 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
   }
 
   function enregistrer(publier) {
-    const verifie = verifierAnnonce(saisie, publier, annonce)
+    const verifie = verifierAnnonce(saisie, publier)
     if (verifie.erreurs) {
       setErreurs(verifie.erreurs)
       return
@@ -73,7 +80,7 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
     agir(publier ? 'publier' : 'brouillon', () => enregistrerAnnonce(annonce?.id, verifie.commande))
   }
 
-  const apercu = saisie.image?.dataUrl ?? (saisie.image ? `/api/admin/annonces/images/${saisie.image.id}` : null)
+  const images = saisie.images.map((i) => ({ src: adresseImageAdmin(i), legende: i.legende }))
 
   return (
     <Carte as="section" aria-labelledby="annonce-formulaire" className="!p-4 sm:!p-6">
@@ -88,38 +95,27 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
         />
         <Champ libelle={t('admin.annonces.f.titre')} maxLength={TITRE_MAX} {...texte('titre')} />
         <ZoneTexte libelle={t('admin.annonces.f.texte')} maxLength={TEXTE_MAX} {...texte('texte')} />
-        <Champ libelle={t('admin.annonces.f.source')} aide={t('admin.annonces.f.source.aide')} maxLength={SOURCE_MAX} {...texte('source')} />
-        <Champ libelle={t('admin.annonces.f.lienSource')} type="url" inputMode="url" placeholder="https://" maxLength={LIEN_MAX} {...texte('lienSource')} />
 
-        <div>
-          <p className="mb-2 text-sm font-medium">{t('admin.annonces.f.image')}</p>
-          {apercu ? (
-            <div className="relative overflow-hidden rounded-2xl border border-bordure">
-              <img src={apercu} alt={t('admin.annonces.image.apercu')} className="aspect-video w-full bg-voile object-cover" />
-              <Bouton taille="petite" icone={Trash2} className="absolute right-3 bottom-3" onClick={() => changer('image', null)}>
-                {t('admin.annonces.image.retirer')}
-              </Bouton>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => fichier.current?.click()}
-              onDragOver={(e) => { e.preventDefault(); setSurvol(true) }}
-              onDragLeave={() => setSurvol(false)}
-              onDrop={(e) => { e.preventDefault(); setSurvol(false); choisirImage(e.dataTransfer.files[0]) }}
-              className={`flex w-full flex-col items-center gap-1 rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-texte-2 transition-colors hover:border-action hover:text-texte focus-visible:ring-2 focus-visible:ring-action focus-visible:outline-none ${survol ? 'border-action bg-action/8' : 'border-bordure-champ'}`}
-            >
-              <ImagePlus aria-hidden="true" className="size-6" strokeWidth={1.75} />
-              {t('admin.annonces.image.choisir')}
-              <span className="text-xs">{t('admin.annonces.image.aide')}</span>
-            </button>
-          )}
-          <input ref={fichier} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { choisirImage(e.target.files[0]); e.target.value = '' }} />
-          {erreurs.image && <p role="alert" className="mt-2 text-xs text-erreur">{t(erreurs.image)}</p>}
-        </div>
-        {saisie.image?.dataUrl && (
+        <ImagesAnnonce
+          images={saisie.images}
+          erreur={erreurs.images}
+          onChange={changerImages}
+          onErreur={(cle) => setErreurs((e) => ({ ...e, images: cle }))}
+        />
+        {saisie.images.some((i) => i.dataUrl) && (
           <Coche libelle={t('admin.annonces.droit')} checked={saisie.droitImage} onChange={(e) => changer('droitImage', e.target.checked)} erreur={erreurDe('droitImage')} />
         )}
+        <SuiteAnnonce libelle={t('admin.annonces.f.corps')} valeur={saisie.corps} onChange={(v) => changer('corps', v)} nombreImages={saisie.images.length} />
+        <Champ libelle={t('admin.annonces.f.source')} aide={t('admin.annonces.f.source.aide')} maxLength={SOURCE_MAX} {...texte('source')} />
+        <Champ libelle={t('admin.annonces.f.lienSource')} type="url" inputMode="url" placeholder="https://" maxLength={LIEN_MAX} {...texte('lienSource')} />
+        <ChampChoix
+          libelle={t('admin.annonces.f.titreId')}
+          aide={t('admin.annonces.f.titreId.aide')}
+          vide={t('admin.annonces.f.titreId.aucun')}
+          options={(titres.donnees ?? []).map((x) => ({ valeur: x.id, libelle: x.nom }))}
+          value={saisie.titreId}
+          onChange={(e) => changer('titreId', e.target.value)}
+        />
         <Coche libelle={t('admin.annonces.aLaUne')} checked={saisie.aLaUne} onChange={(e) => changer('aLaUne', e.target.checked)} />
 
         <details className="rounded-2xl border border-bordure px-4 py-3" open={Boolean(annonce?.titreEn) || Boolean(erreurs.titreEn || erreurs.texteEn) || undefined}>
@@ -127,6 +123,7 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
           <div className="mt-4 flex flex-col gap-4">
             <Champ libelle={t('admin.annonces.f.titreEn')} lang="en" maxLength={TITRE_MAX} {...texte('titreEn')} />
             <ZoneTexte libelle={t('admin.annonces.f.texteEn')} lang="en" rows={3} maxLength={TEXTE_MAX} {...texte('texteEn')} />
+            <SuiteAnnonce libelle={t('admin.annonces.f.corpsEn')} langue="en" valeur={saisie.corpsEn} onChange={(v) => changer('corpsEn', v)} nombreImages={saisie.images.length} />
           </div>
         </details>
 
@@ -155,6 +152,7 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
             <Bouton chargement={envoi === 'brouillon'} disabled={Boolean(envoi)} onClick={() => enregistrer(false)} className="max-sm:flex-1">
               {t(annonce?.publiee ? 'admin.annonces.depublier' : 'admin.annonces.brouillon')}
             </Bouton>
+            <Bouton icone={Eye} onClick={() => setApercu(true)} className="max-sm:w-full">{t('admin.annonces.apercu')}</Bouton>
             {annonce && (
               <>
                 <Bouton variante="fantome" disabled={Boolean(envoi)} onClick={onAnnuler}>{t('admin.annuler')}</Bouton>
@@ -164,6 +162,18 @@ export default function FormulaireAnnonce({ annonce, onFini, onAnnuler, onSessio
           </div>
         )}
       </form>
+      <Panneau ouvert={apercu} onFermer={() => setApercu(false)} titre={t('admin.annonces.apercu')} aide={t('admin.annonces.apercu.aide')} large>
+        <article className="mx-auto flex max-w-[44rem] flex-col gap-5">
+          <h3 className="text-2xl leading-tight font-extrabold break-words sm:text-3xl">{saisie.titre || t('admin.annonces.f.titre')}</h3>
+          <p className="text-lg leading-relaxed break-words whitespace-pre-line">{saisie.texte}</p>
+          <CorpsAnnonce blocs={decouperCorps(saisie.corps)} images={images} onAgrandir={() => {}} />
+          {images.length > 0 && (
+            <div className="grid grid-cols-2 items-start gap-3 border-t border-bordure pt-5 sm:grid-cols-3">
+              {images.map((image) => <ImageAnnonce key={image.src} image={image} onAgrandir={() => {}} />)}
+            </div>
+          )}
+        </article>
+      </Panneau>
     </Carte>
   )
 }

@@ -19,8 +19,8 @@ namespace CemacBourseCalc.Api.Controllers.Admin;
 [Authorize(Policy = SecuriteAdmin.PolitiqueAdmin)]
 public sealed class AnnoncesAdminController(ISender mediator) : ControleurAdmin
 {
-    /// <summary>L'image (1 Mo au plus) voyage en base64 dans le JSON : un tiers de plus, et le texte.</summary>
-    private const long TailleRequeteMaximum = 1_500_000;
+    /// <summary>Cinq images (1 Mo au plus chacune) voyagent en base64 dans le JSON : un tiers de plus, et le texte.</summary>
+    private const long TailleRequeteMaximum = 7_000_000;
 
     [HttpGet]
     public async Task<ActionResult<AnnoncesAdminDto>> Lister(CancellationToken ct) => Ok(await mediator.Send(new ListerAnnoncesAdminQuery(), ct));

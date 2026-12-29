@@ -12,6 +12,9 @@ public sealed class ImageAnnonceConfiguration : IEntityTypeConfiguration<ImageAn
         b.HasKey(i => i.Id);
         b.Property(i => i.Id).ValueGeneratedNever();
         b.Property(i => i.TypeMime).HasMaxLength(20).IsRequired();
+        b.Property(i => i.Legende).HasMaxLength(ImageAnnonce.LegendeMaximum);
         b.Property(i => i.Contenu).IsRequired();
+
+        b.HasIndex(i => new { i.AnnonceId, i.Ordre });
     }
 }

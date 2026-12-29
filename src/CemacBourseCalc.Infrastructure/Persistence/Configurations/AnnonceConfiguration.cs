@@ -1,5 +1,6 @@
 using CemacBourseCalc.Domain.Administration;
 using CemacBourseCalc.Domain.Annonces;
+using CemacBourseCalc.Domain.Titres;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -23,12 +24,15 @@ public sealed class AnnonceConfiguration : IEntityTypeConfiguration<Annonce>
         b.Property(a => a.Texte).HasMaxLength(Annonce.TexteMaximum).IsRequired();
         b.Property(a => a.TitreEn).HasMaxLength(Annonce.TitreMaximum);
         b.Property(a => a.TexteEn).HasMaxLength(Annonce.TexteMaximum);
+        b.Property(a => a.Corps).HasMaxLength(Annonce.CorpsMaximum);
+        b.Property(a => a.CorpsEn).HasMaxLength(Annonce.CorpsMaximum);
         b.Property(a => a.Source).HasMaxLength(Annonce.SourceMaximum).IsRequired();
         b.Property(a => a.LienSource).HasMaxLength(Annonce.LienMaximum);
         b.Property(a => a.ALaUne).HasColumnName("a_la_une");
 
         b.HasOne<Administrateur>().WithMany().HasForeignKey(a => a.ModifieeParId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(a => a.Image).WithOne().HasForeignKey<ImageAnnonce>(i => i.AnnonceId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne<Titre>().WithMany().HasForeignKey(a => a.TitreId).OnDelete(DeleteBehavior.SetNull);
+        b.HasMany(a => a.Images).WithOne().HasForeignKey(i => i.AnnonceId).OnDelete(DeleteBehavior.Cascade);
 
         // La page publique : les dernières annonces publiées.
         b.HasIndex(a => a.PublieeLe).HasFilter($"statut = '{nameof(StatutAnnonce.Publiee)}'");

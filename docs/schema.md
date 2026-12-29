@@ -125,13 +125,17 @@ erDiagram
         uuid id PK
         varchar categorie "Marche Paiement Societe Institution Info"
         varchar titre
-        varchar texte
+        varchar texte "le résumé"
+        varchar corps "la suite, facultative"
         varchar source
+        uuid titre_id FK "facultatif"
         varchar statut "Brouillon Publiee"
     }
     annonce_image {
         uuid id PK
-        uuid annonce_id FK "une image par annonce"
+        uuid annonce_id FK "cinq images au plus"
+        int ordre
+        varchar legende
         varchar type_mime
         bytea contenu "1 Mo au plus"
     }
@@ -140,7 +144,8 @@ erDiagram
         uuid masquee_par_id FK
         timestamptz masquee_le
     }
-    annonce ||--o| annonce_image : illustre
+    annonce ||--o{ annonce_image : illustre
+    titre |o--o{ annonce : concerne
 ```
 
 ## Données initiales

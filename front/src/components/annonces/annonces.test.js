@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as format from '../../i18n/format.js'
 import { en, fr } from '../../i18n/textes.js'
-import { adresseAnnonce, categoriesPresentes, couperEnLignes, direAnnonce, enumerer, statutPermis } from './annonces.js'
+import { categoriesPresentes, cheminAnnonce, couperEnLignes, direAnnonce, enumerer, lireAdresse, parMois, statutPermis } from './annonces.js'
 
 const preferences = (langue) => ({
   langue,
@@ -52,9 +52,38 @@ test("l'image d'une séance attend l'accord ; les autres non", () => {
   assert.equal(statutPermis(ecrite, false), true)
 })
 
-test('le lien partagé mène à la page de l’annonce', () => {
-  assert.equal(adresseAnnonce(seance, direAnnonce(seance, preferences('fr')), 'https://s.test'), 'https://s.test/marche?date=2026-12-24')
-  assert.equal(adresseAnnonce(ecrite, direAnnonce(ecrite, preferences('fr')), 'https://s.test'), 'https://s.test/annonces?a=annonce%3A1')
+const ID = '01a2c122-7594-7a5b-a391-e20074697ace'
+
+test('chaque annonce a sa page ; son adresse se relit', () => {
+  assert.equal(cheminAnnonce({ cle: `annonce:${ID}` }), `/annonces/${ID}`)
+  assert.deepEqual(lireAdresse(ID), { cle: `annonce:${ID}`, id: ID })
+  assert.equal(cheminAnnonce(seance), '/annonces/seance-2026-12-24')
+  assert.deepEqual(lireAdresse('seance-2026-12-24'), { cle: 'seance:2026-12-24', repli: '/marche?date=2026-12-24' })
+  assert.equal(lireAdresse('paiement-2026-12-30').repli, '/calendrier')
+  assert.deepEqual(lireAdresse(`titre-${ID}`), { cle: `titre:${ID}`, repli: `/titres/${ID}` })
+  assert.equal(lireAdresse('nimporte-quoi'), null)
+})
+
+test('le fil range par mois ; un paiement est au jour où il est payé', () => {
+  const janvier = { ...paiement, cle: 'paiement:2027-01-01', date: '2026-12-30', paiements: { ...paiement.paiements, datePaiement: '2027-01-01' } }
+  assert.deepEqual(parMois([janvier, ecrite, paiement, seance]).map((m) => [m.mois, m.annonces.map((a) => a.cle)]), [
+    ['2027-01', ['paiement:2027-01-01']],
+    ['2026-12', ['paiement:2026-12-30', 'annonce:1', 'seance:2026-12-24']],
+  ])
+})
+
+test('la ligne du fil est courte', () => {
+  const d = direAnnonce(seance, preferences('fr'))
+  assert.equal(d.court.titre, 'Séance calme : 3 transactions')
+  assert.equal(espaces(d.court.texte), '994 500 FCFA échangés. Aucun cours n’a changé.')
+  assert.equal(direAnnonce(paiement, preferences('fr')).court.titre, 'Coupons prévus pour 5 obligations')
+})
+
+test('une suite sans traduction reste en français, annoncée comme telle', () => {
+  const longue = { ...ecrite, redigee: { ...ecrite.redigee, titreEn: 'Notice', texteEn: 'Text', corps: 'La suite' } }
+  const en = direAnnonce(longue, preferences('en'))
+  assert.deepEqual([en.titre, en.langue, en.corps, en.langueCorps], ['Notice', undefined, 'La suite', 'fr'])
+  assert.equal(direAnnonce({ ...longue, redigee: { ...longue.redigee, corpsEn: 'More' } }, preferences('en')).corps, 'More')
 })
 
 test('les pilules suivent les annonces présentes', () => {

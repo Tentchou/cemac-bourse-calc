@@ -194,6 +194,16 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("categorie");
 
+                    b.Property<string>("Corps")
+                        .HasMaxLength(12000)
+                        .HasColumnType("character varying(12000)")
+                        .HasColumnName("corps");
+
+                    b.Property<string>("CorpsEn")
+                        .HasMaxLength(12000)
+                        .HasColumnType("character varying(12000)")
+                        .HasColumnName("corps_en");
+
                     b.Property<string>("LienSource")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -245,6 +255,10 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("titre_en");
 
+                    b.Property<Guid?>("TitreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("titre_id");
+
                     b.HasKey("Id")
                         .HasName("pk_annonce");
 
@@ -254,6 +268,9 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                     b.HasIndex("PublieeLe")
                         .HasDatabaseName("ix_annonce_publiee_le")
                         .HasFilter("statut = 'Publiee'");
+
+                    b.HasIndex("TitreId")
+                        .HasDatabaseName("ix_annonce_titre_id");
 
                     b.ToTable("annonce", null, t =>
                         {
@@ -304,6 +321,15 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("contenu");
 
+                    b.Property<string>("Legende")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("legende");
+
+                    b.Property<int>("Ordre")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordre");
+
                     b.Property<string>("TypeMime")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -313,9 +339,8 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_annonce_image");
 
-                    b.HasIndex("AnnonceId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_annonce_image_annonce_id");
+                    b.HasIndex("AnnonceId", "Ordre")
+                        .HasDatabaseName("ix_annonce_image_annonce_id_ordre");
 
                     b.ToTable("annonce_image", null, t =>
                         {
@@ -926,6 +951,12 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_annonce_administrateur_modifiee_par_id");
+
+                    b.HasOne("CemacBourseCalc.Domain.Titres.Titre", null)
+                        .WithMany()
+                        .HasForeignKey("TitreId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_annonce_titres_titre_id");
                 });
 
             modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.AnnonceMasquee", b =>
@@ -941,8 +972,8 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.ImageAnnonce", b =>
                 {
                     b.HasOne("CemacBourseCalc.Domain.Annonces.Annonce", null)
-                        .WithOne("Image")
-                        .HasForeignKey("CemacBourseCalc.Domain.Annonces.ImageAnnonce", "AnnonceId")
+                        .WithMany("Images")
+                        .HasForeignKey("AnnonceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_annonce_image_annonce_annonce_id");
@@ -1029,7 +1060,7 @@ namespace CemacBourseCalc.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CemacBourseCalc.Domain.Annonces.Annonce", b =>
                 {
-                    b.Navigation("Image");
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

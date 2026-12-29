@@ -1,3 +1,4 @@
+using CemacBourseCalc.Application.Annonces.Common;
 using CemacBourseCalc.Application.Annonces.Dtos;
 using CemacBourseCalc.Application.Annonces.Interfaces;
 using CemacBourseCalc.Domain.Annonces;
@@ -12,13 +13,19 @@ public sealed class AnnoncesLecture(NpgsqlDataSource source) : IAnnoncesLecture
 {
     private const string Colonnes = $"""
         a.id AS Id, a.categorie AS Categorie, a.titre AS Titre, a.texte AS Texte, a.titre_en AS TitreEn, a.texte_en AS TexteEn,
-        a.source AS Source, a.lien_source AS LienSource, a.a_la_une AS ALaUne,
-        (a.statut = '{nameof(StatutAnnonce.Publiee)}') AS Publiee, a.publiee_le AS PublieeLe, a.modifiee_le AS ModifieeLe, i.id AS ImageId
+        a.source AS Source, a.lien_source AS LienSource, a.a_la_une AS ALaUne, a.publiee_le AS PublieeLe
+        """;
+
+    private const string ColonnesEntieres = $"""
+        {Colonnes}, a.corps AS Corps, a.corps_en AS CorpsEn, a.titre_id AS TitreId, a.modifiee_le AS ModifieeLe,
+        (a.statut = '{nameof(StatutAnnonce.Publiee)}') AS Publiee
         """;
 
     private const string SqlPubliees = $"""
-        SELECT {Colonnes}
-        FROM annonce a LEFT JOIN annonce_image i ON i.annonce_id = a.id
+        SELECT {Colonnes}, (a.corps IS NOT NULL) AS Suite,
+               (SELECT i.id FROM annonce_image i WHERE i.annonce_id = a.id ORDER BY i.ordre LIMIT 1) AS ImageId,
+               (SELECT COUNT(*)::int FROM annonce_image i WHERE i.annonce_id = a.id) AS NombreImages
+        FROM annonce a
         WHERE a.statut = '{nameof(StatutAnnonce.Publiee)}' AND a.id IN (
             (SELECT id FROM annonce WHERE statut = '{nameof(StatutAnnonce.Publiee)}' ORDER BY publiee_le DESC LIMIT @Maximum)
             UNION
@@ -26,9 +33,15 @@ public sealed class AnnoncesLecture(NpgsqlDataSource source) : IAnnoncesLecture
         """;
 
     private const string SqlToutes = $"""
-        SELECT {Colonnes}
-        FROM annonce a LEFT JOIN annonce_image i ON i.annonce_id = a.id
-        ORDER BY a.modifiee_le DESC
+        SELECT {ColonnesEntieres} FROM annonce a ORDER BY a.modifiee_le DESC;
+        SELECT i.annonce_id AS AnnonceId, i.id AS Id, i.legende AS Legende FROM annonce_image i ORDER BY i.annonce_id, i.ordre
+        """;
+
+    private const string SqlUne = $"""
+        SELECT {ColonnesEntieres}, t.nom AS TitreNom
+        FROM annonce a LEFT JOIN titre t ON t.id = a.titre_id
+        WHERE a.id = @Id AND a.statut = '{nameof(StatutAnnonce.Publiee)}';
+        SELECT i.annonce_id AS AnnonceId, i.id AS Id, i.legende AS Legende FROM annonce_image i WHERE i.annonce_id = @Id ORDER BY i.ordre
         """;
 
     // La première séance d'un titre : une ligne par titre, par l'index unique (titre_id, date_seance).
@@ -48,9 +61,33 @@ public sealed class AnnoncesLecture(NpgsqlDataSource source) : IAnnoncesLecture
         WHERE i.id = @ImageId AND (NOT @PublieesSeulement OR a.statut = '{nameof(StatutAnnonce.Publiee)}')
         """;
 
-    public Task<IReadOnlyList<AnnonceAdminDto>> PublieesAsync(int maximum, CancellationToken ct) => ListerAsync(SqlPubliees, new { Maximum = maximum }, ct);
+    public async Task<IReadOnlyList<AnnoncePublieeLue>> PublieesAsync(int maximum, CancellationToken ct)
+    {
+        await using var connexion = await source.OpenConnectionAsync(ct);
+        var lignes = await connexion.QueryAsync<Ligne>(new CommandDefinition(SqlPubliees, new { Maximum = maximum }, cancellationToken: ct));
+        return lignes.Select(l => new AnnoncePublieeLue(l.Id, l.Categorie, l.Titre, l.Texte, l.TitreEn, l.TexteEn, l.Source, l.LienSource,
+            l.ALaUne, Utc(l.PublieeLe!.Value), l.ImageId, l.NombreImages, l.Suite)).ToList();
+    }
 
-    public Task<IReadOnlyList<AnnonceAdminDto>> ToutesAsync(CancellationToken ct) => ListerAsync(SqlToutes, null, ct);
+    public async Task<IReadOnlyList<AnnonceAdminDto>> ToutesAsync(CancellationToken ct)
+    {
+        await using var connexion = await source.OpenConnectionAsync(ct);
+        await using var lecture = await connexion.QueryMultipleAsync(new CommandDefinition(SqlToutes, cancellationToken: ct));
+        var lignes = await lecture.ReadAsync<Ligne>();
+        var images = (await lecture.ReadAsync<LigneImage>()).ToLookup(i => i.AnnonceId);
+        return lignes.Select(l => new AnnonceAdminDto(l.Id, l.Categorie, l.Titre, l.Texte, l.Corps, l.TitreEn, l.TexteEn, l.CorpsEn, l.Source, l.LienSource,
+            l.TitreId, l.ALaUne, l.Publiee, l.PublieeLe is { } p ? Utc(p) : null, Utc(l.ModifieeLe), References(images[l.Id]))).ToList();
+    }
+
+    public async Task<AnnonceEntiereDto?> LireAsync(Guid id, CancellationToken ct)
+    {
+        await using var connexion = await source.OpenConnectionAsync(ct);
+        await using var lecture = await connexion.QueryMultipleAsync(new CommandDefinition(SqlUne, new { Id = id }, cancellationToken: ct));
+        if (await lecture.ReadSingleOrDefaultAsync<Ligne>() is not { } l) return null;
+        var images = await lecture.ReadAsync<LigneImage>();
+        return new AnnonceEntiereDto(l.Id, l.Categorie, HeureMarche.Jour(Utc(l.PublieeLe!.Value)), l.Titre, l.Texte, l.Corps, l.TitreEn, l.TexteEn, l.CorpsEn,
+            l.Source, l.LienSource, References(images), l.TitreId is { } titre ? new TitreAnnonceDto(titre, l.TitreNom!) : null);
+    }
 
     public async Task<IReadOnlySet<string>> ClesMasqueesAsync(CancellationToken ct)
     {
@@ -81,13 +118,7 @@ public sealed class AnnoncesLecture(NpgsqlDataSource source) : IAnnoncesLecture
             SqlImage, new { ImageId = imageId, PublieesSeulement = publieesSeulement }, cancellationToken: ct));
     }
 
-    private async Task<IReadOnlyList<AnnonceAdminDto>> ListerAsync(string sql, object? parametres, CancellationToken ct)
-    {
-        await using var connexion = await source.OpenConnectionAsync(ct);
-        var lignes = await connexion.QueryAsync<Ligne>(new CommandDefinition(sql, parametres, cancellationToken: ct));
-        return lignes.Select(l => new AnnonceAdminDto(l.Id, l.Categorie, l.Titre, l.Texte, l.TitreEn, l.TexteEn, l.Source, l.LienSource,
-            l.ALaUne, l.Publiee, l.PublieeLe is { } p ? Utc(p) : null, Utc(l.ModifieeLe), l.ImageId)).ToList();
-    }
+    private static List<ImageAnnonceRefDto> References(IEnumerable<LigneImage> images) => images.Select(i => new ImageAnnonceRefDto(i.Id, i.Legende)).ToList();
 
     private static DateTimeOffset Utc(DateTime d) => new(DateTime.SpecifyKind(d, DateTimeKind.Utc));
 
@@ -106,6 +137,19 @@ public sealed class AnnoncesLecture(NpgsqlDataSource source) : IAnnoncesLecture
         public DateTime? PublieeLe { get; init; }
         public DateTime ModifieeLe { get; init; }
         public Guid? ImageId { get; init; }
+        public int NombreImages { get; init; }
+        public bool Suite { get; init; }
+        public string? Corps { get; init; }
+        public string? CorpsEn { get; init; }
+        public Guid? TitreId { get; init; }
+        public string? TitreNom { get; init; }
+    }
+
+    private sealed class LigneImage
+    {
+        public Guid AnnonceId { get; init; }
+        public Guid Id { get; init; }
+        public string? Legende { get; init; }
     }
 
     private sealed class LigneTitre

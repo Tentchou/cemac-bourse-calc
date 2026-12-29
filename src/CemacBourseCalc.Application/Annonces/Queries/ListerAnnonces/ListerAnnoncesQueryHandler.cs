@@ -30,8 +30,8 @@ public sealed class ListerAnnoncesQueryHandler(
         var annonces = redigees
             .OrderByDescending(a => a.PublieeLe)
             .Select(a => new AnnonceDto(
-                $"annonce:{a.Id}", a.Categorie, HeureMarche.Jour(a.PublieeLe!.Value),
-                Redigee: new AnnonceRedigeeDto(a.Titre, a.Texte, a.TitreEn, a.TexteEn, a.Source, a.LienSource, a.Id == aLaUne, a.ImageId)))
+                $"annonce:{a.Id}", a.Categorie, HeureMarche.Jour(a.PublieeLe),
+                Redigee: new AnnonceRedigeeDto(a.Titre, a.Texte, a.TitreEn, a.TexteEn, a.Source, a.LienSource, a.Id == aLaUne, a.ImageId, a.NombreImages, a.Suite)))
             .Concat(calculees.Where(a => !masquees.Contains(a.Cle)))
             .OrderByDescending(a => a.Redigee?.ALaUne ?? false)
             .ThenByDescending(a => a.Date)

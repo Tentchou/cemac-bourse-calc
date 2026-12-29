@@ -13,6 +13,6 @@ export const LIENS = [
 /** Pied de page et menu du téléphone : les pages du menu, puis les annonces et « À propos » (le menu d'ordinateur est plein). */
 export const LIENS_COMPLETS = [
   ...LIENS,
-  { vers: '/annonces', cle: 'nav.annonces', icone: Megaphone, pages: ['annonces'] },
+  { vers: '/annonces', cle: 'nav.annonces', icone: Megaphone, pages: ['annonces', 'annonce'] },
   { vers: '/a-propos', cle: 'nav.apropos', icone: Info, pages: ['apropos'] },
 ]

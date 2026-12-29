@@ -17,8 +17,14 @@ public sealed class CreerAnnonceCommandHandler(
     {
         if (courant.Id is not { } auteur) return Result<Guid>.Echec(Journal.MessageSessionRequise);
 
+        if (c.TitreId is { } titre && !await annonces.TitreExisteAsync(titre, cancellationToken)) return Result<Guid>.Echec(SaisieAnnonce.MessageTitreIntrouvable);
+
         var annonce = new Annonce(c.Contenu(), c.Publier, auteur, horloge.GetUtcNow());
-        if (c.Image is { } image) annonce.MettreImage(new ImageAnnonce(annonce.Id, image));
+        if (c.Images is { } saisies)
+        {
+            if (saisies.Assembler(annonce) is not { } images) return Result<Guid>.Echec(SaisieAnnonce.MessageImageIntrouvable);
+            annonce.DefinirImages(images);
+        }
 
         annonces.Ajouter(annonce);
         journal.Noter(auteur, Journal.Creation, Journal.EntiteAnnonce, annonce.Id.ToString(), null, annonce.PourJournal());

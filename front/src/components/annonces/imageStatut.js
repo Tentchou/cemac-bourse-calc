@@ -9,6 +9,8 @@ const HAUTEUR = 1920
 const MARGE = 80
 const UTILE = LARGEUR - 2 * MARGE
 const HAUT_PHOTO = 780
+/** Sous le nom que WhatsApp écrit en haut du statut. */
+const HAUT_LIBRE = 130
 const ORANGE = '#ffb877'
 
 function chargerImage(adresse) {
@@ -18,6 +20,28 @@ function chargerImage(adresse) {
     image.onerror = () => rejeter(new Error('image'))
     image.src = adresse
   })
+}
+
+/** L'image, entière et au centre, sur elle-même floue : pour une photo plus haute que sa zone. */
+function poserEntiere(ctx, image) {
+  // Le flou vient d'une copie minuscule, agrandie : le filtre « blur » d'un canvas manque sur les iPhone anciens.
+  const petite = document.createElement('canvas')
+  petite.width = 11
+  petite.height = 8
+  couvrir(petite.getContext('2d'), image, 0, 0, petite.width, petite.height)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(petite, 0, 0, LARGEUR, HAUT_PHOTO)
+  ctx.fillStyle = 'rgba(20, 33, 61, 0.45)'
+  ctx.fillRect(0, 0, LARGEUR, HAUT_PHOTO)
+  const h = HAUT_PHOTO - HAUT_LIBRE - 30
+  const l = (h * image.naturalWidth) / image.naturalHeight
+  const x = (LARGEUR - l) / 2
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(x, HAUT_LIBRE, l, h, 24)
+  ctx.clip()
+  ctx.drawImage(image, x, HAUT_LIBRE, l, h)
+  ctx.restore()
 }
 
 /** Remplit la zone sans déformer : ce qui dépasse est coupé, le centre est gardé. */
@@ -41,9 +65,10 @@ export async function dessinerStatut(contenu) {
 
   let y = 190
   if (photo) {
-    // Une photo large est montrée entière, posée au bas de sa zone ; seule une photo haute est coupée.
-    const haut = Math.min(HAUT_PHOTO, (LARGEUR * photo.naturalHeight) / photo.naturalWidth)
-    couvrir(ctx, photo, 0, HAUT_PHOTO - haut, LARGEUR, haut)
+    // Toujours entière : une photo large se pose au bas de sa zone, sur toute la largeur.
+    const haut = (LARGEUR * photo.naturalHeight) / photo.naturalWidth
+    if (haut > HAUT_PHOTO) poserEntiere(ctx, photo)
+    else ctx.drawImage(photo, 0, HAUT_PHOTO - haut, LARGEUR, haut)
     y = HAUT_PHOTO + 60
   }
   ctx.drawImage(logo, MARGE, y, 72, 72)
@@ -65,7 +90,7 @@ export async function dessinerStatut(contenu) {
   paragraphe(contenu.titre, { taille: 76, poids: 800, couleur: COULEURS.texte, interligne: 90, maximum: photo ? 4 : 5 })
   y += 10
   if (contenu.sousTitre) paragraphe(contenu.sousTitre, { taille: 40, poids: 400, couleur: COULEURS.texte2, interligne: 56, maximum: 1 })
-  if (contenu.texte) paragraphe(contenu.texte, { taille: 42, poids: 400, couleur: COULEURS.texte2, interligne: 62, maximum: photo ? 5 : 9 })
+  if (contenu.texte) paragraphe(contenu.texte, { taille: 42, poids: 400, couleur: COULEURS.texte2, interligne: 62, maximum: Math.max(1, Math.min(9, Math.floor((HAUTEUR - 330 - y) / 62) + 1)) })
 
   if (contenu.lignes?.length) {
     y += 20
