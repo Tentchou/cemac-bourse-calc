@@ -314,8 +314,8 @@ export default function Vitrine() {
           <div className="flex flex-wrap gap-2">
             <LienInstitution code="bvmac" role />
             <LienInstitution code="cosumaf" role />
-            <LienInstitution code="bvmac" />
-            <LienInstitution code="cosumaf" />
+            <LienInstitution code="cemac" />
+            <LienInstitution code="cobac" role forme="ligne" />
           </div>
         </Carte>
       </Section>

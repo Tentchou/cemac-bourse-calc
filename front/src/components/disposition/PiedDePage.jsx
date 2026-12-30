@@ -63,22 +63,22 @@ export default function PiedDePage() {
 
         <div>
           <TitreColonne>{t('pied.sources')}</TitreColonne>
-          <ul className="flex flex-col items-start gap-2">
-            <li>
-              <LienInstitution code="bvmac" role />
-            </li>
-            <li>
-              <LienInstitution code="cosumaf" role />
-            </li>
-          </ul>
-          <TitreColonne className="mt-6">{t('pied.zone')}</TitreColonne>
-          <ul className="flex flex-col items-start gap-2">
-            {['cemac', 'beac', 'cobac'].map((code) => (
+          <ul className="flex flex-col gap-2">
+            {['bvmac', 'cosumaf'].map((code) => (
               <li key={code}>
-                <LienInstitution code={code} role />
+                <LienInstitution code={code} role forme="ligne" />
               </li>
             ))}
           </ul>
+          <TitreColonne className="mt-6">{t('pied.zone')}</TitreColonne>
+          <ul className="flex flex-col gap-2">
+            {['cemac', 'beac', 'cobac'].map((code) => (
+              <li key={code}>
+                <LienInstitution code={code} role forme="ligne" />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-xs leading-5">{t('pied.logos')}</p>
         </div>
       </div>
 

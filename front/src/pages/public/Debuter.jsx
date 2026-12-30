@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  ArrowUpRight,
   BookA,
   Calculator,
   ChartNoAxesCombined,
@@ -20,6 +19,7 @@ import { actionLaMoinsChere, filtrerLexique, fraisAchat, nominalCourant } from '
 import { Page, Section } from '../../components/mise-en-page/MiseEnPage'
 import Bouton from '../../components/ui/Bouton'
 import Carte from '../../components/ui/Carte'
+import LienInstitution from '../../components/ui/LienInstitution'
 import { Forme } from '../../components/ui/Squelettes'
 import { usePreferences } from '../../contexte/Preferences'
 import { LEXIQUE } from '../../i18n/debuter'
@@ -27,7 +27,6 @@ import { useReferencement } from '../../referencement/useReferencement'
 import { useRoute } from '../../routeur/Routeur'
 import { calculsService, titresService, useRequete } from '../../services'
 
-const LISTE_COSUMAF = 'https://www.cosumaf.org/'
 const EXEMPLE_ACHAT = 100_000
 
 const SOMMAIRE = [
@@ -106,7 +105,7 @@ export default function Debuter() {
   }
 
   const etapes = [
-    { cle: 'debuter.e1', icone: Landmark, lien: { href: LISTE_COSUMAF, texte: t('debuter.e1.lien') } },
+    { cle: 'debuter.e1', icone: Landmark, lien: { institution: 'cosumaf', texte: t('debuter.e1.lien') } },
     { cle: 'debuter.e2', icone: Signpost },
     { cle: 'debuter.e3', icone: Calculator, lien: { vers: '/', texte: t('debuter.e3.lien') } },
     { cle: 'debuter.e4', icone: Footprints },
@@ -198,13 +197,14 @@ export default function Debuter() {
                     {t(cle)}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-texte-2">{t(`${cle}.texte`)}</p>
-                  {lien && (
+                  {lien?.institution && <LienInstitution code={lien.institution} className="mt-3">{lien.texte}</LienInstitution>}
+                  {lien?.vers && (
                     <Bouton
                       taille="petite"
                       variante="fantome"
                       className="-ml-3 mt-1 text-action"
-                      icone={lien.href ? ArrowUpRight : ArrowRight}
-                      {...(lien.href ? { href: lien.href, target: '_blank', rel: 'noopener noreferrer' } : { vers: lien.vers })}
+                      icone={ArrowRight}
+                      vers={lien.vers}
                     >
                       {lien.texte}
                     </Bouton>

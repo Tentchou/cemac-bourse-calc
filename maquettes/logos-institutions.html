@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquette · Logos des institutions</title>
+<style>
+:root{--fond:#f7f5ef;--surface:#fff;--texte:#14213d;--t2:#4a5568;--action:#1f5bd6;--bord:#d8d3c7;--or:#bd923f}
+[data-theme=sombre]{--fond:#14213d;--surface:#1f2e52;--texte:#f7f5ef;--t2:#bfd0ea;--action:#7fa7f5;--bord:#2e3f66;--or:#cfaa54}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}h1{font-size:22px;margin:0}h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);margin:32px 0 12px}
+.outils{display:flex;gap:8px;margin-bottom:18px}.outils button{height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--bord);background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.logo{display:grid;place-items:center;flex:none;background:#fff;border-radius:50%;overflow:hidden;border:1px solid var(--bord)}.logo img{width:100%;height:100%;object-fit:contain}
+.logo svg{width:58%;height:58%;color:#4a5568}
+.pilules{display:flex;flex-wrap:wrap;gap:8px}.pilule{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 5px;border-radius:99px;border:1px solid var(--bord);background:var(--surface);font-size:13px;font-weight:600;transition:border-color .15s}
+.pilule .logo{width:30px;height:30px}.or{border-color:color-mix(in srgb,var(--or) 55%,transparent);background:color-mix(in srgb,var(--or) 10%,var(--surface))}
+.fl{color:var(--t2);font-weight:500}
+.liste{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding:0;margin:0;list-style:none}
+.ligne{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:18px;border:1px solid var(--bord);background:var(--surface);transition:border-color .15s}
+.ligne:hover,.pilule:hover{border-color:var(--action)}.ligne .logo{width:42px;height:42px}.ligne b{display:block;line-height:1.3}.ligne small{color:var(--t2);font-size:13px}.ligne .fl{margin-left:auto}
+.carte{display:flex;gap:14px;padding:16px;border-radius:20px;border:1px solid var(--bord);background:var(--surface);max-width:440px}.num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--action);color:var(--fond);display:grid;place-items:center;font-weight:700}
+.carte p{margin:4px 0 10px;color:var(--t2);font-size:14px}.carte .pilule{height:auto;min-height:44px;padding-block:5px;color:var(--action);border-radius:22px}
+.mention{font-size:13px;color:var(--t2);margin-top:14px}
+</style></head><body><main>
+<div class="outils"><button id="th">Clair / Sombre</button><button id="lg">FR / EN</button></div>
+<h1 data-en="Links with the official logos">Les liens avec les logos officiels</h1>
+<h2 data-en="Home page">Page d'accueil</h2><div class="pilules" id="p"></div>
+<h2 data-en="Getting started, step 1">Je débute, étape 1</h2>
+<div class="carte"><span class="num">1</span><div><b data-en="Choose an approved broker">Choisir une société de bourse agréée</b><p data-en="COSUMAF publishes the official list.">La COSUMAF publie la liste officielle.</p><a class="pilule" href="#"><span class="logo"><img src="logos-institutions/cosumaf.png" alt=""></span><span data-en="See the list on the COSUMAF website">Voir la liste sur le site de la COSUMAF</span><span class="fl">↗</span></a></div></div>
+<h2 data-en="Footer: financial market">Bas de page : marché financier</h2><ul class="liste" id="m"></ul>
+<h2 data-en="Footer: CEMAC zone">Bas de page : zone CEMAC</h2><ul class="liste" id="z"></ul>
+<p class="mention" data-en="Independent educational tool, not linked to these institutions. The logos belong to them and only identify the link to their website.">Outil éducatif indépendant, sans lien avec ces institutions. Leurs logos leur appartiennent et servent seulement à reconnaître le lien vers leur site.</p>
+</main><script>
+const I=[['BVMAC','Bourse','Exchange',1],['COSUMAF','Régulateur','Regulator',1],['CEMAC','Communauté','Community',1],['BEAC','Banque centrale','Central bank',1],['COBAC','Contrôle des banques','Bank supervisor',0]]
+const B='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg>'
+const logo=i=>`<span class="logo">${i[3]?`<img src="logos-institutions/${i[0].toLowerCase()}.png" alt="">`:B}</span>`
+let en=false;const l=document.documentElement;document.querySelectorAll('[data-en]').forEach(e=>e.dataset.fr=e.textContent)
+function v(){p.innerHTML=I.slice(0,2).map(i=>`<a class="pilule or" href="#">${logo(i)}<span>${i[0]}</span><span class="fl">${en?i[2]:i[1]} ↗</span></a>`).join('')
+const f=i=>`<li><a class="ligne" href="#">${logo(i)}<span><b>${i[0]}</b><small>${en?i[2]:i[1]}</small></span><span class="fl">↗</span></a></li>`
+m.innerHTML=I.slice(0,2).map(f).join('');z.innerHTML=I.slice(2).map(f).join('');document.querySelectorAll('[data-en]').forEach(e=>e.textContent=en?e.dataset.en:e.dataset.fr);l.lang=en?'en':'fr'}
+lg.onclick=()=>{en=!en;v()};th.onclick=()=>l.dataset.theme=l.dataset.theme=='clair'?'sombre':'clair';v()
+</script></body></html>
