@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePreferences } from '../../../contexte/Preferences'
 import { marcheService, useRequete } from '../../../services'
+import { aujourdhui } from '../../ui/date/dates'
+import AfficheVoeux from '../../voeux/AfficheVoeux'
+import { anneeDesVoeux } from '../../voeux/voeux'
 import { GLISSEMENT, PERIODE, afficheParDefaut, suivant } from './regles'
 import FicheAffiche from './FicheAffiche'
 import { imageAffiche } from './images'
@@ -13,19 +16,25 @@ import { moinsDAnimations } from './mouvement'
  * Le défilement attend quand la souris ou le doigt est posé dessus, quand le lien a le focus, quand l'affiche sort de
  * l'écran ou que l'onglet est caché. Il ne démarre pas si le visiteur a demandé moins d'animations. Au doigt, on glisse.
  *
+ * Pendant les vœux de bonne année, une vue de plus passe en premier.
+ *
  * Tant que l'API n'a pas répondu (ou si elle ne répond pas), on voit l'ECMR de la page Méthodes. idParDefaut : son titre.
  */
 export default function Affiche({ idParDefaut }) {
   const { t } = usePreferences()
   const { donnees } = useRequete((signal) => marcheService.affiche(signal), [])
-  const titres = useMemo(() => (donnees?.length ? donnees : afficheParDefaut(idParDefaut)), [donnees, idParDefaut])
+  const [annee] = useState(() => anneeDesVoeux(aujourdhui()))
+  const vues = useMemo(() => {
+    const titres = donnees?.length ? donnees : afficheParDefaut(idParDefaut)
+    return annee ? [{ isin: 'voeux', annee }, ...titres] : titres
+  }, [donnees, idParDefaut, annee])
 
   const ref = useRef(null)
   const depart = useRef(null)
   const [{ indice, precedent }, setPosition] = useState({ indice: 0, precedent: null })
   const [pose, setPose] = useState(false)
   const [visible, setVisible] = useState(true)
-  const nombre = titres.length
+  const nombre = vues.length
   const courant = Math.min(indice, nombre - 1)
   const aller = (pas) => setPosition(({ indice: i }) => ({ indice: suivant(i, pas, nombre), precedent: i }))
 
@@ -85,7 +94,7 @@ export default function Affiche({ idParDefaut }) {
     >
       <div aria-hidden="true" className="affiche-decor">
         <div className="affiche-fond">
-          {titres.map((titre, i) => (
+          {vues.map((titre, i) => (
             <div key={titre.isin} className={`affiche-vue ${etat(i)}`}>
               {utile(i) && <img src={imageAffiche(titre)} alt="" width="1400" height="1027" decoding="async" draggable="false" />}
             </div>
@@ -96,9 +105,9 @@ export default function Affiche({ idParDefaut }) {
 
       {/* Toutes les fiches occupent la même case : la hauteur est celle de la plus grande, la page ne bouge jamais. */}
       <div className="affiche-piste">
-        {titres.map((titre, i) => (
-          <div key={titre.isin} className={`affiche-titre ${etat(i)}`} inert={i !== courant}>
-            <FicheAffiche titre={titre} actif={i === courant} />
+        {vues.map((vue, i) => (
+          <div key={vue.isin} className={`affiche-titre ${vue.annee ? 'affiche-titre-voeux' : ''} ${etat(i)}`} inert={i !== courant}>
+            {vue.annee ? <AfficheVoeux annee={vue.annee} /> : <FicheAffiche titre={vue} actif={i === courant} />}
           </div>
         ))}
       </div>

@@ -1,0 +1,59 @@
+/* Les vœux de bonne année (components/voeux) : la bande des pages et la première vue de l'affiche. */
+.voeux-bande {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cbc-orange) 13%, var(--cbc-surface)), var(--cbc-surface) 55%);
+}
+.affiche-titre-voeux {
+  align-self: center;
+}
+.voeux-feux {
+  width: 100%;
+  max-width: 25rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+.voeux-haut {
+  margin-top: 0.75rem;
+  font-family: var(--font-titre);
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.voeux-annee {
+  display: block;
+  font-size: 7rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+@media (min-width: 64rem) {
+  .voeux-haut {
+    font-size: 2.5rem;
+  }
+  .voeux-annee {
+    font-size: 8.5rem;
+  }
+}
+/* Seulement quand la vue est montrée : rien ne tourne derrière les titres. */
+.affiche-la .voeux-feu {
+  animation: voeux-feu 4.5s ease-out infinite;
+}
+@keyframes voeux-feu {
+  0% {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  10% {
+    opacity: 1;
+  }
+  38%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(1.07) translateY(5px);
+  }
+}

@@ -6,6 +6,7 @@ import { suiviPresence } from '../../services'
 import AvisDemarrage from '../ui/AvisDemarrage'
 import BarreChargement from '../ui/BarreChargement'
 import EnTete from './EnTete'
+import BandeVoeux from '../voeux/BandeVoeux'
 import Wouri from '../wouri/Wouri'
 import PiedDePage from './PiedDePage'
 
@@ -22,6 +23,7 @@ export default function Disposition({ children }) {
       </a>
       <BarreChargement />
       <EnTete />
+      <BandeVoeux accueil={route.page === 'accueil'} />
 
       <p role="note" className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-2.5 px-4 text-xs text-texte-2 sm:px-6 sm:text-sm">
         <span aria-hidden="true" className="inline-grid size-5 shrink-0 place-items-center rounded-full bg-orange text-[#14213D]">
